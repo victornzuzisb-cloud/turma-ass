@@ -1,146 +1,1047 @@
-/* A turma no Supabase: entrada com email e palavra-passe, dados partilhados e ficheiros.
-   Quem manda no que cada pessoa vê são as regras do banco; a chave daqui é pública. */
-const Nuvem=(()=>{
-const {url:B,chave:K}=self.TURMA_NUVEM||{url:'https://iinsscolpjdujryppuje.supabase.co',chave:'sb_publishable_RJQbGWQQXyjIkb8ie_2ZLw_sv2GVhzs'};
-const lê=(k,p)=>{try{return JSON.parse(localStorage.getItem(k))??p}catch{return p}},põe=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const TIPOS=['atletas','aulas','plano'],vazio=()=>({membros:{},social:{},convites:{},partilha:{},envios:{},correcoes:{},atletas:{},aulas:{},plano:{},locais:{},bloqueios:{}});
-let nomes={},id='',ses=null,eu={aceite:false,admin:false,tipo:'atleta'},T=vazio(),sinal={},subs=[],fila={},aut={},fotos={},relogio,vez=0,naSaida=()=>{},noProgresso=()=>{},aRenovar=null;
-const kS=i=>'turma-ass-sessao-'+i,kC=i=>'turma-ass-nuvem-'+i,kF=i=>'turma-ass-fila-'+i,kP=i=>'turma-ass-sinc-'+i;
-
-/* ---------- pedidos ---------- */
-/* com rede fraca repete-se o que se pode repetir sem fazer duas vezes a mesma coisa */
-async function pede(m,c,o={}){const pode=/grant_type=password|\/auth\/v1\/user$/.test(c)||!c.startsWith('/auth/')&&!o.cru&&(m!=='POST'||/\/sign\/|\/list\//.test(c)||/merge-duplicates/.test(o.cab?.Prefer||''));
- for(let n=0;;n++)try{return await umPedido(m,c,o)}catch(x){if(!pode||!x.rede||x.lento||n>1||!navigator.onLine)throw x;await new Promise(f=>setTimeout(f,600*(n+1)))}}
-async function umPedido(m,c,{corpo,sem,cab={},tempo=20000,cru}={}){
- const t=sem?null:await passe(),ab=new AbortController(),r1=setTimeout(()=>ab.abort(),tempo);let r;
- try{r=await fetch(B+c,{method:m,signal:ab.signal,headers:{apikey:K,...(t?{Authorization:'Bearer '+t}:{}),...(corpo!==undefined&&!cru?{'Content-Type':'application/json'}:{}),...cab},body:corpo===undefined?undefined:cru?corpo:JSON.stringify(corpo)})}
- catch{throw{code:'unavailable',rede:true,lento:ab.signal.aborted}}finally{clearTimeout(r1)}
- const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch{}
- if(r.ok)return{d,r};
- const e=String(d?.error_code||d?.code||d?.error||''),s=+(d?.statusCode||r.status);
- throw{code:s===413||/too.?large/i.test(e+d?.message)?'too_large':s===415||/mime/i.test(d?.message||'')?'unsupported_type':r.status===429?'rate_limited':r.status===401||s===403||e==='42501'?'not_granted':r.status>=500?'unavailable':'falhou',estado:r.status,e,m:String(d?.msg||d?.message||d?.error_description||'')}}
-function guardaS(d){ses={a:d.access_token,r:d.refresh_token,ate:Date.now()+(d.expires_in||3600)*1000};põe(kS(id),ses)}
-/* o passe dura uma hora e renova-se sozinho; só um pedido de cada vez */
-async function passe(){if(!ses)throw{code:'not_granted'};if(ses.ate-Date.now()>60000)return ses.a;const dono=id;
- aRenovar??=pede('POST','/auth/v1/token?grant_type=refresh_token',{sem:true,corpo:{refresh_token:ses.r}}).then(({d})=>{if(id===dono)guardaS(d)},x=>{if(!x.rede&&[400,401,403].includes(x.estado)&&id===dono){ses=null;põe(kS(id),null);naSaida()}throw x}).finally(()=>aRenovar=null);
- await aRenovar;if(!ses||id!==dono)throw{code:'not_granted'};return ses.a}
-
-/* ---------- entrada ---------- */
-/* entra-se com o email. As primeiras contas, da 0.08, foram feitas só com o nome: esse nome ainda serve */
-const correio=n=>{if(n.includes('@'))return n.trim().toLowerCase();const s=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,60);return s?s+'@turma-ass.invalid':''};
-const ERROS={invalid_credentials:'O email ou a palavra-passe não estão certos.',invalid_grant:'O email ou a palavra-passe não estão certos.',email_not_confirmed:'As contas ainda não estão abertas. Fala com o treinador.',user_already_exists:'Já existe uma conta com este email. Toca em “Já tenho conta”.',weak_password:'Escolhe outra palavra-passe, com oito letras ou mais.',email_address_invalid:'Este email não é aceite. Vê se está bem escrito.',signup_disabled:'A criação de contas está fechada. Fala com o treinador.',over_email_send_rate_limit:'As contas ainda não estão abertas. Fala com o treinador.',over_request_rate_limit:'Muitas tentativas. Espera um minuto.'};ERROS.email_exists=ERROS.user_already_exists;ERROS.validation_failed=ERROS.email_address_invalid;ERROS.por_confirmar=ERROS.email_not_confirmed;
-const erroE=x=>ERROS[x?.e]||(x?.rede?'Não há ligação à internet. Precisas dela para entrar.':x?.code==='rate_limited'?ERROS.over_request_rate_limit:'Não foi possível entrar agora. Tenta de novo.');
-const pessoa=d=>{id=d.user.id;guardaS(d);return{id,nome:String(d.user.user_metadata?.nome||'').slice(0,50)}};
-const isola=async f=>{const a=[id,ses];try{return await f()}finally{[id,ses]=a}};
-const entra=(nome,passe)=>isola(async()=>pessoa((await pede('POST','/auth/v1/token?grant_type=password',{sem:true,corpo:{email:correio(nome),password:passe}})).d));
-const regista=({nome,email,pais,telefone,pede:sou,regras},passe)=>isola(async()=>{email=correio(email);const o={sem:true,corpo:{email,password:passe,data:{nome,pais,telefone,pede:sou,...(regras?{regras:'sim'}:{})}}};let d;
- /* se a rede caiu, a conta pode ter ficado feita sem a resposta chegar: nesse caso entra-se nela */
- for(let n=0;;n++)try{({d}=await pede('POST','/auth/v1/signup',o));break}catch(x){if(n&&x.e==='user_already_exists')return pessoa((await pede('POST','/auth/v1/token?grant_type=password',{sem:true,corpo:{email,password:passe}}).catch(()=>{throw x})).d);if(!x.rede||n>1||!navigator.onLine)throw x;await new Promise(f=>setTimeout(f,800*(n+1)))}
- if(d?.access_token)return pessoa(d);throw{e:d?.identities&&!d.identities.length?'user_already_exists':'por_confirmar'}});
-
-/* ---------- tabelas ---------- */
-const q=encodeURIComponent,rest=(m,c,o)=>pede(m,'/rest/v1/'+c,o),soUm=(k,i)=>Object.fromEntries(Object.entries(T[k]).filter(([u])=>u===i));
-/* o treinador do atleta: primeiro quem ele já aceitou, depois o pedido mais recente */
-let meuT='';
-function põeT(t,l){
- if(t==='membros'){T.membros=Object.fromEntries(l.map(x=>[x.id,x]));const m=T.membros[id];if(m)eu={aceite:m.aceite,admin:m.admin&&m.aceite,tipo:m.tipo,visto:true};}
- else if(t==='social')l.forEach(x=>T.social[x.id]=x.dados);
- else if(t==='locais'){aut={};T.locais=Object.fromEntries(l.map(x=>(aut[x.id]=x.autor,[x.id,x.dados])))}
- else if(t==='convites'||t==='partilha')T['_'+t]=l;
- else if(t==='envios')T.envios=Object.fromEntries(l.map(x=>[x.atleta,x.dados]));
- else if(t==='correcoes'){T.correcoes={};l.forEach(x=>T.correcoes[x.atleta]={...T.correcoes[x.atleta],...x.dados})}
- else if(t==='turma')T._turma=l;
- else if(t==='denuncias')T._denuncias=l;
- else if(t==='bloqueios')T.bloqueios=Object.fromEntries(l.map(x=>[x.alvo,nomes[x.alvo]||T.bloqueios[x.alvo]||'']));
- arruma()}
-function arruma(){const c=T._convites||[],p=T._partilha||[],tr=eu.tipo==='treinador';
- if(tr){T.convites=Object.fromEntries(c.filter(x=>x.treinador===id).map(x=>[x.atleta,x.dados]));T.partilha=Object.fromEntries(p.filter(x=>x.treinador===id).map(x=>[x.atleta,x.dados]))}
- else{const m=p.find(x=>x.atleta===id),l=c.filter(x=>x.atleta===id).sort((a,b)=>a.em<b.em?1:-1),v=l.find(x=>m?.dados.aceite&&m.treinador===x.treinador&&m.dados.conv===x.dados.q)||l[0];meuT=v?.treinador||'';T.convites=v?{[id]:v.dados}:{};T.partilha=m?{[id]:m.dados}:{}}
- for(const k of TIPOS)T[k]=Object.fromEntries((T._turma||[]).filter(x=>x.tipo===k&&x.treinador===(tr?id:meuT)).map(x=>[x.id,x.dados]));
- for(const k in fila){const[t,i]=k.split('/');if(fila[k])T[t][i]=fila[k];else delete T[t][i]}}
-const TAB={membros:'id,aceite,admin,nome,tipo,pede,email,pais,telefone,criado,regras',bloqueios:'alvo,em',denuncias:'*',social:'id,dados,em',convites:'*',partilha:'*',envios:'*',correcoes:'*',turma:'*',locais:'*'};
-const conta=async t=>{const c=t==='membros'?'criado':'em',{d,r}=await rest('GET',`${t}?select=${t==='membros'?'id,aceite,tipo,email,pais,telefone,criado,regras':c}&order=${c}.desc&limit=${t==='membros'?500:1}`,{cab:{Prefer:'count=exact'}});return JSON.stringify(d)+(r.headers.get('content-range')||'').split('/')[1]};
-async function tudo(t){let l=[],n=0;for(;;){const{d}=await rest('GET',`${t}?select=${TAB[t]}&order=${t==='membros'?'criado':'em'}.asc&limit=500&offset=${n}`,{tempo:45000});l.push(...d);if(d.length<500)return l;n+=500}}
-const avisaS=ts=>subs.forEach(s=>ts.includes(s.t)&&s.f());
-let aVer=null;
-/* vê o que mudou e só descarrega as tabelas mudadas */
-function vê(força){if(!id||!ses)return Promise.resolve();const v=vez;return aVer??=(async()=>{
- await escoa().catch(()=>{});let mal=null;const antes=eu.aceite+eu.tipo,lista=async l=>(await Promise.all(l.map(t=>lêT(t,força,v).then(m=>m&&t,x=>{mal=x})))).filter(Boolean);
- let muda=await lista(['membros']);if(v!==vez)return;
- if(eu.aceite)muda=[...muda,...await lista(Object.keys(TAB).filter(t=>t!=='membros'&&(t!=='denuncias'||eu.admin)))];
- if(v!==vez)return;if(muda.length){await assinaFotos();if(v!==vez)return;guardaC();avisaS([...muda,...(muda.some(t=>['convites','partilha'].includes(t))?['convites','partilha','turma']:[])])}
- if(antes!==eu.aceite+eu.tipo||força||eu.admin&&muda.includes('membros'))avisaS(['estado']);if(mal)throw mal})().finally(()=>aVer=null)}
-async function lêT(t,força,v){const s=await conta(t);if(!força&&sinal[t]===s)return false;let l;
- if(t==='social'&&!força&&sinal.social&&sinal.social.split(']')[1]===s.split(']')[1]){const em=JSON.parse(sinal.social.split(']')[0]+']')[0]?.em;l=(await rest('GET',`social?select=${TAB.social}&em=gt.${q(em)}`)).d}else{l=await tudo(t);if(t==='social'&&v===vez)T.social={}}
- if(v!==vez)return false;sinal[t]=s;põeT(t,l);return true}
-const guardaC=()=>{põe(kC(id),{eu,T,aut})||põe(kC(id),{eu,T:{...vazio(),_turma:T._turma,_convites:T._convites,_partilha:T._partilha},aut})};
-
-/* escritas do treinador sem internet: ficam em fila e seguem quando houver rede */
-const manda=(k,d)=>{const[t,i]=k.split('/'),f=`turma?treinador=eq.${id}&tipo=eq.${t}&id=eq.${q(i)}`;return d?rest('POST','turma',{corpo:{treinador:id,tipo:t,id:i,dados:d},cab:{Prefer:'resolution=merge-duplicates,return=minimal'}}):rest('DELETE',f)};
-let aEscoar=null;const escoa=()=>aEscoar??=(async()=>{let k;while((k=Object.keys(fila)[0])!==undefined){const d=fila[k];try{await manda(k,d)}catch(x){if(x.rede||x.code==='unavailable'||x.code==='rate_limited')throw x;if(x.code==='not_granted'&&!eu.aceite)return}if(fila[k]===d){delete fila[k];põe(kF(id),fila)}}})().finally(()=>aEscoar=null);
-
-/* ---------- a mesma forma de guardar que a app já usava ---------- */
-const chaveT=(c,i)=>c==='convites'?(eu.tipo==='treinador'?`atleta=eq.${i}&treinador=eq.${id}`:`atleta=eq.${i}&treinador=eq.${meuT||id}`):c==='correcoes'?`atleta=eq.${i}&treinador=eq.${id}`:c==='social'?`id=eq.${i}`:c==='locais'?`id=eq.${q(i)}`:`atleta=eq.${i}`;
-const linha=(c,i,d)=>({dados:d,...(c==='convites'||c==='correcoes'?{atleta:i,treinador:id}:c==='partilha'?{atleta:i,treinador:meuT}:c==='envios'?{atleta:i}:{id:i})});
-const cópia=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),sn=(i,d)=>({id:i,exists:d!=null,data:()=>d??undefined,metadata:{fromCache:false}});
-function doc(k){const[c,i]=k.split('/');return{
- async get(){if(TIPOS.includes(c))return sn(i,cópia(T[c][i]));const{d}=await rest('GET',`${c}?select=dados&${chaveT(c,i)}&limit=1`);return sn(i,d[0]?.dados)},
- async set(d){d=cópia(d);
-  if(TIPOS.includes(c)){T._turma=[...(T._turma||[]).filter(x=>!(x.tipo===c&&x.id===i&&x.treinador===id)),{treinador:id,tipo:c,id:i,dados:d}];return naFila(k,d)}
-  const f=chaveT(c,i),{d:r}=await rest('PATCH',`${c}?${f}`,{corpo:c==='partilha'?{dados:d,treinador:meuT}:{dados:d},cab:{Prefer:'return=representation'}});
-  if(!r?.length)await rest('POST',c,{corpo:{...linha(c,i,d),...(c==='locais'?{autor:id}:{})},cab:{Prefer:'resolution=merge-duplicates,return=minimal'}});
-  if(c==='locais'){aut[i]??=id;T.locais[i]=d}else if(c==='social'){T.social[i]=d;await assinaFotos().catch(()=>{})}
-  else if(c==='convites'||c==='partilha'){const l=linha(c,i,d);T['_'+c]=[...(T['_'+c]||[]).filter(x=>!(x.atleta===i&&(c==='partilha'||x.treinador===id))),l];arruma()}
-  else T[c][i]=d;guardaC()},
- async delete(){if(TIPOS.includes(c)){T._turma=(T._turma||[]).filter(x=>!(x.tipo===c&&x.id===i&&x.treinador===id));return naFila(k,null)}await rest('DELETE',`${c}?${chaveT(c,i)}`);if(c==='convites'||c==='partilha'){T['_'+c]=(T['_'+c]||[]).filter(x=>!(x.atleta===i&&(c==='partilha'||x.treinador===id)));arruma()}else delete T[c][i];guardaC()},
- onSnapshot(f){const t=TIPOS.includes(c)?'turma':c;const s={t,f:()=>f(sn(i,cópia(T[c][i])))};subs.push(s);s.f()}}}
-async function naFila(k,d){fila[k]=d;arruma();if(!põe(kF(id),fila)){delete fila[k];throw{name:'QuotaExceededError'}}guardaC();escoa().catch(()=>{})}
-const collection=c=>({onSnapshot(f){const t=TIPOS.includes(c)?'turma':c;const s={t,f:()=>f({docs:Object.entries(T[c]).map(([i,d])=>sn(i,cópia(d)))})};subs.push(s);s.f()}});
-
-/* ---------- ficheiros ---------- */
-const CAMINHO=/^[0-9a-f-]{36}\/(turma|privado|retrato)\/[\w.-]+$/,EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'},assin={};
-const ficheiros={async upload(b,{type,privado}={}){const t=(type||b.type||'').split(';')[0],x=EXT[t];if(!x)throw{code:'unsupported_type'};const p=`${id}/${privado?'privado':'turma'}/${Date.now().toString(36)}${crypto.getRandomValues(new Uint32Array(2)).join('')}.${x}`;await pede('POST','/storage/v1/object/turma/'+p,{corpo:b,cru:true,tempo:600000,cab:{'Content-Type':t,'cache-control':'max-age=31536000'}});return{id:p}},
- async delete(p){if(CAMINHO.test(p))await pede('DELETE','/storage/v1/object/turma',{corpo:{prefixes:[p]}})}};
-const HORA=3600e3,inteiro=u=>B+'/storage/v1'+u;
-async function url(p){if(!CAMINHO.test(p))return'';const a=assin[p];if(a&&a.ate>Date.now())return a.u;const{d}=await pede('POST','/storage/v1/object/sign/turma/'+p,{corpo:{expiresIn:4*3600}});assin[p]={u:inteiro(d.signedURL),ate:Date.now()+3*HORA};return assin[p].u}
-/* as fotografias de perfil assinam-se todas de uma vez */
-async function assinaFotos(){const l=[...new Set(Object.values(T.social).map(d=>typeof d?.foto==='string'&&d.foto.startsWith('sb/')?d.foto.slice(3):'').filter(p=>CAMINHO.test(p)&&!(assin[p]?.ate>Date.now()+HORA/2)))];for(let i=0;i<l.length;i+=100)try{const{d}=await pede('POST','/storage/v1/object/sign/turma',{corpo:{expiresIn:4*3600,paths:l.slice(i,i+100)}});d.forEach(x=>{if(x.signedURL)assin[x.path]={u:inteiro(x.signedURL),ate:Date.now()+3*HORA}})}catch{}}
-const foto=f=>assin[f.slice(3)]?.u||'';
-
-/* ---------- progresso: vive no telefone e segue para a conta ---------- */
-let tp,U=()=>null;
-const limpoU=u=>{const{treino,...o}=u;return o};
-function progresso(){if(!id)return;const s=lê(kP(id),{});if(!s.sujo){s.sujo=1;põe(kP(id),s)}clearTimeout(tp);tp=setTimeout(()=>sincroniza().catch(()=>{}),1500)}
-function junta(a,b){const r={...b,...a},t=(x,y,k)=>[...new Map([...(y||[]),...(x||[])].map(e=>[k(e),e])).values()];
- r.ap={...b.ap,...a.ap};r.notas={...b.notas,...Object.fromEntries(Object.entries(a.notas||{}).filter(([,v])=>v))};r.et={...b.et};for(const k in a.et||{})r.et[k]=Math.max(a.et[k],r.et[k]||0);r.medalhas={...a.medalhas,...b.medalhas};
- r.fav=[...new Set([...(a.fav||[]),...(b.fav||[])])];r.dias=[...new Set([...(b.dias||[]),...(a.dias||[])])].sort();r.treinos=t(a.treinos,b.treinos,e=>e.q).sort((x,y)=>x.q<y.q?1:-1).slice(0,200);r.clipes=t(a.clipes,b.clipes,e=>e.id).sort((x,y)=>y.id-x.id);r.nome=a.nome||b.nome||'';return r}
-let aSinc=null,outra=false;
-function sincroniza(){if(aSinc){outra=true;return aSinc}const v=vez,i=id;return aSinc=(async()=>{const{d}=await rest('GET',`progresso?select=em,dados&id=eq.${i}`);if(v!==vez)return;const s=lê(kP(i),{}),r=d[0];let m=limpoU(U());
- if(r&&r.em!==s.em){m=s.sujo||!s.em?junta(m,r.dados):r.dados;noProgresso(m);if(!s.sujo&&s.em){põe(kP(i),{em:r.em});return}}else if(!s.sujo&&r)return;
- const env=JSON.stringify(m),{d:g}=await rest('POST','progresso?select=em',{corpo:{id:i,dados:m},cab:{Prefer:'resolution=merge-duplicates,return=representation'}});if(v!==vez)return;
- põe(kP(i),JSON.stringify(limpoU(U()))===env?{em:g[0].em}:{em:g[0].em,sujo:1})})().finally(()=>{aSinc=null;if(outra){outra=false;progresso()}})}
-
-/* ---------- ligar e desligar ---------- */
-function abre(i){para();id=i;ses=lê(kS(i),null);const c=lê(kC(i),null);eu={aceite:false,admin:false,tipo:'atleta',...c?.eu};T={...vazio(),...c?.T};aut=c?.aut||{};nomes=lê(kB(),{});fila=lê(kF(i),{});sinal={};if(T._turma||T._convites)arruma();return!!ses}
-const passa=()=>{if(document.hidden||!id)return;vê().catch(()=>{});if(lê(kP(id),{}).sujo)sincroniza().catch(()=>{})};
-const arranca=()=>{clearInterval(relogio);relogio=setInterval(passa,45000);assinaFotos().then(()=>avisaS(['social'])).catch(()=>{});sincroniza().catch(()=>{});return vê(true)};
-function para(){vez++;clearInterval(relogio);clearTimeout(tp);id='';ses=null;subs=[];aVer=aSinc=aEscoar=aRenovar=null;outra=false;T=vazio();fila={};fotos={}}
-addEventListener('online',passa);document.addEventListener('visibilitychange',passa);
-async function sai(i){const s=lê(kS(i),null);põe(kS(i),null);if(s)fetch(B+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+s.a}}).catch(()=>{});if(i===id)para();põe(kC(i),null)}
-async function apagaTudo(){const i=id;for(const p of['turma','privado','retrato'])for(;;){const{d}=await pede('POST','/storage/v1/object/list/turma',{corpo:{prefix:`${i}/${p}`,limit:100}});const l=d.filter(x=>x.id).map(x=>`${i}/${p}/${x.name}`);if(!l.length)break;await pede('DELETE','/storage/v1/object/turma',{corpo:{prefixes:l}})}
- await rest('POST','rpc/apaga_conta',{corpo:{}});para();for(const k of[kS,kC,kF,kP])põe(k(i),null);põe('turma-ass-bloq-'+i,null)}
-/* a fotografia da conta tem sempre o mesmo lugar, para o administrador ver quem pede para entrar */
-const lugarR=i=>i+'/retrato/foto.jpg';
-async function retrato(b){const p=lugarR(id);await pede('DELETE','/storage/v1/object/turma',{corpo:{prefixes:[p]}});delete assin[p];await pede('POST','/storage/v1/object/turma/'+p,{corpo:b,cru:true,tempo:120000,cab:{'Content-Type':'image/jpeg'}});return'sb/'+p}
-async function meusDados({email,pais,telefone},passe){const m=T.membros[id],r=await rest('POST','rpc/meus_dados',{corpo:{pais,telefone,correio:email||'',passe:passe||''}}),e=r?.d??r;if(e==='passe'||e==='email')throw{e};if(m)Object.assign(m,{email:email||m.email,pais,telefone});guardaC()}
-/* regras, bloqueios e denúncias. O nome de quem foi bloqueado fica só neste telefone, porque a turma deixa de o mostrar */
-const kB=()=>'turma-ass-bloq-'+id;
-async function aceitaRegras(){await rest('POST','rpc/aceita_regras',{corpo:{}});const m=T.membros[id];if(m)m.regras=new Date().toISOString();guardaC();avisaS(['estado'])}
-async function bloqueia(u,nome){await rest('POST','bloqueios',{corpo:{alvo:u},cab:{Prefer:'return=minimal'}}).catch(x=>{if(x.estado!==409)throw x});nomes[u]=nome;põe(kB(),nomes);T.bloqueios[u]=nome;if(!eu.admin)delete T.social[u];delete sinal.social;guardaC();avisaS(['social']);vê().catch(()=>{})}
-async function desbloqueia(u){await rest('DELETE','bloqueios?alvo=eq.'+u);delete T.bloqueios[u];delete nomes[u];põe(kB(),nomes);delete sinal.social;guardaC();await aVer?.catch(()=>{});delete sinal.social;await vê().catch(()=>{});avisaS(['social'])}
-const denuncia=(alvo,tipo,ref,motivo,nota)=>rest('POST','rpc/denuncia',{corpo:{alvo,tipo,ref,motivo,nota}});
-async function trata(i){const{d}=await rest('PATCH','denuncias?id=eq.'+i,{corpo:{tratada:true},cab:{Prefer:'return=representation'}});if(!d?.length)throw{code:'not_granted'};const l=(T._denuncias||[]).find(x=>x.id===i);if(l)l.tratada=true;guardaC()}
-const novaPasse=(u,p)=>rest('POST','rpc/nova_passe',{corpo:{pessoa:u,nova:p}});
-async function muda(u,m){const{d}=await rest('PATCH','membros?id=eq.'+u,{corpo:m,cab:{Prefer:'return=representation'}});if(!d?.length)throw{code:'not_granted'};if(T.membros[u])Object.assign(T.membros[u],m);guardaC()}
-return{entra,regista,erroE,abre,arranca,para,sai,apagaTudo,muda,retrato,lugarR,novaPasse,meusDados,aceitaRegras,bloqueia,desbloqueia,denuncia,trata,vê,url,foto,progresso,junta,sincroniza,db:{doc,collection},ficheiros,solta(){subs=[]},mudou:f=>subs.push({t:'estado',f}),quandoSai:f=>naSaida=f,quandoProgresso:(u,f)=>{U=u;noProgresso=f},get eu(){return eu},get id(){return id},get bloqueados(){return T.bloqueios||{}},get denuncias(){return T._denuncias||[]},get ligada(){return!!ses},temSessao:i=>!!lê(kS(i),null),get membros(){return Object.values(T.membros)},get porEnviar(){return Object.keys(fila).length},autor:i=>aut[i]}
+const Nuvem = (() => {
+  const {
+    url: B,
+    chave: K
+  } = self.TURMA_NUVEM || {
+    url: 'https://iinsscolpjdujryppuje.supabase.co',
+    chave: 'sb_publishable_RJQbGWQQXyjIkb8ie_2ZLw_sv2GVhzs'
+  };
+  const lê = (k, p) => {
+      try {
+        var _JSON$parse;
+        return (_JSON$parse = JSON.parse(localStorage.getItem(k))) !== null && _JSON$parse !== void 0 ? _JSON$parse : p;
+      } catch {
+        return p;
+      }
+    },
+    põe = (k, v) => {
+      try {
+        v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+  const TIPOS = ['atletas', 'aulas', 'plano'],
+    vazio = () => ({
+      membros: {},
+      social: {},
+      convites: {},
+      partilha: {},
+      envios: {},
+      correcoes: {},
+      atletas: {},
+      aulas: {},
+      plano: {},
+      locais: {},
+      bloqueios: {}
+    });
+  let nomes = {},
+    id = '',
+    ses = null,
+    eu = {
+      aceite: false,
+      admin: false,
+      tipo: 'atleta'
+    },
+    T = vazio(),
+    sinal = {},
+    subs = [],
+    fila = {},
+    aut = {},
+    fotos = {},
+    relogio,
+    vez = 0,
+    naSaida = () => {},
+    noProgresso = () => {},
+    aRenovar = null;
+  const kS = i => 'turma-ass-sessao-' + i,
+    kC = i => 'turma-ass-nuvem-' + i,
+    kF = i => 'turma-ass-fila-' + i,
+    kP = i => 'turma-ass-sinc-' + i;
+  async function pede(m, c, o = {}) {
+    var _o$cab;
+    const pode = /grant_type=password|\/auth\/v1\/user$/.test(c) || !c.startsWith('/auth/') && !o.cru && (m !== 'POST' || /\/sign\/|\/list\//.test(c) || /merge-duplicates/.test(((_o$cab = o.cab) === null || _o$cab === void 0 ? void 0 : _o$cab.Prefer) || ''));
+    for (let n = 0;; n++) try {
+      return await umPedido(m, c, o);
+    } catch (x) {
+      if (!pode || !x.rede || x.lento || n > 1 || !navigator.onLine) throw x;
+      await new Promise(f => setTimeout(f, 600 * (n + 1)));
+    }
+  }
+  async function umPedido(m, c, {
+    corpo,
+    sem,
+    cab = {},
+    tempo = 20000,
+    cru
+  } = {}) {
+    const t = sem ? null : await passe(),
+      ab = new AbortController(),
+      r1 = setTimeout(() => ab.abort(), tempo);
+    let r;
+    try {
+      r = await fetch(B + c, {
+        method: m,
+        signal: ab.signal,
+        headers: {
+          apikey: K,
+          ...(t ? {
+            Authorization: 'Bearer ' + t
+          } : {}),
+          ...(corpo !== undefined && !cru ? {
+            'Content-Type': 'application/json'
+          } : {}),
+          ...cab
+        },
+        body: corpo === undefined ? undefined : cru ? corpo : JSON.stringify(corpo)
+      });
+    } catch {
+      throw {
+        code: 'unavailable',
+        rede: true,
+        lento: ab.signal.aborted
+      };
+    } finally {
+      clearTimeout(r1);
+    }
+    const x = await r.text();
+    let d = null;
+    try {
+      d = x ? JSON.parse(x) : null;
+    } catch {}
+    if (r.ok) return {
+      d,
+      r
+    };
+    const e = String((d === null || d === void 0 ? void 0 : d.error_code) || (d === null || d === void 0 ? void 0 : d.code) || (d === null || d === void 0 ? void 0 : d.error) || ''),
+      s = +((d === null || d === void 0 ? void 0 : d.statusCode) || r.status);
+    throw {
+      code: s === 413 || /too.?large/i.test(e + (d === null || d === void 0 ? void 0 : d.message)) ? 'too_large' : s === 415 || /mime/i.test((d === null || d === void 0 ? void 0 : d.message) || '') ? 'unsupported_type' : r.status === 429 ? 'rate_limited' : r.status === 401 || s === 403 || e === '42501' ? 'not_granted' : r.status >= 500 ? 'unavailable' : 'falhou',
+      estado: r.status,
+      e,
+      m: String((d === null || d === void 0 ? void 0 : d.msg) || (d === null || d === void 0 ? void 0 : d.message) || (d === null || d === void 0 ? void 0 : d.error_description) || '')
+    };
+  }
+  function guardaS(d) {
+    ses = {
+      a: d.access_token,
+      r: d.refresh_token,
+      ate: Date.now() + (d.expires_in || 3600) * 1000
+    };
+    põe(kS(id), ses);
+  }
+  async function passe() {
+    if (!ses) throw {
+      code: 'not_granted'
+    };
+    if (ses.ate - Date.now() > 60000) return ses.a;
+    const dono = id;
+    aRenovar !== null && aRenovar !== void 0 ? aRenovar : aRenovar = pede('POST', '/auth/v1/token?grant_type=refresh_token', {
+      sem: true,
+      corpo: {
+        refresh_token: ses.r
+      }
+    }).then(({
+      d
+    }) => {
+      if (id === dono) guardaS(d);
+    }, x => {
+      if (!x.rede && [400, 401, 403].includes(x.estado) && id === dono) {
+        ses = null;
+        põe(kS(id), null);
+        naSaida();
+      }
+      throw x;
+    }).finally(() => aRenovar = null);
+    await aRenovar;
+    if (!ses || id !== dono) throw {
+      code: 'not_granted'
+    };
+    return ses.a;
+  }
+  const correio = n => {
+    if (n.includes('@')) return n.trim().toLowerCase();
+    const s = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 60);
+    return s ? s + '@turma-ass.invalid' : '';
+  };
+  const ERROS = {
+    invalid_credentials: 'O email ou a palavra-passe não estão certos.',
+    invalid_grant: 'O email ou a palavra-passe não estão certos.',
+    email_not_confirmed: 'As contas ainda não estão abertas. Fala com o treinador.',
+    user_already_exists: 'Já existe uma conta com este email. Toca em “Já tenho conta”.',
+    weak_password: 'Escolhe outra palavra-passe, com oito letras ou mais.',
+    email_address_invalid: 'Este email não é aceite. Vê se está bem escrito.',
+    signup_disabled: 'A criação de contas está fechada. Fala com o treinador.',
+    over_email_send_rate_limit: 'As contas ainda não estão abertas. Fala com o treinador.',
+    over_request_rate_limit: 'Muitas tentativas. Espera um minuto.'
+  };
+  ERROS.email_exists = ERROS.user_already_exists;
+  ERROS.validation_failed = ERROS.email_address_invalid;
+  ERROS.por_confirmar = ERROS.email_not_confirmed;
+  const erroE = x => ERROS[x === null || x === void 0 ? void 0 : x.e] || (x !== null && x !== void 0 && x.rede ? 'Não há ligação à internet. Precisas dela para entrar.' : (x === null || x === void 0 ? void 0 : x.code) === 'rate_limited' ? ERROS.over_request_rate_limit : 'Não foi possível entrar agora. Tenta de novo.');
+  const pessoa = d => {
+    var _d$user$user_metadata;
+    id = d.user.id;
+    guardaS(d);
+    return {
+      id,
+      nome: String(((_d$user$user_metadata = d.user.user_metadata) === null || _d$user$user_metadata === void 0 ? void 0 : _d$user$user_metadata.nome) || '').slice(0, 50)
+    };
+  };
+  const isola = async f => {
+    const a = [id, ses];
+    try {
+      return await f();
+    } finally {
+      [id, ses] = a;
+    }
+  };
+  const entra = (nome, passe) => isola(async () => pessoa((await pede('POST', '/auth/v1/token?grant_type=password', {
+    sem: true,
+    corpo: {
+      email: correio(nome),
+      password: passe
+    }
+  })).d));
+  const regista = ({
+    nome,
+    email,
+    pais,
+    telefone,
+    pede: sou,
+    regras
+  }, passe) => isola(async () => {
+    email = correio(email);
+    const o = {
+      sem: true,
+      corpo: {
+        email,
+        password: passe,
+        data: {
+          nome,
+          pais,
+          telefone,
+          pede: sou,
+          ...(regras ? {
+            regras: 'sim'
+          } : {})
+        }
+      }
+    };
+    let d;
+    for (let n = 0;; n++) try {
+      ({
+        d
+      } = await pede('POST', '/auth/v1/signup', o));
+      break;
+    } catch (x) {
+      if (n && x.e === 'user_already_exists') return pessoa((await pede('POST', '/auth/v1/token?grant_type=password', {
+        sem: true,
+        corpo: {
+          email,
+          password: passe
+        }
+      }).catch(() => {
+        throw x;
+      })).d);
+      if (!x.rede || n > 1 || !navigator.onLine) throw x;
+      await new Promise(f => setTimeout(f, 800 * (n + 1)));
+    }
+    if (d !== null && d !== void 0 && d.access_token) return pessoa(d);
+    throw {
+      e: d !== null && d !== void 0 && d.identities && !d.identities.length ? 'user_already_exists' : 'por_confirmar'
+    };
+  });
+  const q = encodeURIComponent,
+    rest = (m, c, o) => pede(m, '/rest/v1/' + c, o),
+    soUm = (k, i) => Object.fromEntries(Object.entries(T[k]).filter(([u]) => u === i));
+  let meuT = '';
+  function põeT(t, l) {
+    if (t === 'membros') {
+      T.membros = Object.fromEntries(l.map(x => [x.id, x]));
+      const m = T.membros[id];
+      if (m) eu = {
+        aceite: m.aceite,
+        admin: m.admin && m.aceite,
+        tipo: m.tipo,
+        visto: true
+      };
+    } else if (t === 'social') l.forEach(x => T.social[x.id] = x.dados);else if (t === 'locais') {
+      aut = {};
+      T.locais = Object.fromEntries(l.map(x => (aut[x.id] = x.autor, [x.id, x.dados])));
+    } else if (t === 'convites' || t === 'partilha') T['_' + t] = l;else if (t === 'envios') T.envios = Object.fromEntries(l.map(x => [x.atleta, x.dados]));else if (t === 'correcoes') {
+      T.correcoes = {};
+      l.forEach(x => T.correcoes[x.atleta] = {
+        ...T.correcoes[x.atleta],
+        ...x.dados
+      });
+    } else if (t === 'turma') T._turma = l;else if (t === 'denuncias') T._denuncias = l;else if (t === 'bloqueios') T.bloqueios = Object.fromEntries(l.map(x => [x.alvo, nomes[x.alvo] || T.bloqueios[x.alvo] || '']));
+    arruma();
+  }
+  function arruma() {
+    const c = T._convites || [],
+      p = T._partilha || [],
+      tr = eu.tipo === 'treinador';
+    if (tr) {
+      T.convites = Object.fromEntries(c.filter(x => x.treinador === id).map(x => [x.atleta, x.dados]));
+      T.partilha = Object.fromEntries(p.filter(x => x.treinador === id).map(x => [x.atleta, x.dados]));
+    } else {
+      const m = p.find(x => x.atleta === id),
+        l = c.filter(x => x.atleta === id).sort((a, b) => a.em < b.em ? 1 : -1),
+        v = l.find(x => (m === null || m === void 0 ? void 0 : m.dados.aceite) && m.treinador === x.treinador && m.dados.conv === x.dados.q) || l[0];
+      meuT = (v === null || v === void 0 ? void 0 : v.treinador) || '';
+      T.convites = v ? {
+        [id]: v.dados
+      } : {};
+      T.partilha = m ? {
+        [id]: m.dados
+      } : {};
+    }
+    for (const k of TIPOS) T[k] = Object.fromEntries((T._turma || []).filter(x => x.tipo === k && x.treinador === (tr ? id : meuT)).map(x => [x.id, x.dados]));
+    for (const k in fila) {
+      const [t, i] = k.split('/');
+      if (fila[k]) T[t][i] = fila[k];else delete T[t][i];
+    }
+  }
+  const TAB = {
+    membros: 'id,aceite,admin,nome,tipo,pede,email,pais,telefone,criado,regras',
+    bloqueios: 'alvo,em',
+    denuncias: '*',
+    social: 'id,dados,em',
+    convites: '*',
+    partilha: '*',
+    envios: '*',
+    correcoes: '*',
+    turma: '*',
+    locais: '*'
+  };
+  const conta = async t => {
+    const c = t === 'membros' ? 'criado' : 'em',
+      {
+        d,
+        r
+      } = await rest('GET', `${t}?select=${t === 'membros' ? 'id,aceite,tipo,email,pais,telefone,criado,regras' : c}&order=${c}.desc&limit=${t === 'membros' ? 500 : 1}`, {
+        cab: {
+          Prefer: 'count=exact'
+        }
+      });
+    return JSON.stringify(d) + (r.headers.get('content-range') || '').split('/')[1];
+  };
+  async function tudo(t) {
+    let l = [],
+      n = 0;
+    for (;;) {
+      const {
+        d
+      } = await rest('GET', `${t}?select=${TAB[t]}&order=${t === 'membros' ? 'criado' : 'em'}.asc&limit=500&offset=${n}`, {
+        tempo: 45000
+      });
+      l.push(...d);
+      if (d.length < 500) return l;
+      n += 500;
+    }
+  }
+  const avisaS = ts => subs.forEach(s => ts.includes(s.t) && s.f());
+  let aVer = null;
+  function vê(força) {
+    if (!id || !ses) return Promise.resolve();
+    const v = vez;
+    return aVer !== null && aVer !== void 0 ? aVer : aVer = (async () => {
+      await escoa().catch(() => {});
+      let mal = null;
+      const antes = eu.aceite + eu.tipo,
+        lista = async l => (await Promise.all(l.map(t => lêT(t, força, v).then(m => m && t, x => {
+          mal = x;
+        })))).filter(Boolean);
+      let muda = await lista(['membros']);
+      if (v !== vez) return;
+      if (eu.aceite) muda = [...muda, ...(await lista(Object.keys(TAB).filter(t => t !== 'membros' && (t !== 'denuncias' || eu.admin))))];
+      if (v !== vez) return;
+      if (muda.length) {
+        await assinaFotos();
+        if (v !== vez) return;
+        guardaC();
+        avisaS([...muda, ...(muda.some(t => ['convites', 'partilha'].includes(t)) ? ['convites', 'partilha', 'turma'] : [])]);
+      }
+      if (antes !== eu.aceite + eu.tipo || força || eu.admin && muda.includes('membros')) avisaS(['estado']);
+      if (mal) throw mal;
+    })().finally(() => aVer = null);
+  }
+  async function lêT(t, força, v) {
+    const s = await conta(t);
+    if (!força && sinal[t] === s) return false;
+    let l;
+    if (t === 'social' && !força && sinal.social && sinal.social.split(']')[1] === s.split(']')[1]) {
+      var _JSON$parse$;
+      const em = (_JSON$parse$ = JSON.parse(sinal.social.split(']')[0] + ']')[0]) === null || _JSON$parse$ === void 0 ? void 0 : _JSON$parse$.em;
+      l = (await rest('GET', `social?select=${TAB.social}&em=gt.${q(em)}`)).d;
+    } else {
+      l = await tudo(t);
+      if (t === 'social' && v === vez) T.social = {};
+    }
+    if (v !== vez) return false;
+    sinal[t] = s;
+    põeT(t, l);
+    return true;
+  }
+  const guardaC = () => {
+    põe(kC(id), {
+      eu,
+      T,
+      aut
+    }) || põe(kC(id), {
+      eu,
+      T: {
+        ...vazio(),
+        _turma: T._turma,
+        _convites: T._convites,
+        _partilha: T._partilha
+      },
+      aut
+    });
+  };
+  const manda = (k, d) => {
+    const [t, i] = k.split('/'),
+      f = `turma?treinador=eq.${id}&tipo=eq.${t}&id=eq.${q(i)}`;
+    return d ? rest('POST', 'turma', {
+      corpo: {
+        treinador: id,
+        tipo: t,
+        id: i,
+        dados: d
+      },
+      cab: {
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }
+    }) : rest('DELETE', f);
+  };
+  let aEscoar = null;
+  const escoa = () => aEscoar !== null && aEscoar !== void 0 ? aEscoar : aEscoar = (async () => {
+    let k;
+    while ((k = Object.keys(fila)[0]) !== undefined) {
+      const d = fila[k];
+      try {
+        await manda(k, d);
+      } catch (x) {
+        if (x.rede || x.code === 'unavailable' || x.code === 'rate_limited') throw x;
+        if (x.code === 'not_granted' && !eu.aceite) return;
+      }
+      if (fila[k] === d) {
+        delete fila[k];
+        põe(kF(id), fila);
+      }
+    }
+  })().finally(() => aEscoar = null);
+  const chaveT = (c, i) => c === 'convites' ? eu.tipo === 'treinador' ? `atleta=eq.${i}&treinador=eq.${id}` : `atleta=eq.${i}&treinador=eq.${meuT || id}` : c === 'correcoes' ? `atleta=eq.${i}&treinador=eq.${id}` : c === 'social' ? `id=eq.${i}` : c === 'locais' ? `id=eq.${q(i)}` : `atleta=eq.${i}`;
+  const linha = (c, i, d) => ({
+    dados: d,
+    ...(c === 'convites' || c === 'correcoes' ? {
+      atleta: i,
+      treinador: id
+    } : c === 'partilha' ? {
+      atleta: i,
+      treinador: meuT
+    } : c === 'envios' ? {
+      atleta: i
+    } : {
+      id: i
+    })
+  });
+  const cópia = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o)),
+    sn = (i, d) => ({
+      id: i,
+      exists: d != null,
+      data: () => d !== null && d !== void 0 ? d : undefined,
+      metadata: {
+        fromCache: false
+      }
+    });
+  function doc(k) {
+    const [c, i] = k.split('/');
+    return {
+      async get() {
+        var _d$;
+        if (TIPOS.includes(c)) return sn(i, cópia(T[c][i]));
+        const {
+          d
+        } = await rest('GET', `${c}?select=dados&${chaveT(c, i)}&limit=1`);
+        return sn(i, (_d$ = d[0]) === null || _d$ === void 0 ? void 0 : _d$.dados);
+      },
+      async set(d) {
+        d = cópia(d);
+        if (TIPOS.includes(c)) {
+          T._turma = [...(T._turma || []).filter(x => !(x.tipo === c && x.id === i && x.treinador === id)), {
+            treinador: id,
+            tipo: c,
+            id: i,
+            dados: d
+          }];
+          return naFila(k, d);
+        }
+        const f = chaveT(c, i),
+          {
+            d: r
+          } = await rest('PATCH', `${c}?${f}`, {
+            corpo: c === 'partilha' ? {
+              dados: d,
+              treinador: meuT
+            } : {
+              dados: d
+            },
+            cab: {
+              Prefer: 'return=representation'
+            }
+          });
+        if (!(r !== null && r !== void 0 && r.length)) await rest('POST', c, {
+          corpo: {
+            ...linha(c, i, d),
+            ...(c === 'locais' ? {
+              autor: id
+            } : {})
+          },
+          cab: {
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          }
+        });
+        if (c === 'locais') {
+          var _aut, _aut$i;
+          (_aut$i = (_aut = aut)[i]) !== null && _aut$i !== void 0 ? _aut$i : _aut[i] = id;
+          T.locais[i] = d;
+        } else if (c === 'social') {
+          T.social[i] = d;
+          await assinaFotos().catch(() => {});
+        } else if (c === 'convites' || c === 'partilha') {
+          const l = linha(c, i, d);
+          T['_' + c] = [...(T['_' + c] || []).filter(x => !(x.atleta === i && (c === 'partilha' || x.treinador === id))), l];
+          arruma();
+        } else T[c][i] = d;
+        guardaC();
+      },
+      async delete() {
+        if (TIPOS.includes(c)) {
+          T._turma = (T._turma || []).filter(x => !(x.tipo === c && x.id === i && x.treinador === id));
+          return naFila(k, null);
+        }
+        await rest('DELETE', `${c}?${chaveT(c, i)}`);
+        if (c === 'convites' || c === 'partilha') {
+          T['_' + c] = (T['_' + c] || []).filter(x => !(x.atleta === i && (c === 'partilha' || x.treinador === id)));
+          arruma();
+        } else delete T[c][i];
+        guardaC();
+      },
+      onSnapshot(f) {
+        const t = TIPOS.includes(c) ? 'turma' : c;
+        const s = {
+          t,
+          f: () => f(sn(i, cópia(T[c][i])))
+        };
+        subs.push(s);
+        s.f();
+      }
+    };
+  }
+  async function naFila(k, d) {
+    fila[k] = d;
+    arruma();
+    if (!põe(kF(id), fila)) {
+      delete fila[k];
+      throw {
+        name: 'QuotaExceededError'
+      };
+    }
+    guardaC();
+    escoa().catch(() => {});
+  }
+  const collection = c => ({
+    onSnapshot(f) {
+      const t = TIPOS.includes(c) ? 'turma' : c;
+      const s = {
+        t,
+        f: () => f({
+          docs: Object.entries(T[c]).map(([i, d]) => sn(i, cópia(d)))
+        })
+      };
+      subs.push(s);
+      s.f();
+    }
+  });
+  const CAMINHO = /^[0-9a-f-]{36}\/(turma|privado|retrato)\/[\w.-]+$/,
+    EXT = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'video/mp4': 'mp4',
+      'video/webm': 'webm',
+      'video/quicktime': 'mov'
+    },
+    assin = {};
+  const ficheiros = {
+    async upload(b, {
+      type,
+      privado
+    } = {}) {
+      const t = (type || b.type || '').split(';')[0],
+        x = EXT[t];
+      if (!x) throw {
+        code: 'unsupported_type'
+      };
+      const p = `${id}/${privado ? 'privado' : 'turma'}/${Date.now().toString(36)}${crypto.getRandomValues(new Uint32Array(2)).join('')}.${x}`;
+      await pede('POST', '/storage/v1/object/turma/' + p, {
+        corpo: b,
+        cru: true,
+        tempo: 600000,
+        cab: {
+          'Content-Type': t,
+          'cache-control': 'max-age=31536000'
+        }
+      });
+      return {
+        id: p
+      };
+    },
+    async delete(p) {
+      if (CAMINHO.test(p)) await pede('DELETE', '/storage/v1/object/turma', {
+        corpo: {
+          prefixes: [p]
+        }
+      });
+    }
+  };
+  const HORA = 3600e3,
+    inteiro = u => B + '/storage/v1' + u;
+  async function url(p) {
+    if (!CAMINHO.test(p)) return '';
+    const a = assin[p];
+    if (a && a.ate > Date.now()) return a.u;
+    const {
+      d
+    } = await pede('POST', '/storage/v1/object/sign/turma/' + p, {
+      corpo: {
+        expiresIn: 4 * 3600
+      }
+    });
+    assin[p] = {
+      u: inteiro(d.signedURL),
+      ate: Date.now() + 3 * HORA
+    };
+    return assin[p].u;
+  }
+  async function assinaFotos() {
+    const l = [...new Set(Object.values(T.social).map(d => typeof (d === null || d === void 0 ? void 0 : d.foto) === 'string' && d.foto.startsWith('sb/') ? d.foto.slice(3) : '').filter(p => {
+      var _assin$p;
+      return CAMINHO.test(p) && !(((_assin$p = assin[p]) === null || _assin$p === void 0 ? void 0 : _assin$p.ate) > Date.now() + HORA / 2);
+    }))];
+    for (let i = 0; i < l.length; i += 100) try {
+      const {
+        d
+      } = await pede('POST', '/storage/v1/object/sign/turma', {
+        corpo: {
+          expiresIn: 4 * 3600,
+          paths: l.slice(i, i + 100)
+        }
+      });
+      d.forEach(x => {
+        if (x.signedURL) assin[x.path] = {
+          u: inteiro(x.signedURL),
+          ate: Date.now() + 3 * HORA
+        };
+      });
+    } catch {}
+  }
+  const foto = f => {
+    var _assin$f$slice;
+    return ((_assin$f$slice = assin[f.slice(3)]) === null || _assin$f$slice === void 0 ? void 0 : _assin$f$slice.u) || '';
+  };
+  let tp,
+    U = () => null;
+  const limpoU = u => {
+    const {
+      treino,
+      ...o
+    } = u;
+    return o;
+  };
+  function progresso() {
+    if (!id) return;
+    const s = lê(kP(id), {});
+    if (!s.sujo) {
+      s.sujo = 1;
+      põe(kP(id), s);
+    }
+    clearTimeout(tp);
+    tp = setTimeout(() => sincroniza().catch(() => {}), 1500);
+  }
+  function junta(a, b) {
+    const r = {
+        ...b,
+        ...a
+      },
+      t = (x, y, k) => [...new Map([...(y || []), ...(x || [])].map(e => [k(e), e])).values()];
+    r.ap = {
+      ...b.ap,
+      ...a.ap
+    };
+    r.notas = {
+      ...b.notas,
+      ...Object.fromEntries(Object.entries(a.notas || {}).filter(([, v]) => v))
+    };
+    r.et = {
+      ...b.et
+    };
+    for (const k in a.et || {}) r.et[k] = Math.max(a.et[k], r.et[k] || 0);
+    r.medalhas = {
+      ...a.medalhas,
+      ...b.medalhas
+    };
+    r.fav = [...new Set([...(a.fav || []), ...(b.fav || [])])];
+    r.dias = [...new Set([...(b.dias || []), ...(a.dias || [])])].sort();
+    r.treinos = t(a.treinos, b.treinos, e => e.q).sort((x, y) => x.q < y.q ? 1 : -1).slice(0, 200);
+    r.clipes = t(a.clipes, b.clipes, e => e.id).sort((x, y) => y.id - x.id);
+    r.nome = a.nome || b.nome || '';
+    return r;
+  }
+  let aSinc = null,
+    outra = false;
+  function sincroniza() {
+    if (aSinc) {
+      outra = true;
+      return aSinc;
+    }
+    const v = vez,
+      i = id;
+    return aSinc = (async () => {
+      const {
+        d
+      } = await rest('GET', `progresso?select=em,dados&id=eq.${i}`);
+      if (v !== vez) return;
+      const s = lê(kP(i), {}),
+        r = d[0];
+      let m = limpoU(U());
+      if (r && r.em !== s.em) {
+        m = s.sujo || !s.em ? junta(m, r.dados) : r.dados;
+        noProgresso(m);
+        if (!s.sujo && s.em) {
+          põe(kP(i), {
+            em: r.em
+          });
+          return;
+        }
+      } else if (!s.sujo && r) return;
+      const env = JSON.stringify(m),
+        {
+          d: g
+        } = await rest('POST', 'progresso?select=em', {
+          corpo: {
+            id: i,
+            dados: m
+          },
+          cab: {
+            Prefer: 'resolution=merge-duplicates,return=representation'
+          }
+        });
+      if (v !== vez) return;
+      põe(kP(i), JSON.stringify(limpoU(U())) === env ? {
+        em: g[0].em
+      } : {
+        em: g[0].em,
+        sujo: 1
+      });
+    })().finally(() => {
+      aSinc = null;
+      if (outra) {
+        outra = false;
+        progresso();
+      }
+    });
+  }
+  function abre(i) {
+    para();
+    id = i;
+    ses = lê(kS(i), null);
+    const c = lê(kC(i), null);
+    eu = {
+      aceite: false,
+      admin: false,
+      tipo: 'atleta',
+      ...(c === null || c === void 0 ? void 0 : c.eu)
+    };
+    T = {
+      ...vazio(),
+      ...(c === null || c === void 0 ? void 0 : c.T)
+    };
+    aut = (c === null || c === void 0 ? void 0 : c.aut) || {};
+    nomes = lê(kB(), {});
+    fila = lê(kF(i), {});
+    sinal = {};
+    if (T._turma || T._convites) arruma();
+    return !!ses;
+  }
+  const passa = () => {
+    if (document.hidden || !id) return;
+    vê().catch(() => {});
+    if (lê(kP(id), {}).sujo) sincroniza().catch(() => {});
+  };
+  const arranca = () => {
+    clearInterval(relogio);
+    relogio = setInterval(passa, 45000);
+    assinaFotos().then(() => avisaS(['social'])).catch(() => {});
+    sincroniza().catch(() => {});
+    return vê(true);
+  };
+  function para() {
+    vez++;
+    clearInterval(relogio);
+    clearTimeout(tp);
+    id = '';
+    ses = null;
+    subs = [];
+    aVer = aSinc = aEscoar = aRenovar = null;
+    outra = false;
+    T = vazio();
+    fila = {};
+    fotos = {};
+  }
+  addEventListener('online', passa);
+  document.addEventListener('visibilitychange', passa);
+  async function sai(i) {
+    const s = lê(kS(i), null);
+    põe(kS(i), null);
+    if (s) fetch(B + '/auth/v1/logout?scope=local', {
+      method: 'POST',
+      headers: {
+        apikey: K,
+        Authorization: 'Bearer ' + s.a
+      }
+    }).catch(() => {});
+    if (i === id) para();
+    põe(kC(i), null);
+  }
+  async function apagaTudo() {
+    const i = id;
+    for (const p of ['turma', 'privado', 'retrato']) for (;;) {
+      const {
+        d
+      } = await pede('POST', '/storage/v1/object/list/turma', {
+        corpo: {
+          prefix: `${i}/${p}`,
+          limit: 100
+        }
+      });
+      const l = d.filter(x => x.id).map(x => `${i}/${p}/${x.name}`);
+      if (!l.length) break;
+      await pede('DELETE', '/storage/v1/object/turma', {
+        corpo: {
+          prefixes: l
+        }
+      });
+    }
+    await rest('POST', 'rpc/apaga_conta', {
+      corpo: {}
+    });
+    para();
+    for (const k of [kS, kC, kF, kP]) põe(k(i), null);
+    põe('turma-ass-bloq-' + i, null);
+  }
+  const lugarR = i => i + '/retrato/foto.jpg';
+  async function retrato(b) {
+    const p = lugarR(id);
+    await pede('DELETE', '/storage/v1/object/turma', {
+      corpo: {
+        prefixes: [p]
+      }
+    });
+    delete assin[p];
+    await pede('POST', '/storage/v1/object/turma/' + p, {
+      corpo: b,
+      cru: true,
+      tempo: 120000,
+      cab: {
+        'Content-Type': 'image/jpeg'
+      }
+    });
+    return 'sb/' + p;
+  }
+  async function meusDados({
+    email,
+    pais,
+    telefone
+  }, passe) {
+    var _r$d;
+    const m = T.membros[id],
+      r = await rest('POST', 'rpc/meus_dados', {
+        corpo: {
+          pais,
+          telefone,
+          correio: email || '',
+          passe: passe || ''
+        }
+      }),
+      e = (_r$d = r === null || r === void 0 ? void 0 : r.d) !== null && _r$d !== void 0 ? _r$d : r;
+    if (e === 'passe' || e === 'email') throw {
+      e
+    };
+    if (m) Object.assign(m, {
+      email: email || m.email,
+      pais,
+      telefone
+    });
+    guardaC();
+  }
+  const kB = () => 'turma-ass-bloq-' + id;
+  async function aceitaRegras() {
+    await rest('POST', 'rpc/aceita_regras', {
+      corpo: {}
+    });
+    const m = T.membros[id];
+    if (m) m.regras = new Date().toISOString();
+    guardaC();
+    avisaS(['estado']);
+  }
+  async function bloqueia(u, nome) {
+    await rest('POST', 'bloqueios', {
+      corpo: {
+        alvo: u
+      },
+      cab: {
+        Prefer: 'return=minimal'
+      }
+    }).catch(x => {
+      if (x.estado !== 409) throw x;
+    });
+    nomes[u] = nome;
+    põe(kB(), nomes);
+    T.bloqueios[u] = nome;
+    if (!eu.admin) delete T.social[u];
+    delete sinal.social;
+    guardaC();
+    avisaS(['social']);
+    vê().catch(() => {});
+  }
+  async function desbloqueia(u) {
+    await rest('DELETE', 'bloqueios?alvo=eq.' + u);
+    delete T.bloqueios[u];
+    delete nomes[u];
+    põe(kB(), nomes);
+    delete sinal.social;
+    guardaC();
+    await (aVer === null || aVer === void 0 ? void 0 : aVer.catch(() => {}));
+    delete sinal.social;
+    await vê().catch(() => {});
+    avisaS(['social']);
+  }
+  const denuncia = (alvo, tipo, ref, motivo, nota) => rest('POST', 'rpc/denuncia', {
+    corpo: {
+      alvo,
+      tipo,
+      ref,
+      motivo,
+      nota
+    }
+  });
+  async function trata(i) {
+    const {
+      d
+    } = await rest('PATCH', 'denuncias?id=eq.' + i, {
+      corpo: {
+        tratada: true
+      },
+      cab: {
+        Prefer: 'return=representation'
+      }
+    });
+    if (!(d !== null && d !== void 0 && d.length)) throw {
+      code: 'not_granted'
+    };
+    const l = (T._denuncias || []).find(x => x.id === i);
+    if (l) l.tratada = true;
+    guardaC();
+  }
+  const novaPasse = (u, p) => rest('POST', 'rpc/nova_passe', {
+    corpo: {
+      pessoa: u,
+      nova: p
+    }
+  });
+  async function muda(u, m) {
+    const {
+      d
+    } = await rest('PATCH', 'membros?id=eq.' + u, {
+      corpo: m,
+      cab: {
+        Prefer: 'return=representation'
+      }
+    });
+    if (!(d !== null && d !== void 0 && d.length)) throw {
+      code: 'not_granted'
+    };
+    if (T.membros[u]) Object.assign(T.membros[u], m);
+    guardaC();
+  }
+  return {
+    entra,
+    regista,
+    erroE,
+    abre,
+    arranca,
+    para,
+    sai,
+    apagaTudo,
+    muda,
+    retrato,
+    lugarR,
+    novaPasse,
+    meusDados,
+    aceitaRegras,
+    bloqueia,
+    desbloqueia,
+    denuncia,
+    trata,
+    vê,
+    url,
+    foto,
+    progresso,
+    junta,
+    sincroniza,
+    db: {
+      doc,
+      collection
+    },
+    ficheiros,
+    solta() {
+      subs = [];
+    },
+    mudou: f => subs.push({
+      t: 'estado',
+      f
+    }),
+    quandoSai: f => naSaida = f,
+    quandoProgresso: (u, f) => {
+      U = u;
+      noProgresso = f;
+    },
+    get eu() {
+      return eu;
+    },
+    get id() {
+      return id;
+    },
+    get bloqueados() {
+      return T.bloqueios || {};
+    },
+    get denuncias() {
+      return T._denuncias || [];
+    },
+    get ligada() {
+      return !!ses;
+    },
+    temSessao: i => !!lê(kS(i), null),
+    get membros() {
+      return Object.values(T.membros);
+    },
+    get porEnviar() {
+      return Object.keys(fila).length;
+    },
+    autor: i => aut[i]
+  };
 })();
