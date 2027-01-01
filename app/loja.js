@@ -583,6 +583,17 @@ const Loja = ((_self$claude, _self$claude2) => {
         f,
         dur
       };
+      if (inteiro && tipo === 'video/quicktime') {
+        if (f.size > 32 * 1024 * 1024) throw {
+          code: 'too_large'
+        };
+        return {
+          f: new Blob([f], {
+            type: 'video/mp4'
+          }),
+          dur
+        };
+      }
       throw {
         code: 'unsupported_type'
       };
