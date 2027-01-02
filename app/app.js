@@ -146,11 +146,13 @@
       }
       grava();
       Social.mudou();
+      Avisos.manda();
     },
     guardaCT = () => localStorage.setItem(CC, JSON.stringify(CT));
   abreConta();
   const hoje = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const I = {
+    sino: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
     casa: '<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500"/>',
     meta: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     turma: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500"/>',
@@ -678,10 +680,10 @@
  ${d.length ? `<h3 style="margin:18px 0 2px">Depois desta</h3><ol class="passos" style="margin:0">${d.map(x => `<li><span class="num">${l.indexOf(x) + 1}</span><a href="#m-${x.id}">${foto(x.v[0][1], 0)}<span><b>${esc(x.nome)}</b><small>${esc(diz(x))}</small></span></a></li>`).join('')}</ol><a class="btn cheio" style="margin-top:12px" href="#lista">Ver a lista completa</a>` : ''}</section>`;
   }
   const escolheProva = () => `<nav class="provas" aria-label="Escolhe a prova">${PROVAS.map(p => `<a href="#prova-${p.k}" aria-label="${p.t}">${ic('p' + p.k)}<span>${p.n}</span></a>`).join('')}</nav>`;
-  function vRegras() {
-    const p = prova();
+  function vRegras(k) {
+    const p = PROVAS.find(x => x.k === k) || prova();
     if (!p.f) return Treino.regras();
-    return cab(p.k === 'base' ? 'Conselhos' : 'Regras') + `<div style="padding-top:20px"><h1 tabindex="-1">${p.rg}</h1><p class="sub">${p.k === 'base' ? 'Lê antes da primeira aula.' : 'O que conta e o que tira pontos.'}</p></div><dl class="regras cx" style="margin-top:18px">${p.fa.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${p.k === 'base' ? '' : '<p class="credito" style="margin-top:18px">Resumo do livro de regras de Inline Freestyle da World Skate, edição de 2027. Antes de uma prova, confirma com a organização.</p>'}
+    return cab(p.k === 'base' ? 'Conselhos' : 'Regimento') + `<div style="padding-top:20px"><h1 tabindex="-1">${p.rg}</h1><p class="sub">${p.k === 'base' ? 'Lê antes da primeira aula.' : 'O que conta e o que tira pontos.'}</p></div><dl class="regras cx" style="margin-top:18px">${p.fa.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${p.k === 'base' ? '' : '<p class="credito" style="margin-top:18px">Resumo do livro de regras de Inline Freestyle da World Skate, edição de 2027. Antes de uma prova, confirma com a organização.</p>'}
  ${p.v.length ? `<section class="sec"><h2 style="margin-bottom:12px">Vê a prova</h2><div class="corre">${p.v.map(([i, t, c], k) => `<button class="trq" style="text-align:left" data-act="verprova" data-v="${p.k}|${k}">${foto(i)}<span class="nome" style="font-size:19px">${t}</span><span class="diz">${c}</span></button>`).join('')}</div></section>` : ''}`;
   }
   const CORES = [['claro', 'Claro', 'A principal'], ['escuro', 'Escuro', ''], ['noite', 'Noite', 'Com foto']],
@@ -693,9 +695,9 @@
   };
   const bProjeto = () => {
     const p = projeto();
-    return p ? `<a class="btn vidro projeto" href="#turma">${esc(p)}</a>` : Loja.naNuvem && Loja.dono && eueu() && 'clube' in eueu() ? '<button class="btn vidro projeto" data-act="meusdados">Pôr o clube ou projeto</button>' : '';
+    return p ? `<a class="btn vidro projeto" href="#meu-clube">${esc(p)}</a>` : Loja.naNuvem && Loja.dono && eueu() && 'clube' in eueu() ? '<button class="btn vidro projeto" data-act="eclube">Pôr o clube ou escola</button>' : '';
   };
-  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${Loja.dono ? '' : bProjeto()}${[...(Clube.tem() && !Loja.dono ? [['mensalidades', Clube.nomeP()]] : []), ...(Pro.limita() ? [['pro', 'Turma Pro']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
+  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${Loja.dono ? '' : bProjeto()}${[...(Clube.tem() && !Loja.dono ? [['mensalidades', Clube.nomeP()]] : []), Loja.dono ? ['t-turma', 'Área de treinador'] : ['aulas', 'Aulas e cursos'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regimento', 'Regimento de Inline Freestyle'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
   const diaDe = q => /^\d{4}-\d\d-\d\d$/.test(q) ? q : hoje(new Date(q)),
     quandoF = q => {
       const d = diaDe(q),
@@ -733,6 +735,17 @@
       x: quandoF(p.q) + (p.x ? '. ' + (p.x.length > 70 ? p.x.slice(0, 67).trimEnd() + '...' : p.x) : ''),
       h: 'social'
     });
+    {
+      const a = Loja.naNuvem && Nuvem.aval,
+        h = a && Array.isArray(a.hist) ? a.hist.at(-1) : null;
+      if (h && POR[h.m]) l.push({
+        q: h.q,
+        i: 'certo',
+        t: 'O treinador avaliou o teu treino',
+        x: `${quandoF(h.q)}. ${POR[h.m].nome}`,
+        h: 'avaliacoes'
+      });
+    }
     const o = l.filter(e => e.q >= mes).sort((x, y) => x.q < y.q ? 1 : -1);
     if (a) o.unshift({
       i: 'agenda',
@@ -742,7 +755,7 @@
         day: 'numeric',
         month: 'long'
       })}, ${a.h}`,
-      h: Loja.dono ? 't-aulas' : 'turma'
+      h: Loja.dono ? 't-aulas' : 'aulas'
     });
     return o.slice(0, 4);
   }
@@ -847,8 +860,8 @@
       pc = tr ? Loja.porCorrigir().length : 0,
       hi = historico(),
       pt = treinadas();
-    return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a><a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
- <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${bProjeto()}${Clube.tem() ? `<a class="btn vidro" href="#mensalidades">${Clube.nomeP()}</a>` : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu2 = eueu()) === null || _eueu2 === void 0 ? void 0 : _eueu2.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
+    return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a>${Avisos.sino()}${Pro.botao()}<a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
+ <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${bProjeto()}${Clube.tem() ? `<a class="btn vidro" href="#mensalidades">${Clube.nomeP()}</a>` : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Extras.faixa()}${Loja.espera ? Loja.naNuvem && ((_eueu2 = eueu()) === null || _eueu2 === void 0 ? void 0 : _eueu2.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}
  ${escolheProva()}
  ${Clube.patros()}
  ${Social.faixa()}
@@ -872,7 +885,7 @@
       l = lista(n, P),
       f = l.filter(m => U.ap[m.id]).length,
       m = seguintes(P)[0];
-    return cab('Prova') + `<div class="painel dp"><h1 tabindex="-1">${P.t}</h1><div class="entre" style="margin-top:8px"><b>${NIVEIS[n]}</b><span>${f} de ${l.length} obrigatórias</span></div>${cones(l, m)}<nav class="topicos" aria-label="Desta prova">${[['lista', 'Lista obrigatória'], ['treino', 'Treino'], ['regras', P.rg || 'Regras do slalom clássico']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav></div>
+    return cab('Prova') + `<div class="painel dp"><h1 tabindex="-1">${P.t}</h1><div class="entre" style="margin-top:8px"><b>${NIVEIS[n]}</b><span>${f} de ${l.length} obrigatórias</span></div>${cones(l, m)}<nav class="topicos" aria-label="Desta prova">${[['lista', 'Lista obrigatória'], ['treino', 'Treino'], ['regras', P.rg || 'Regimento de slalom clássico']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav></div>
  ${m ? proxima(m, l, n) : ''}
  ${Pro.sugere(P)}
  <section class="sec"><h2>Todas as manobras</h2><p class="sub">${B.length}, todas com vídeo.</p><div class="grupos">${C.map(([f, t,, p]) => `<a href="#c-${f}">${foto((pega(p) || MN.find(m => m.fam === f)).v[0][1], 0)}<b>${t}</b><small>${MN.filter(m => m.fam === f).length} manobras</small></a>`).join('')}${P.mais ? [P.pre, P.mais].filter(Boolean).map(x => `<a href="#procurar" data-act="maisprova" data-v="${x === P.pre ? 'pre' : 'mais'}">${foto(x[4], 0)}<b>${x[0]}</b><small>${x[1]}</small></a>`).join('') : `<a href="#procurar" data-act="combos">${foto(COMBO, 0)}<b>Combos</b><small>Sequências em vídeo</small></a>`}</div></section>`;
@@ -977,7 +990,7 @@
     if (!NC.novo && CT.l.length && !nuvem) return `<div class="entrada"><img src="img/icone.png" width="84" height="84" alt=""><h1 tabindex="-1">Quem está a usar?</h1><ul class="contas">${CT.l.map(c => `<li><button data-act="entra" data-v="${c.id}">${avatar(c.nome, '', Social.foto(c.id))}<span><b>${esc(c.nome)}</b><small>${c.tipo === 'treinador' ? 'Treinador' : 'Atleta'}${c.clube ? ', ' + esc(c.clube) : ''}</small></span>${ic('seta')}</button></li>`).join('')}</ul><button class="btn cheio" data-act="novaconta">${ic('mais')}Criar outra conta</button></div>`;
     return `<div class="entrada"><img src="img/icone.png" width="84" height="84" alt=""><h1 tabindex="-1">Criar conta</h1><p class="sub">Para a app saber em que manobra vais.</p>
  <form class="form" data-form="conta" style="width:100%;text-align:left;margin-top:8px"><div><label for="kn">Nome e apelido</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(CT.l.length ? '' : U.nome)}"></div>
- ${nuvem ? '' : `<fieldset><legend>Sou</legend><div class="segm"><button type="button" data-act="tipo" data-v="atleta" aria-pressed="${NC.tipo === 'atleta'}">Atleta</button><button type="button" data-act="tipo" data-v="treinador" aria-pressed="${NC.tipo === 'treinador'}">Treinador</button></div></fieldset><div><label for="kc">Clube ou projeto (opcional)</label><input id="kc" maxlength="50" autocomplete="organization"></div>`}
+ ${nuvem ? '' : `<fieldset><legend>Sou</legend><div class="segm"><button type="button" data-act="tipo" data-v="atleta" aria-pressed="${NC.tipo === 'atleta'}">Atleta</button><button type="button" data-act="tipo" data-v="treinador" aria-pressed="${NC.tipo === 'treinador'}">Treinador</button></div></fieldset><div><label for="kc">Clube ou escola (opcional)</label><input id="kc" maxlength="50" autocomplete="organization"></div>`}
  <p class="err" id="kerr" role="alert"></p><button class="btn go">Criar conta</button>${CT.l.length ? '<button type="button" class="btn" data-act="cancelaconta">Voltar às contas</button>' : '<a class="btn" href="#inicio">Ver a app sem conta</a>'}</form>
  <p class="credito">${nuvem ? 'O teu nome aparece ao treinador quando envias um vídeo.' : 'A conta fica guardada só neste telefone e não tem palavra-passe. Podes criar várias, uma por pessoa.'}</p></div>`;
   }
@@ -1031,7 +1044,7 @@
     };
   const LISTAo = (i, t, l, v) => `<label for="${i}">${t}</label><select id="${i}"><option value="">Escolhe</option>${[...l, ...(v && !l.includes(v) ? [v] : [])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
   const PROV = (c, v = '') => c === 'AO' ? LISTAo('kprov', 'Província', PROVINCIAS, v) : `<label for="kprov">Província ou região (opcional)</label><input id="kprov" maxlength="60" autocomplete="address-level1" value="${esc(v)}">`;
-  const DATURMA = (c, m = {}, at = true) => `<div id="kprovb">${PROV(c, m.provincia)}</div><div><label for="kclube">Clube ou projeto (opcional)</label><input id="kclube" maxlength="60" autocomplete="organization" value="${esc(m.clube || '')}"><p class="sub">Aparece no Início. O do treinador também aparece aos seus atletas.</p></div><div id="kescb"${at ? '' : ' hidden'}>${LISTAo('kesc', 'Escalão', ESCALOES, m.escalao)}</div>`;
+  const DATURMA = (c, m = {}, at = true) => `<div id="kprovb">${PROV(c, m.provincia)}</div><div><label for="kclube">Clube ou escola (opcional)</label><input id="kclube" maxlength="60" autocomplete="organization" value="${esc(m.clube || '')}"><p class="sub">Aparece no Início. O do treinador também aparece aos seus atletas.</p></div><div id="kescb"${at ? '' : ' hidden'}>${LISTAo('kesc', 'Escalão', ESCALOES, m.escalao)}</div>`;
   function lêTurma(at) {
     const p = $('#kprov').value.trim(),
       e = at ? $('#kesc').value : '';
@@ -1239,7 +1252,7 @@
  <div class="abas2">${aba('entra', 'Entrar')}${aba('cria', 'Criar conta')}</div>
  <form class="form" data-form="entrada" data-m="${m}" novalidate>${GOOGLE()}${cria ? CARTAO(escolheSou(), ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || NC.nome || '', TELEFONE('AO', '') + DATURMA('AO', {}, NC.pede !== 'treinador') + MAIL(NC.email || '') + `<div>${PASSE('kp', 'Palavra-passe', 'new-password')}<p class="sub">Pelo menos oito letras ou números.</p></div>`) : `<section class="cx bl"><div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}</section>`}
  ${cria ? `<div class="bl acb">${Regras.caixa()}</div>` : ''}<p class="err" id="kerr" role="alert"></p><button class="btn go">${cria ? 'Criar conta' : 'Entrar'}</button></form>
- <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O resto só o administrador vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? O administrador da turma pode dar-te uma nova.'}</p>${Extras.versao()}
+ <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O resto só o administrador vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? Escreve para angolawordslalom@gmail.com com o email da tua conta.'}</p>${Extras.versao()}
  ${l.length ? `<section class="sec" style="width:100%;text-align:left"><h2>Neste telefone</h2><ul class="contas">${l.map(c => `<li><button data-act="entra" data-v="${c.id}">${avatar(c.nome, '', c.nuvem ? lê('turma-ass-ret-' + c.id, '') : Social.foto(c.id))}<span><b>${esc(c.nome)}</b><small>${c.nuvem ? 'Conta da turma' : 'Só neste telefone'}</small></span>${ic('seta')}</button></li>`).join('')}</ul></section>` : ''}</div>`;
   }
   async function entrar(f) {
@@ -1348,20 +1361,51 @@
     }
   }
   const esperam = () => Nuvem.membros.filter(m => !m.aceite).length;
-  function vMembros() {
-    const l = Nuvem.membros.filter(m => m.id !== Loja.uid),
-      e = l.filter(m => !m.aceite),
-      d = l.filter(m => m.aceite).sort((a, b) => a.nome.localeCompare(b.nome)),
-      li = m => {
-        var _pais;
-        return `<li class="cx membro"><span class="retrato" data-ret="${m.id}"></span><div><h3>${esc(m.nome || 'Sem nome')}</h3><p class="sub">${m.aceite ? m.tipo === 'treinador' ? 'Treinador' : 'Atleta' : (m.pede === 'treinador' ? 'Quer entrar como treinador' : 'Atleta') + '. Pediu a ' + new Date(m.criado).toLocaleDateString('pt-PT', {
-          day: 'numeric',
-          month: 'long'
-        })}</p>${m.telefone || m.email && !/\.invalid$/.test(m.email) ? `<p class="contacto">${[[m.escalao, m.clube].filter(Boolean).join(', '), m.provincia, m.telefone && telV(m.telefone), (_pais = pais(m.pais)) === null || _pais === void 0 ? void 0 : _pais[1], !/\.invalid$/.test(m.email) && m.email].filter(Boolean).map(esc).join('<br>')}</p>` : ''}<div class="acoes">${m.aceite ? `<button class="btn" data-act="mtipo" data-v="${m.id}">${m.tipo === 'treinador' ? 'Passar a atleta' : 'Passar a treinador'}</button><button class="btn" data-act="mpasse" data-v="${m.id}">Nova palavra-passe</button><button class="btn" data-act="mfora" data-v="${m.id}">Tirar da turma</button>` : m.pede === 'treinador' ? `<button class="btn go" data-act="maceitat" data-v="${m.id}">Aceitar como treinador</button><button class="btn" data-act="maceita" data-v="${m.id}">Só como atleta</button>` : `<button class="btn go" data-act="maceita" data-v="${m.id}">Aceitar</button>`}</div></div></li>`;
-      };
+  let MB = {
+    f: '',
+    q: '',
+    e: ''
+  };
+  const mOutros = () => Nuvem.membros.filter(m => m.id !== Loja.uid),
+    mTipo = {
+      '': () => true,
+      atleta: m => m.aceite && m.tipo !== 'treinador',
+      treinador: m => m.aceite && m.tipo === 'treinador',
+      espera: m => !m.aceite
+    };
+  const mCartao = m => {
+    var _pais;
+    const em = m.email && !/\.invalid$/.test(m.email) && m.email,
+      on = [m.provincia, (_pais = pais(m.pais)) === null || _pais === void 0 ? void 0 : _pais[1]].filter(Boolean).join(', ');
+    return `<li class="cx membro"><span class="retrato" data-ret="${m.id}"></span><div><div class="entre"><h3>${esc(m.nome || 'Sem nome')}</h3><span class="tag ${m.aceite ? m.tipo === 'treinador' ? 'e1' : '' : 'e2'}">${m.aceite ? m.tipo === 'treinador' ? 'Treinador' : 'Atleta' : 'À espera'}</span></div><p class="sub">${[m.escalao, m.clube].filter(Boolean).map(esc).join(', ')}${m.aceite ? '' : `${m.escalao || m.clube ? '. ' : ''}${m.pede === 'treinador' ? 'Quer entrar como treinador' : 'Quer entrar como atleta'}, pediu a ${new Date(m.criado).toLocaleDateString('pt-PT', {
+      day: 'numeric',
+      month: 'long'
+    })}`}</p></div>
+ ${m.telefone || em || on ? `<dl class="mct">${on ? `<div><dt>Onde</dt><dd>${esc(on)}</dd></div>` : ''}${m.telefone ? `<div><dt>Telefone</dt><dd><a href="tel:${esc(m.telefone)}">${esc(telV(m.telefone))}</a></dd></div>` : ''}${em ? `<div><dt>Email</dt><dd><a href="mailto:${esc(em)}">${esc(em)}</a></dd></div>` : ''}</dl>` : ''}
+ <div class="acoes">${m.aceite ? `<button class="btn" data-act="mtipo" data-v="${m.id}">${m.tipo === 'treinador' ? 'Passar a atleta' : 'Passar a treinador'}</button><button class="btn" data-act="mfora" data-v="${m.id}">Tirar da turma</button>` : m.pede === 'treinador' ? `<button class="btn go" data-act="maceitat" data-v="${m.id}">Aceitar como treinador</button><button class="btn" data-act="maceita" data-v="${m.id}">Só como atleta</button>` : `<button class="btn go" data-act="maceita" data-v="${m.id}">Aceitar</button>`}</div></li>`;
+  };
+  function mLista() {
+    const q = norm(MB.q.trim()),
+      l = mOutros().filter(m => mTipo[MB.f](m) && (!MB.e || m.escalao === MB.e) && (!q || norm([m.nome, m.clube, m.provincia, m.email, m.telefone].join(' ')).includes(q))).sort((a, b) => a.aceite - b.aceite || a.nome.localeCompare(b.nome));
     setTimeout(retratos);
-    return cab('Contas da turma') + `<div style="padding-top:20px"><h1 tabindex="-1">Contas da turma</h1><p class="sub">Os atletas entram logo na turma. Os treinadores esperam que os aceites. Um treinador também regista atletas e corrige vídeos.</p></div><section class="sec"><h2>À espera</h2>${e.length ? `<ul class="membros">${e.map(li).join('')}</ul>` : '<p class="sub">Ninguém à espera.</p>'}</section>${d.length ? `<section class="sec"><h2>Na turma</h2><ul class="membros">${d.map(li).join('')}</ul></section>` : ''}`;
+    return l.length ? `<ul class="membros">${l.map(mCartao).join('')}</ul>` : `<p class="cx" style="margin-top:12px">${!mOutros().length ? 'Ainda só estás tu. Convida a turma para criar conta.' : MB.f === 'espera' && !q && !MB.e ? 'Ninguém à espera.' : 'Ninguém com este filtro.'}</p>`;
   }
+  function vMembros() {
+    const l = mOutros(),
+      es = [...new Set(l.map(m => m.escalao).filter(Boolean))];
+    if (MB.e && !es.includes(MB.e)) MB.e = '';
+    return cab('Contas da turma') + `<div style="padding-top:20px"><h1 tabindex="-1">Contas da turma</h1><p class="sub">Os atletas entram logo. Os treinadores esperam que os aceites.</p></div><div class="mft" role="group" aria-label="Mostrar">${[['', 'Todos'], ['atleta', 'Atletas'], ['treinador', 'Treinadores'], ['espera', 'À espera']].map(([k, t]) => `<button data-act="mfil" data-v="${k}" aria-pressed="${MB.f === k}"><b>${l.filter(mTipo[k]).length}</b>${t}</button>`).join('')}</div><div class="mpq"><input id="mq" type="search" aria-label="Procurar conta" placeholder="Nome, clube ou contacto" value="${esc(MB.q)}">${es.length > 1 ? `<select id="me" aria-label="Escalão"><option value="">Escalão</option>${es.map(x => `<option${x === MB.e ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}</div><div id="mlis">${mLista()}</div>`;
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id === 'mq') {
+      MB.q = e.target.value;
+      $('#mlis').innerHTML = mLista();
+    }
+    if (e.target.id === 'me') {
+      MB.e = e.target.value;
+      $('#mlis').innerHTML = mLista();
+    }
+  });
   async function retratos() {
     for (const s of $$('[data-ret]:not([data-ok])')) {
       s.dataset.ok = 1;
@@ -1408,7 +1452,7 @@
       aviso('Dados guardados.');
     } catch (x) {
       b.disabled = false;
-      er.textContent = (x === null || x === void 0 ? void 0 : x.e) === 'email' ? 'Este email já é de outra conta.' : (x === null || x === void 0 ? void 0 : x.e) === 'passe' ? 'A palavra-passe não está certa. Se entras com o Google e não tens uma, pede-a ao administrador.' : 'Não ficou guardado. Vê a ligação à internet e tenta de novo.';
+      er.textContent = (x === null || x === void 0 ? void 0 : x.e) === 'email' ? 'Este email já é de outra conta.' : (x === null || x === void 0 ? void 0 : x.e) === 'passe' ? 'A palavra-passe não está certa. Se entras com o Google, não precisas de mudar o email aqui.' : 'Não ficou guardado. Vê a ligação à internet e tenta de novo.';
     }
   }
   const membro = v => Nuvem.membros.find(m => m.id === v),
@@ -1421,21 +1465,21 @@
         aviso('Não ficou guardado. Vê a ligação à internet.');
       }
     };
-  async function darPasse(f) {
-    const p = $('#np').value,
-      b = $('.go', f);
-    if (p.length < 8) {
-      $('#nperr').textContent = 'Oito letras ou números, ou mais.';
-      return;
-    }
+  async function mudarPasse(f) {
+    const a = $('#pa').value,
+      p = $('#pn').value,
+      b = $('.go', f),
+      er = $('#nperr');
+    er.textContent = !a ? 'Escreve a palavra-passe que tens agora.' : p.length < 8 ? 'A nova precisa de oito letras ou números, ou mais.' : p === a ? 'Escolhe uma diferente da que tens.' : '';
+    if (er.textContent) return;
     b.disabled = true;
     try {
-      await Nuvem.novaPasse(f.dataset.v, p);
+      await Nuvem.mudaPasse(a, p);
       fecha();
-      aviso('Palavra-passe mudada. Diz-lha em pessoa.');
-    } catch {
+      aviso('Palavra-passe mudada.');
+    } catch (x) {
       b.disabled = false;
-      $('#nperr').textContent = 'Não ficou guardada. Tenta de novo.';
+      er.textContent = (x === null || x === void 0 ? void 0 : x.e) === 'passe' ? 'A palavra-passe de agora não está certa.' : 'Não ficou guardada. Vê a ligação à internet e tenta de novo.';
     }
   }
   const COMBO = '03-LT12xK64';
@@ -1500,7 +1544,7 @@
  ${cl.length ? `<section class="sec"><h2>Os teus vídeos guardados</h2><ul>${clipes(cl)}</ul></section>` : ''}
  <section class="sec"><h2 style="margin-bottom:10px">Etiquetas</h2><div class="etiq">${grupo ? `<button data-act="etiqueta" data-v="${m.id}|">${grupo[1]}</button>` : ''}${m.nv === null ? '' : `<button data-act="etiqueta" data-v="${m.id}|nv|${m.nv}">${NIVEIS[m.nv]}</button>`}${etiquetas(m).map(t => `<button data-act="etiqueta" data-v="${m.id}|tag|${t}">${t}</button>`).join('')}</div></section>
  ${rel.length ? `<section class="sec"><h2 style="margin-bottom:12px">Relacionadas</h2><div class="corre">${rel.map(o => cartao(o)).join('')}</div></section>` : ''}</div>
- <div class="fundo"><div><button class="btn" data-act="mostra" data-v="${m.id}">Mostrar vídeo</button><button class="btn ${ok ? '' : 'go'}" data-act="consigo" data-v="${m.id}">${ic(ok ? 'x' : 'certo')}${ok ? 'Ainda não consigo' : 'Já consigo'}</button></div></div>`;
+ <div class="fundo"><div><button class="btn" data-act="mostra" data-v="${m.id}">Mostrar vídeo</button><button class="btn ${ok || Treino.trava(m.id) ? '' : 'go'}" data-act="consigo" data-v="${m.id}">${Treino.trava(m.id) ? Clube.cadeado + 'Avaliado: ' + ETP(m.id) : ic(ok ? 'x' : 'certo') + (ok ? 'Ainda não consigo' : 'Já consigo')}</button></div></div>`;
   }
   function vProgresso() {
     const P = prova(),
@@ -1510,37 +1554,35 @@
       fav = U.fav.map(i => POR[i]).filter(Boolean),
       ap = B.filter(m => U.ap[m.id]).sort((a, b) => U.ap[b.id].localeCompare(U.ap[a.id])),
       k = ap.length;
-    return `<div style="padding-top:24px"><h1 tabindex="-1">O teu progresso</h1>${P.f ? `<p class="sub">${P.t}. Para veres outra, escolhe-a no Início.</p>` : ''}</div><div class="cx" style="margin-top:16px;display:flex;gap:18px;align-items:center"><span class="grande">${k}</span><p>${k ? `manobra${lig(k)} que já consegues. ${c} de ${cam.length} da lista obrigatória.` : 'Ainda não marcaste nenhuma manobra.'}</p></div>
- <section class="sec"><div class="entre"><h2>Lista obrigatória</h2><a class="btn" href="#lista">Abrir</a></div>${NIVEIS.map((t, n) => {
-      const l = lista(n, P),
-        a = l.filter(m => U.ap[m.id]).length;
-      return `<div style="padding:9px 0"><span class="entre"><b>${t}</b><span class="sub">${a} de ${l.length}</span></span><div class="barrap"><i style="width:${l.length ? a / l.length * 100 : 0}%"></i></div></div>`;
-    }).join('')}</section>
+    const pc = cam.length ? Math.round(c / cam.length * 100) : 0,
+      sg = seguintes(P)[0];
+    return `<div style="padding-top:20px"><h1 tabindex="-1">O teu progresso</h1></div><div class="fil pgp" role="group" aria-label="Prova">${PROVAS.map(p => `<button data-act="pprova" data-v="${p.k}" aria-label="${p.t}" aria-pressed="${p.k === P.k}">${p.t.split(' ')[0]}</button>`).join('')}</div>
+ <section class="cx pgt"><svg viewBox="0 0 100 100" role="img" aria-label="${pc} por cento da lista obrigatória"><circle cx="50" cy="50" r="42"/>${pc ? `<circle class="f" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${pc} 100"/>` : ''}<text x="50" y="59">${pc}%</text></svg><div><h2>Lista obrigatória</h2><p><b>${c}</b> de ${cam.length} manobras</p><p class="sub">${k > c ? `Ao todo já consegues ${k}.` : k ? 'Continua, uma de cada vez.' : 'Marca a primeira quando te sair.'}</p></div>${sg ? `<a class="pgs" href="#m-${sg.id}">${foto(sg.v[0][1], 0)}<span><small>A seguir</small><b>${esc(sg.nome)}</b></span>${ic('seta')}</a>` : ''}</section>
  ${Treino.progresso()}
- <section class="sec"><h2>Por grupo</h2>${catsDe(P).map(([f, t]) => {
+ <section class="cx pgc"><h2>Por grupo</h2><div class="pgg">${catsDe(P).map(([f, t]) => {
       const a = sabe(f),
         b = MN.filter(m => m.fam === f).length;
-      return `<a href="#c-${f}" style="display:block;color:inherit;text-decoration:none;padding:9px 0"><span class="entre"><b>${t}</b><span class="sub">${a} de ${b}</span></span><div class="barrap"><i style="width:${a / b * 100}%"></i></div></a>`;
-    }).join('')}</section>
+      return `<a href="#c-${f}"><span class="entre"><b>${t}</b><span class="sub">${a} de ${b}</span></span><span class="barrap"><i style="width:${b ? a / b * 100 : 0}%"></i></span></a>`;
+    }).join('')}</div></section>
  <section class="sec">${Conquistas.faixa()}</section>
  ${fav.length ? `<section class="sec"><h2 style="margin-bottom:12px">Na tua lista</h2><div class="corre">${fav.map(m => cartao(m)).join('')}</div></section>` : ''}
  ${ap.length ? `<section class="sec"><h2 style="margin-bottom:12px">Já consegues</h2><div class="g-lista">${ap.map(m => cartao(m)).join('')}</div></section>` : ''}`;
   }
   function vPerfil() {
     var _eueu5;
-    const s = semanas(),
-      c = conta(),
+    const c = conta(),
       loc = Loja.modo === 'local',
       op = (a, i, t) => `<button class="op" data-act="${a}">${ic(i)}<span>${t}</span>${ic('seta')}</button>`,
       lk = (h, i, t) => `<a class="op" href="#${h}">${ic(i)}<span>${t}</span>${ic('seta')}</a>`;
-    return `<div class="quem">${avatar(U.nome, 'gg', minhaFoto())}<div><h1 tabindex="-1">${U.nome ? esc(U.nome) : 'Sem conta'}</h1><p class="sub">${Loja.dono ? 'Treinador' : U.nome ? 'Atleta' : 'Cria uma conta para teres o teu nome aqui.'}${projeto() ? ', ' + esc(projeto()) : ''}</p></div></div>
+    return `<div class="quem">${avatar(U.nome, 'gg', minhaFoto())}<div><h1 tabindex="-1">${U.nome ? esc(U.nome) : 'Sem conta'}</h1><p class="sub">${Loja.naNuvem && Loja.admin ? 'Administrador e desenvolvedor' : Loja.dono ? 'Treinador' : U.nome ? 'Atleta' : 'Cria uma conta para teres o teu nome aqui.'}</p>${U.nome && projeto() ? `<a class="qcl" href="#meu-clube">${esc(projeto())}</a>` : ''}</div></div>
  ${U.nome ? '' : '<a class="btn go cheio" href="#conta" style="margin-bottom:12px">Criar conta</a>'}
  ${Social.bio() ? `<p class="ptxt" style="margin-bottom:14px">${esc(Social.bio())}</p>` : ''}${U.nome ? `<div class="acoes" style="margin:0 0 6px"><button class="btn go" data-act="nome">Editar perfil</button><a class="btn" href="#s-${esc(Loja.uid)}">As minhas partilhas</a></div>` : ''}
- ${Loja.espera ? Loja.naNuvem && ((_eueu5 = eueu()) === null || _eueu5 === void 0 ? void 0 : _eueu5.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${cartaoCriador()}
+ ${Loja.espera ? Loja.naNuvem && ((_eueu5 = eueu()) === null || _eueu5 === void 0 ? void 0 : _eueu5.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${Escola.cartao()}${cartaoCriador()}
+ ${Treino.avaliado()}
  ${Conquistas.faixa()}
- <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Pro.menu(lk)}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'Os teus dados') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
- <section class="sec cx"><div class="entre"><h2>As tuas semanas</h2><b>${seguidas()} seguida${lig(seguidas())}</b></div><div class="sems" role="img" aria-label="Dias patinados nas últimas oito semanas: ${s.join(', ')}">${s.map(n => `<i class="s${Math.min(n, 3)}"></i>`).join('')}</div><p class="sub">${U.dias.length} dia${lig(U.dias.length)} de patins registado${lig(U.dias.length)}. A última caixa é esta semana.</p>${U.dias.includes(hoje()) ? '<button class="link" data-act="patinei">Afinal hoje não patinei</button>' : '<button class="btn go cheio" style="margin-top:12px" data-act="patinei">Patinei hoje</button>'}</section>
- <p class="credito" style="margin-top:20px">${Loja.naNuvem ? 'O teu progresso e as notas ficam neste telefone e na tua conta. Os vídeos guardados ficam só no telefone.' : 'O teu progresso, as notas e os vídeos guardados ficam só neste telefone.'} Os vídeos pertencem aos canais do YouTube indicados em cada um.</p>${self.TURMA_VERSAO ? `<p class="credito">App do telefone, versão ${esc(self.TURMA_VERSAO)}</p>` : ''}`;
+ <div class="menu cx" style="margin-top:14px">${lk('avisos', 'sino', 'Avisos e lembretes')}${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${Loja.dono ? op('convida', 'link', 'Convidar para a turma') : ''}${lk('nossos', 'estrela', 'Os nossos canais')}${Pro.menu(lk)}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('videos-turma', 'clipe', `Vídeos da turma (${Social.recebe().length})`) + lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'Os teus dados') + op('mudapasse', 'certo', 'Mudar palavra-passe') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
+ <section class="sec" style="margin-top:20px"><div class="entre"><h2>O teu calendário</h2><b>${seguidas()} semana${lig(seguidas())} seguida${lig(seguidas())}</b></div>${Treinador.calendario()}${U.dias.includes(hoje()) ? '<button class="link" data-act="patinei">Afinal hoje não patinei</button>' : '<button class="btn go cheio" style="margin-top:12px" data-act="patinei">Patinei hoje</button>'}</section>
+ <p class="credito" style="margin-top:20px">${Loja.naNuvem ? 'O teu progresso e as notas ficam neste telefone e na tua conta. Os vídeos guardados ficam só no telefone.' : 'O teu progresso, as notas e os vídeos guardados ficam só neste telefone.'} Os vídeos pertencem a quem os fez.</p>${self.TURMA_VERSAO ? `<p class="credito">App do telefone, versão ${esc(self.TURMA_VERSAO)}</p>` : ''}`;
   }
   const vClipes = () => cab('Vídeos guardados') + `<div style="padding-top:20px"><h1 tabindex="-1">Vídeos guardados</h1><p class="sub">Só tu os vês.</p></div>${U.clipes.length ? `<ul style="margin-top:12px">${clipes(U.clipes)}</ul>` : '<p class="sub" style="margin-top:8px">Ainda não guardaste nenhum. Escolhe um do telefone, ou toca em “Guardar vídeo” na página de uma manobra.</p>'}<button class="btn go" style="margin-top:18px" data-act="novoclipe">${ic('mais')}Guardar vídeo do telefone</button>`;
   let V = {
@@ -1552,7 +1594,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=530a5a8502';
+    s.src = 'videos.js?v=0e017e5474';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1619,6 +1661,12 @@
     } else if (r === 'pro') {
       h = Pro.vista();
       aba = 'perfil';
+    } else if (r === 'meu-clube' || r.startsWith('k-')) {
+      h = Escola.vista(r === 'meu-clube' ? '' : r.slice(2));
+      aba = 'perfil';
+    } else if (r === 'avisos') {
+      h = Avisos.vista();
+      aba = 'perfil';
     } else if (r === 'definicoes') {
       h = vDefinicoes();
       aba = 'perfil';
@@ -1640,7 +1688,19 @@
     } else if (r === 'nossos') h = vNossos();else if (r === 'criador') {
       h = vCriador();
       aba = 'perfil';
-    } else if (r === 'lista') h = vLista();else if (r === 'treino') h = Treino.vista();else if (r === 'regras') h = vRegras();else if (r === 'copia') {
+    } else if (r === 'lista') h = vLista();else if (r === 'treino') h = Treino.vista();else if (r.startsWith('rel-')) h = Treino.vRelatorio(r.slice(4));else if (r === 'regras') h = vRegras();else if (r === 'videos-turma' && Loja.naNuvem && Loja.admin) {
+      h = Social.vRecebe();
+      aba = 'perfil';
+    } else if (r === 'aulas') {
+      h = Treinador.agendaV();
+      aba = 'turma';
+    } else if (r === 'treinador') {
+      h = Social.vTreinador();
+      aba = 'turma';
+    } else if (r === 'avaliacoes') {
+      h = Treino.vAval();
+      aba = 'perfil';
+    } else if (r === 'regimento') h = Treino.regimento();else if (r.startsWith('regimento-')) h = vRegras(r.slice(10));else if (r === 'copia') {
       h = Treino.vCopia();
       aba = 'perfil';
     } else if (r === 'locais') {
@@ -1749,10 +1809,14 @@
     render();
     scrollTo(0, y);
   };
+  const ETP = v => ['Não iniciado', 'A aprender', 'Com apoio', 'Consistente', 'Dominado'][Treino.etapa(v)];
   const botao = v => {
     const b = $('.fundo [data-act=consigo]'),
       t = U.ap[v];
-    if (b) {
+    if (b && Treino.trava(v)) {
+      b.className = 'btn';
+      b.innerHTML = Clube.cadeado + 'Avaliado: ' + ETP(v);
+    } else if (b) {
       b.className = 'btn ' + (t ? '' : 'go');
       b.innerHTML = ic(t ? 'x' : 'certo') + (t ? 'Ainda não consigo' : 'Já consigo');
     }
@@ -1893,7 +1957,7 @@
       const m = POR[v],
         tinha = U.ap[v];
       medNovas = [];
-      Treino.poe(v, tinha ? 2 : 3);
+      if (!Treino.poe(v, tinha ? 2 : 3)) return;
       const n = medNovas.splice(0)[0];
       if (vivo()) {
         botao(v);
@@ -1922,6 +1986,22 @@
       } catch {
         aviso('O navegador não deixou copiar.');
       }
+    },
+    pprova(v) {
+      var _$4;
+      if (PROVAS.some(p => p.k === v) && v !== prova().k) {
+        U.prova = v;
+        LV = {
+          n: null,
+          ed: false,
+          q: ''
+        };
+        guarda();
+        manter();
+      }
+      (_$4 = $(`[data-act=pprova][data-v="${v}"]`)) === null || _$4 === void 0 || _$4.focus({
+        preventScroll: true
+      });
     },
     patinei() {
       const h = hoje(),
@@ -1982,13 +2062,13 @@
       $('#folha').scrollTop = y;
     },
     fil(v) {
-      var _$4;
+      var _$5;
       const [k, x] = v.split('|');
       F[k] = F[k] === x ? '' : x;
       F.n = 60;
       render();
       A.filtros();
-      (_$4 = $(`[data-act=fil][data-v="${v}"]`)) === null || _$4 === void 0 || _$4.focus();
+      (_$5 = $(`[data-act=fil][data-v="${v}"]`)) === null || _$5 === void 0 || _$5.focus();
     },
     limpa() {
       F = {
@@ -2181,11 +2261,11 @@
       folha(topoF('Descrição') + `<form class="form" data-form="descreve" data-id="${v}" style="margin-top:12px"><label for="dz">${esc(m.nome)}</label><textarea id="dz" rows="4" maxlength="300">${esc(diz(m))}</textarea><p class="err" id="derr" role="alert"></p><button class="btn go">Guardar descrição</button></form>`);
     },
     nivel(v) {
-      var _$5;
+      var _$6;
       LV.n = +v;
       LV.q = '';
       manter();
-      (_$5 = $(`[data-act=nivel][data-v="${v}"]`)) === null || _$5 === void 0 || _$5.focus({
+      (_$6 = $(`[data-act=nivel][data-v="${v}"]`)) === null || _$6 === void 0 || _$6.focus({
         preventScroll: true
       });
     },
@@ -2197,11 +2277,11 @@
       manter();
     },
     visto(v, b) {
-      var _$6;
+      var _$7;
       const t = U.ap[v];
-      Treino.poe(v, t ? 2 : 3);
+      if (!Treino.poe(v, t ? 2 : 3)) return;
       manter();
-      (_$6 = $(`[data-act=visto][data-v="${v}"]`)) === null || _$6 === void 0 || _$6.focus({
+      (_$7 = $(`[data-act=visto][data-v="${v}"]`)) === null || _$7 === void 0 || _$7.focus({
         preventScroll: true
       });
       if (!t) {
@@ -2215,8 +2295,8 @@
         const l = p['n' + LV.n];
         [l[i], l[i + d]] = [l[i + d], l[i]];
       }).then(() => {
-        var _$7;
-        return (_$7 = $(`[data-act=move][data-v="${i + d}|${d}"]`)) === null || _$7 === void 0 ? void 0 : _$7.focus({
+        var _$8;
+        return (_$8 = $(`[data-act=move][data-v="${i + d}|${d}"]`)) === null || _$8 === void 0 ? void 0 : _$8.focus({
           preventScroll: true
         });
       });
@@ -2304,11 +2384,11 @@
       $$('[data-act=tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     },
     modoconta(v) {
-      var _$8, _ref;
+      var _$9, _ref;
       NC = {
         ...NC,
         m: v,
-        nome: ((_$8 = $('#kn')) === null || _$8 === void 0 ? void 0 : _$8.value.trim()) || NC.nome || '',
+        nome: ((_$9 = $('#kn')) === null || _$9 === void 0 ? void 0 : _$9.value.trim()) || NC.nome || '',
         email: ((_ref = $('#ke') || $('#kmail')) === null || _ref === void 0 ? void 0 : _ref.value.trim()) || ''
       };
       render(true);
@@ -2356,8 +2436,16 @@
         tipo: t
       });
     },
-    mpasse(v) {
-      folha(topoF('Nova palavra-passe') + `<form class="form" data-form="npasse" data-v="${v}" style="margin-top:12px"><p>Para ${esc(membro(v).nome)}. A antiga deixa de servir.</p>${PASSE('np', 'Palavra-passe nova', 'off')}<p class="err" id="nperr" role="alert"></p><button class="btn go">Guardar</button></form>`);
+    mfil(v) {
+      var _$0;
+      MB.f = v;
+      manter();
+      (_$0 = $(`[data-act=mfil][data-v="${v}"]`)) === null || _$0 === void 0 || _$0.focus({
+        preventScroll: true
+      });
+    },
+    mudapasse() {
+      folha(topoF('Mudar palavra-passe') + `<form class="form" data-form="npasse" style="margin-top:12px">${PASSE('pa', 'A que tens agora', 'current-password')}${PASSE('pn', 'A nova', 'new-password')}<p class="err" id="nperr" role="alert"></p><button class="btn go">Mudar</button></form>`);
     },
     trazer() {
       folha(topoF('Trazer o que já tens?') + `<p style="margin:10px 0 14px">Junta à tua conta o progresso, as notas e os treinos deste telefone${Loja.dono ? ', e também os atletas, as aulas e a lista' : ''}. Nada se apaga daqui.</p>${fontes().map(c => `<button class="btn cheio" style="margin-bottom:8px" data-act="trazsim" data-v="${c.id}">Trazer de ${esc(c.nome)}</button>`).join('')}<p class="err" id="trerr" role="alert"></p><button class="btn cheio" data-act="fecha">Agora não</button>`);
@@ -2478,7 +2566,22 @@
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'treinar' || b.dataset.act === 'ir') navs++;
-    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Pro.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
+    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Avisos.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Pro.A[b.dataset.act] || Escola.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
+  });
+  const DIN = t => t.inputMode === 'numeric' && t.id !== 'pdia' && (t.id === 'ppv' || t.closest('[data-form=pdados],[data-form=ppro]'));
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (DIN(t) && /^[\d\s.]+$/.test(t.value)) {
+      const d = t.value.slice(0, t.selectionStart).replace(/\D/g, '').length,
+        v = num(t.value.replace(/\D/g, ''));
+      if (v !== t.value) {
+        t.value = v;
+        let i = 0,
+          n = 0;
+        while (n < d && i < v.length) if (/\d/.test(v[i++])) n++;
+        t.setSelectionRange(i, i);
+      }
+    }
   });
   document.addEventListener('input', e => {
     const t = e.target;
@@ -2518,10 +2621,10 @@
     e.preventDefault();
     const f = e.target.dataset.form;
     if (f === 'ppro') return Pro.guarda(e.target);
-    if (Clube.envia(f, e.target)) return;
+    if (Clube.envia(f, e.target) || Escola.envia(f, e.target)) return;
     if (f === 'entrada') return entrar(e.target);
     if (f === 'completa') return completar(e.target);
-    if (f === 'npasse') return darPasse(e.target);
+    if (f === 'npasse') return mudarPasse(e.target);
     if (f === 'rdenuncia') return Regras.envia(e.target);
     if (f === 'meusdados') return guardaDados(e.target);
     if (f === 'conta') {
@@ -2656,7 +2759,7 @@
         b.disabled = false;
         $('#lerr').textContent = 'Não ficou guardado. Vê a ligação e tenta de novo.';
       });
-    } else if (f === 'cola') Treino.envia(f);else if (['spost', 'sresp', 'saval', 'perfil'].includes(f)) Social.envia(f, e.target);else Treinador.envia(f, e.target);
+    } else if (f === 'cola' || f === 'rnota') Treino.envia(f, e.target);else if (['spost', 'sresp', 'saval', 'perfil'].includes(f)) Social.envia(f, e.target);else Treinador.envia(f, e.target);
   });
   Conquistas.liga({
     U,
@@ -2732,7 +2835,25 @@
     etiquetas,
     foto
   });
+  Escola.liga({
+    $,
+    esc,
+    ic,
+    norm,
+    cab,
+    folha,
+    topoF,
+    fecha,
+    aviso,
+    manter,
+    U,
+    guarda,
+    guardaCT,
+    conta,
+    eueu
+  });
   Clube.liga({
+    U,
     $,
     esc,
     ic,
@@ -2748,6 +2869,23 @@
     vai,
     novoAtleta: () => Treinador.A.atleta(''),
     fotos: retratos
+  });
+  Avisos.liga({
+    $,
+    esc,
+    ic,
+    cab,
+    aviso,
+    manter,
+    rota,
+    vai,
+    U,
+    guarda,
+    hoje,
+    POR,
+    obrig,
+    seguintes,
+    conta
   });
   Extras.liga({
     $,
@@ -2870,8 +3008,13 @@
     T: Treinador.estado()
   }));
   if (Loja.fora) {
-    Nuvem.quandoProgresso(() => U, m => {
+    Nuvem.quandoAval(() => {
       var _document$activeEleme, _document$activeEleme2;
+      Treino.aplica();
+      if (!$('dialog[open]') && !((_document$activeEleme = document.activeElement) !== null && _document$activeEleme !== void 0 && (_document$activeEleme2 = _document$activeEleme.matches) !== null && _document$activeEleme2 !== void 0 && _document$activeEleme2.call(_document$activeEleme, 'input,textarea,select')) && !vivo()) manter();
+    });
+    Nuvem.quandoProgresso(() => U, m => {
+      var _document$activeEleme3, _document$activeEleme4;
       const t = U.treino;
       for (const k in U) delete U[k];
       Object.assign(U, {
@@ -2888,7 +3031,8 @@
       try {
         localStorage.setItem(chave(), JSON.stringify(U));
       } catch {}
-      if (!$('dialog[open]') && !((_document$activeEleme = document.activeElement) !== null && _document$activeEleme !== void 0 && (_document$activeEleme2 = _document$activeEleme.matches) !== null && _document$activeEleme2 !== void 0 && _document$activeEleme2.call(_document$activeEleme, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo()) manter();
+      Treino.aplica();
+      if (!$('dialog[open]') && !((_document$activeEleme3 = document.activeElement) !== null && _document$activeEleme3 !== void 0 && (_document$activeEleme4 = _document$activeEleme3.matches) !== null && _document$activeEleme4 !== void 0 && _document$activeEleme4.call(_document$activeEleme3, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo()) manter();
     });
     Nuvem.quandoSai(() => {
       var _conta9, _conta0;
@@ -2917,15 +3061,16 @@
   if ((_window$claude2 = window.claude) !== null && _window$claude2 !== void 0 && (_window$claude2 = _window$claude2.hot) !== null && _window$claude2 !== void 0 && _window$claude2.ready) window.claude.hot.ready(start);else start((_window$claude3 = window.claude) === null || _window$claude3 === void 0 || (_window$claude3 = _window$claude3.hot) === null || _window$claude3 === void 0 ? void 0 : _window$claude3.data);
   voltaGoogle();
   if (Loja.fora) Nuvem.google.ve().then(m => {
-    var _document$activeEleme3, _document$activeEleme4, _$9;
-    if (m && $('[data-form=entrada]') && !((_document$activeEleme3 = document.activeElement) !== null && _document$activeEleme3 !== void 0 && (_document$activeEleme4 = _document$activeEleme3.matches) !== null && _document$activeEleme4 !== void 0 && _document$activeEleme4.call(_document$activeEleme3, 'input,select')) && !((_$9 = $('#kn')) !== null && _$9 !== void 0 && _$9.value)) render();
+    var _document$activeEleme5, _document$activeEleme6, _$1;
+    if (m && $('[data-form=entrada]') && !((_document$activeEleme5 = document.activeElement) !== null && _document$activeEleme5 !== void 0 && (_document$activeEleme6 = _document$activeEleme5.matches) !== null && _document$activeEleme6 !== void 0 && _document$activeEleme6.call(_document$activeEleme5, 'input,select')) && !((_$1 = $('#kn')) !== null && _$1 !== void 0 && _$1.value)) render();
   }).catch(() => {});
   let registado = 0;
   Loja.ouvir(q => {
-    var _document$activeEleme5, _document$activeEleme6, _Loja$social$Loja$uid2;
+    var _$10, _document$activeEleme7, _document$activeEleme8, _Loja$social$Loja$uid2;
     const r = rota();
-    const livre = !$('dialog[open]') && !((_document$activeEleme5 = document.activeElement) !== null && _document$activeEleme5 !== void 0 && (_document$activeEleme6 = _document$activeEleme5.matches) !== null && _document$activeEleme6 !== void 0 && _document$activeEleme6.call(_document$activeEleme5, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
-    if (livre && (q === 'tudo' ? ['locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'mensalidades', 'registo', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r.startsWith('t-') && r !== 't-corrigir' : ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
+    Avisos.manda();
+    const livre = !(r === 't-aulas' && (_$10 = $('#st')) !== null && _$10 !== void 0 && _$10.value) && !$('dialog[open]') && !((_document$activeEleme7 = document.activeElement) !== null && _document$activeEleme7 !== void 0 && (_document$activeEleme8 = _document$activeEleme7.matches) !== null && _document$activeEleme8 !== void 0 && _document$activeEleme8.call(_document$activeEleme7, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
+    if (livre && (q === 'tudo' ? r.startsWith('k-') || ['meu-clube', 'locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'mensalidades', 'registo', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r === 'treino' || r.startsWith('rel-') || r.startsWith('t-') && r !== 't-corrigir' : q === 'avisos' ? ['inicio', 'avisos'].includes(r) : q === 'agenda' ? ['meu-clube', 'aulas', 'turma', 't-aulas', 'inicio', 'perfil'].includes(r) : ['convites', 'partilha'].includes(q) ? ['t-ligacoes', 't-resultados', 'treinador'].includes(r) : ['fila', 'meus', 'social'].includes(q) && r === 'videos-turma' || ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
     if (!['locais', 'plano', 'atletas', 'aulas'].includes(q)) Treinador.novidade(q);
     if (['social', 'convites', 'partilha'].includes(q)) Social.novidade();
     if (Loja.naNuvem) {

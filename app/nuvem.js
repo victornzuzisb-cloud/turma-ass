@@ -56,6 +56,7 @@ const Nuvem = (() => {
     vez = 0,
     naSaida = () => {},
     noProgresso = () => {},
+    noAval = () => {},
     aRenovar = null;
   const kS = i => 'turma-ass-sessao-' + i,
     kC = i => 'turma-ass-nuvem-' + i,
@@ -363,10 +364,7 @@ const Nuvem = (() => {
     const c = T._convites || [],
       p = T._partilha || [],
       tr = eu.tipo === 'treinador';
-    if (tr) {
-      T.convites = Object.fromEntries(c.filter(x => x.treinador === id).map(x => [x.atleta, x.dados]));
-      T.partilha = Object.fromEntries(p.filter(x => x.treinador === id).map(x => [x.atleta, x.dados]));
-    } else {
+    {
       const m = p.find(x => x.atleta === id),
         l = c.filter(x => x.atleta === id).sort((a, b) => a.em < b.em ? 1 : -1),
         v = l.find(x => (m === null || m === void 0 ? void 0 : m.dados.aceite) && m.treinador === x.treinador && m.dados.conv === x.dados.q) || l[0];
@@ -377,6 +375,10 @@ const Nuvem = (() => {
       T.partilha = m ? {
         [id]: m.dados
       } : {};
+    }
+    if (tr) {
+      for (const x of c) if (x.treinador === id) T.convites[x.atleta] = x.dados;
+      for (const x of p) if (x.treinador === id) T.partilha[x.atleta] = x.dados;
     }
     for (const k of TIPOS) T[k] = Object.fromEntries((T._turma || []).filter(x => x.tipo === k && x.treinador === (tr ? id : meuT)).map(x => [x.id, x.dados]));
     for (const k in fila) {
@@ -427,7 +429,92 @@ const Nuvem = (() => {
   }
   const avisaS = ts => subs.forEach(s => ts.includes(s.t) && s.f());
   let aVer = null,
-    projEm = 0;
+    projEm = 0,
+    agEm = 0;
+  async function avisos(v = vez) {
+    var _a$, _l$;
+    const {
+      d
+    } = await rest('POST', 'rpc/avisos_meus', {
+      corpo: {}
+    });
+    if (v !== vez) return;
+    const l = (Array.isArray(d) ? d : []).filter(a => a && Number.isInteger(a.id)),
+      a = T.avisos,
+      mx = (a === null || a === void 0 || (_a$ = a[0]) === null || _a$ === void 0 ? void 0 : _a$.id) || 0;
+    if (!a || (((_l$ = l[0]) === null || _l$ === void 0 ? void 0 : _l$.id) || 0) !== mx || l.length !== a.length) {
+      T.avisos = l;
+      guardaC();
+      avisaS(['avisos']);
+      if (a) {
+        const n = l.filter(x => x.id > mx);
+        if (n.length) Avisos.chegou(n);
+      }
+    }
+  }
+  const avisosChave = async () => (await rest('POST', 'rpc/avisos_chave', {
+    corpo: {}
+  })).d;
+  const avisosLarga = k => fetch(B + '/rest/v1/rpc/avisos_larga', {
+    method: 'POST',
+    headers: {
+      apikey: K,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      chave: k
+    }),
+    keepalive: true
+  }).catch(() => {});
+  async function agenda(v = vez) {
+    const {
+      d
+    } = await rest('POST', 'rpc/agenda', {
+      corpo: {}
+    });
+    if (v !== vez) return;
+    agEm = Date.now();
+    const l = Array.isArray(d) ? d : [];
+    if (JSON.stringify(l) !== JSON.stringify(T.agenda || [])) {
+      T.agenda = l;
+      guardaC();
+      avisaS(['agenda']);
+    }
+  }
+  async function clubes(v = vez) {
+    const {
+      d
+    } = await rest('POST', 'rpc/clubes', {
+      corpo: {}
+    });
+    if (v !== vez || !Array.isArray(d)) return;
+    if (JSON.stringify(d) !== JSON.stringify(T.clubes || [])) {
+      T.clubes = d;
+      guardaC();
+      avisaS(['estado']);
+    }
+  }
+  async function guardaClube(nome, ficha) {
+    await rest('POST', 'rpc/guarda_clube', {
+      corpo: {
+        nome,
+        ficha
+      }
+    });
+    if (T.membros[id]) T.membros[id].clube = nome;
+    await clubes().catch(() => {});
+    guardaC();
+  }
+  async function participa(t, a, vai) {
+    await rest('POST', 'rpc/participar', {
+      corpo: {
+        treinador: t,
+        aula: a,
+        vai
+      }
+    });
+    await agenda().catch(() => {});
+  }
   function vê(força) {
     if (!id || !ses) return Promise.resolve();
     const v = vez;
@@ -448,7 +535,55 @@ const Nuvem = (() => {
         guardaC();
         avisaS([...muda, ...(muda.some(t => ['convites', 'partilha'].includes(t)) ? ['convites', 'partilha', 'turma'] : [])]);
       }
+      if (eu.aceite) {
+        var _T$convites$id;
+        const pa = T.partilha[id];
+        if (!meuT || !(pa !== null && pa !== void 0 && pa.aceite) || pa.conv !== ((_T$convites$id = T.convites[id]) === null || _T$convites$id === void 0 ? void 0 : _T$convites$id.q)) {
+          if (T.aval !== null) {
+            T.aval = null;
+            guardaC();
+            noAval();
+          }
+        } else try {
+          var _T$aval;
+          const {
+            d
+          } = await rest('POST', 'rpc/avaliacao', {
+            corpo: (_T$aval = T.aval) !== null && _T$aval !== void 0 && _T$aval.et ? {
+              desde: T.aval.em
+            } : {}
+          });
+          if (v !== vez) return;
+          if (!(d !== null && d !== void 0 && d.em)) {
+            if (T.aval !== null) {
+              T.aval = null;
+              guardaC();
+              noAval();
+            }
+          } else if (d.et) {
+            T.aval = d;
+            guardaC();
+            noAval();
+          }
+        } catch {}
+      }
+      if (eu.aceite) await avisos(v).catch(() => {});
+      if (eu.aceite && (força || Date.now() - agEm > 6e4 || muda.includes('turma'))) await agenda(v).catch(() => {});
       if (eu.aceite && (força || Date.now() - projEm > 6e5 || muda.some(t => ['convites', 'partilha'].includes(t)))) {
+        try {
+          const {
+            d: e
+          } = await rest('POST', 'rpc/equipa', {
+            corpo: {}
+          });
+          if (v !== vez) return;
+          if (Array.isArray(e) && e.join() !== (T.equipa || []).join()) {
+            T.equipa = e;
+            guardaC();
+            avisaS(['estado']);
+          }
+        } catch {}
+        await clubes(v).catch(() => {});
         try {
           const {
             d
@@ -907,6 +1042,7 @@ const Nuvem = (() => {
   addEventListener('online', passa);
   document.addEventListener('visibilitychange', passa);
   async function sai(i) {
+    Avisos.larga(i);
     const s = lê(kS(i), null);
     põe(kS(i), null);
     if (s) fetch(B + '/auth/v1/logout?scope=local', {
@@ -1254,12 +1390,27 @@ const Nuvem = (() => {
     if (l) l.tratada = true;
     guardaC();
   }
-  const novaPasse = (u, p) => rest('POST', 'rpc/nova_passe', {
-    corpo: {
-      pessoa: u,
-      nova: p
+  async function mudaPasse(antiga, nova) {
+    try {
+      var _T$membros$id2;
+      await pede('POST', '/auth/v1/token?grant_type=password', {
+        sem: true,
+        corpo: {
+          email: (_T$membros$id2 = T.membros[id]) === null || _T$membros$id2 === void 0 ? void 0 : _T$membros$id2.email,
+          password: antiga
+        }
+      });
+    } catch (x) {
+      throw x !== null && x !== void 0 && x.rede || (x === null || x === void 0 ? void 0 : x.code) === 'unavailable' || (x === null || x === void 0 ? void 0 : x.code) === 'rate_limited' ? x : {
+        e: 'passe'
+      };
     }
-  });
+    await pede('PUT', '/auth/v1/user', {
+      corpo: {
+        password: nova
+      }
+    });
+  }
   async function muda(u, m) {
     const {
       d
@@ -1276,6 +1427,40 @@ const Nuvem = (() => {
     guardaC();
   }
   return {
+    get avisos() {
+      return T.avisos || [];
+    },
+    avisosChave,
+    avisosLarga,
+    servidor: {
+      url: B,
+      chave: K
+    },
+    get aceite() {
+      return eu.aceite;
+    },
+    quandoAvisos: f => subs.push({
+      t: 'avisos',
+      f
+    }),
+    get clubes() {
+      return T.clubes || [];
+    },
+    guardaClube,
+    get agenda() {
+      return T.agenda || [];
+    },
+    vêAgenda: agenda,
+    participa,
+    quandoAgenda: f => subs.push({
+      t: 'agenda',
+      f
+    }),
+    manda: i => (T.equipa || []).includes(i),
+    get aval() {
+      return T.aval;
+    },
+    quandoAval: f => noAval = f,
     get projeto() {
       return T.projeto || '';
     },
@@ -1323,7 +1508,7 @@ const Nuvem = (() => {
     muda,
     retrato,
     lugarR,
-    novaPasse,
+    mudaPasse,
     meusDados,
     aceitaRegras,
     bloqueia,

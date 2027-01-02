@@ -223,6 +223,8 @@ const Loja = ((_self$claude, _self$claude2) => {
     modo = Nuvem.eu.aceite ? 'nuvem' : 'sem';
     if (modo === 'nuvem') escuta();
     mudo = false;
+    Nuvem.quandoAgenda(() => ouve('agenda'));
+    Nuvem.quandoAvisos(() => ouve('avisos'));
     Nuvem.mudou(() => {
       const m = Nuvem.eu.aceite ? 'nuvem' : 'sem',
         t = !!(Nuvem.eu.aceite && Nuvem.eu.tipo === 'treinador');
@@ -410,7 +412,40 @@ const Loja = ((_self$claude, _self$claude2) => {
     const d = copia(s.data() || {});
     if (c) d[id] = c;else delete d[id];
     await r.set(d);
-    cors[u] = d;
+    cors[u] = {
+      ...cors[u],
+      ...d
+    };
+    if (!c) delete cors[u][id];
+  }
+  const recebidos = () => {
+    if (!sb || !Nuvem.eu.admin || !dono) return todos;
+    const k = new Set(todos.map(e => e.id));
+    return [...todos.filter(e => e.uid !== uid), ...Object.entries(doc.social).filter(([u]) => u !== uid).flatMap(([u, d]) => arruma(u, {
+      lista: d.videos,
+      nome: d.nome
+    }).filter(e => !k.has(e.id)))];
+  };
+  async function tira(u, id) {
+    const d = doc.social[u],
+      l = x => Array.isArray(x) ? x : [],
+      e = recebidos().find(x => x.uid === u && x.id === id) || l(d === null || d === void 0 ? void 0 : d.posts).find(x => x.id === id);
+    if (l(d === null || d === void 0 ? void 0 : d.videos).some(x => x.id === id) || l(d === null || d === void 0 ? void 0 : d.posts).some(x => x.id === id)) await mexe('social', u, d => {
+      d.videos = l(d.videos).filter(x => x.id !== id);
+      d.posts = l(d.posts).filter(x => x.id !== id);
+    });
+    if (todos.some(x => x.uid === u && x.id === id)) {
+      const r = db.doc('envios/' + u),
+        s = await r.get();
+      if (s.exists) {
+        const d = copia(s.data());
+        d.lista = l(d.lista).filter(x => x.id !== id);
+        await r.set(d);
+      }
+      todos = todos.filter(x => !(x.uid === u && x.id === id));
+    }
+    if (e) await apagaF(e).catch(() => {});
+    ouve('fila');
   }
   async function poe(c, id, d) {
     if (modo === 'local') {
@@ -759,11 +794,12 @@ const Loja = ((_self$claude, _self$claude2) => {
         id
       } : ((_meu$lista3 = meu.lista) === null || _meu$lista3 === void 0 ? void 0 : _meu$lista3.find(e => e.id === id)) || todos.find(e => e.id === id) || naSocial(id);
     },
-    porCorrigir: () => todos.filter(e => {
+    tira,
+    porCorrigir: () => recebidos().filter(e => {
       var _cors$e$uid;
       return !((_cors$e$uid = cors[e.uid]) !== null && _cors$e$uid !== void 0 && _cors$e$uid[e.id]);
     }),
-    todos: () => todos,
+    todos: recebidos,
     corDe: e => {
       var _cors$e$uid2;
       return (_cors$e$uid2 = cors[e.uid]) === null || _cors$e$uid2 === void 0 ? void 0 : _cors$e$uid2[e.id];

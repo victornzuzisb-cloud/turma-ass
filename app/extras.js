@@ -1,6 +1,5 @@
 const Extras = (() => {
-  let X,
-    novaV = '';
+  let X;
   const CASA = 'https://raw.githubusercontent.com/victornzuzisb-cloud/turma-ass/main/',
     APK = 'https://github.com/victornzuzisb-cloud/turma-ass/raw/main/Turma-ASS.apk',
     CV = 'turma-vibra';
@@ -306,22 +305,45 @@ const Extras = (() => {
       X.aviso('Não foi possível abrir esse vídeo. Escolhe-o aqui na app.');
     }
   }
+  const KN = 'turma-ass-nova',
+    daqui = () => !!self.TURMA_NUM && !/ Loja\b/.test(navigator.userAgent);
+  const novaG = () => {
+    if (!daqui()) return null;
+    try {
+      const v = JSON.parse(localStorage.getItem(KN));
+      return v && Number(v.num) > self.TURMA_NUM ? v : null;
+    } catch {
+      return null;
+    }
+  };
   async function procura() {
-    if (!self.TURMA_NUM || / Loja\b/.test(navigator.userAgent) || document.hidden) return;
+    if (!daqui() || document.hidden) return;
     try {
       const r = await fetch(CASA + 'versao-apk.json?' + Date.now(), {
         cache: 'no-store'
       });
       if (!r.ok) return;
-      const v = await r.json();
-      if (Number(v.num) > self.TURMA_NUM && !novaV) {
-        novaV = String(v.nome || '');
-        const c = document.querySelector('#novav');
-        if (c) c.innerHTML = nova();else if (X.rota() === 'inicio') X.manter();
-      }
+      const v = await r.json(),
+        a = novaG();
+      if (!(Number(v.num) > self.TURMA_NUM) || (a === null || a === void 0 ? void 0 : a.num) === v.num) return;
+      localStorage.setItem(KN, JSON.stringify({
+        num: Number(v.num),
+        novo: String(v.novo || '').slice(0, 200)
+      }));
+      const c = document.querySelector('#novav');
+      if (c) c.innerHTML = nova();else if (X.rota() === 'inicio') X.manter();
     } catch {}
   }
-  const nova = () => novaV ? `<a class="nota-l espera" href="${APK}">Há uma atualização da app. Toca para descarregar.</a>` : '';
+  const nova = () => {
+    const v = novaG();
+    return v ? `<section class="cx atz" aria-label="Atualização da app"><div><h2>Há uma atualização da app</h2><p>${v.novo ? esc(v.novo) : 'Traz melhorias e correções.'}</p></div><a class="btn" href="${APK}">Descarregar</a><small>Abre o ficheiro descarregado e toca em Instalar. Os teus dados ficam.</small></section>` : '';
+  };
+  const esc = t => t.replace(/[&<>"]/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;'
+  })[c]);
   return {
     liga(x) {
       X = x;
@@ -331,6 +353,8 @@ const Extras = (() => {
         recebe();
         procura();
         document.addEventListener('visibilitychange', procura);
+        addEventListener('online', procura);
+        setInterval(procura, 18e5);
       } else if (/[?&]partilhado=/.test(location.search)) {
         history.replaceState(null, '', location.pathname + location.hash);
         recebe();

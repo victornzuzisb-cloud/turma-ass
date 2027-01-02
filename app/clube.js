@@ -3,7 +3,7 @@ const Clube = (() => {
     V = {
       mes: '',
       f: 'todos',
-      g: 'a',
+      g: '',
       sel: null,
       n: 0,
       aulas: []
@@ -128,13 +128,15 @@ const Clube = (() => {
     const s = l.filter(m => V.sel.has(m)),
       f = linhas().filter(x => x.atleta === u && x.estado !== 'recusado').sort((a, b) => String(b.em || '').localeCompare(String(a.em || '')) || b.mes.localeCompare(a.mes)),
       n = registos(u).length;
-    return `<div class="cx" style="margin-top:12px">${tr ? `<p class="pvl"><b>${kz(taxa())}</b> por ano, por cada atleta registado</p><p class="sub">${n ? `Tens ${n} atleta${n === 1 ? '' : 's'}: ${kz(n * taxa())} em ${ano()}.` : 'Ainda não registaste atletas.'}</p>` : av ? `<p class="pvl"><b>${kz(d.avulsa)}</b> por aula</p>` : v ? `<p class="pvl"><b>${kz(v)}</b> por mês${d.dia ? `, até ao dia ${d.dia}` : ''}</p>${pl ? `<p class="sub">${X.esc(pl.nome)}${p.valor ? ', com preço especial' : ''}</p>` : p.valor ? '<p class="sub">Preço especial</p>' : ''}` : ''}${comoPagar(d)}</div>
- <section class="sec"><h2>O que vais pagar</h2>${l.length ? `<ul class="itens">${l.map(m => {
+    const soma$ = s.reduce((a, m) => a + preco(u, m), 0);
+    return `<p class="sub" style="margin-top:4px">${tr ? n ? `${kz(taxa())} por ano, por cada atleta que registaste.` : 'Ainda não registaste atletas.' : av ? `${kz(d.avulsa)} por aula.` : v ? `${kz(v)} por mês${d.dia ? `, até ao dia ${d.dia}` : ''}${pl ? `. ${X.esc(pl.nome)}${p.valor ? ', com preço especial' : ''}` : p.valor ? ', com preço especial' : ''}.` : ''}</p>
+ ${l.length ? `<section class="cx pps"><h2>${tr ? 'Atletas por pagar' : 'O que vais pagar'}</h2><ul class="itens">${l.map(m => {
       const x = linha(u, m);
-      return `<li><label><input type="checkbox" data-item="${X.esc(m)}" data-p="${preco(u, m)}"${V.sel.has(m) ? ' checked' : ''}><span>${X.esc(nomeI(u, m))}${x ? `<small>Não confirmado: ${X.esc(x.motivo || 'envia outro comprovativo.')}</small>` : m > agora() && eMes(m) ? '<small>Adiantado</small>' : ''}</span><b>${kz(preco(u, m))}</b></label></li>`;
-    }).join('')}</ul>` : '<p class="sub" style="margin-top:8px">Tens tudo em dia.</p>'}
- ${tr ? '' : `<div class="acoes">${v && (V.n || 1) < 11 ? '<button class="btn" data-act="pmais">Mais meses</button>' : ''}${+d.avulsa ? '<button class="btn" data-act="paula">Juntar uma aula</button>' : ''}</div>`}
- ${l.length ? `<div class="tot"><span>Total</span><b id="ptot">${kz(s.reduce((a, m) => a + preco(u, m), 0))}</b></div><label class="btn go largo" id="penv"${s.length ? '' : ' aria-disabled="true"'}>Enviar comprovativo<input type="file" accept="image/*" class="so-leitor" data-recibo="1"${s.length ? '' : ' disabled'}></label><p class="sub" style="margin-top:8px">Paga primeiro na app do teu banco e envia uma captura de ecrã.${tr ? '' : ' Se tens menos de 18 anos, pede a quem é responsável por ti.'}</p>` : ''}</section>
+      return `<li><label><input type="checkbox" data-item="${X.esc(m)}" data-p="${preco(u, m)}"${V.sel.has(m) ? ' checked' : ''}><span>${X.esc(nomeI(u, m))}${x ? `<small>Não confirmado: ${X.esc(x.motivo || 'envia outro comprovativo.')}</small>` : m > agora() && eMes(m) ? '<small>Adiantado</small>' : tr ? `<small>Registo de ${X.esc(m.slice(4, 8))}</small>` : ''}</span><b>${kz(preco(u, m))}</b></label></li>`;
+    }).join('')}</ul><div class="tot"><span>Total</span><b id="ptot">${kz(soma$)}</b></div></section>
+ <section class="cx pps"><h2>Paga este valor</h2><p class="sub">Na app do teu banco ou no Multicaixa Express.</p>${comoPagar(d)}</section>
+ <section class="cx pps"><h2>Envia o comprovativo</h2><p class="sub">Uma captura de ecrã do pagamento.${tr ? ' O perfil destes atletas abre quando for validado.' : ' Se tens menos de 18 anos, pede a quem é responsável por ti.'}</p><label class="btn go largo" id="penv"${s.length ? '' : ' aria-disabled="true"'}>Enviar comprovativo<input type="file" accept="image/*" class="so-leitor" data-recibo="1"${s.length ? '' : ' disabled'}></label></section>` : `<section class="cx pps"><h2>${tr && !n ? 'Nada para pagar' : 'Tens tudo em dia'}</h2>${tr ? `<a class="btn" style="margin-top:10px" href="#t-turma">${n ? 'Ver atletas' : 'Registar atleta'}</a>` : comoPagar(d)}</section>`}
+ ${tr ? '' : `<div class="acoes" style="margin-top:12px">${v && (V.n || 1) < 11 ? '<button class="btn" data-act="pmais">Mais meses</button>' : ''}${+d.avulsa ? '<button class="btn" data-act="paula">Juntar uma aula</button>' : ''}</div>`}
  ${f.length ? `<section class="sec"><h2>Já enviado</h2><ul class="mss">${f.map(x => `<li class="um"><span class="nm"><b>${X.esc(nomeI(u, x.mes))}</b>${x.valor ? `<small>${kz(x.valor)}</small>` : ''}</span>${tag(x)}${x.estado === 'pago' ? `<button class="btn" data-act="precibo" data-v="${X.esc(u + '|' + x.mes)}">Recibo</button>` : ''}</li>`).join('')}</ul></section>` : ''}`;
   }
   function total() {
@@ -176,14 +178,25 @@ const Clube = (() => {
       env: temEnv(a.id),
       falta: f > 0,
       sub: ((_membro2 = membro(a.id)) !== null && _membro2 !== void 0 && _membro2.aceite ? '' : 'À espera de entrar. ') + (r.length ? `${r.length} atleta${r.length === 1 ? '' : 's'}, ${kz(r.length * taxa())} por ano` : 'Ainda não registou atletas'),
+      nomes: r.map(x => x.nome).join(', '),
       t: temEnv(a.id) ? tg('Por confirmar', 'e') : f ? tg(f === r.length ? 'Por pagar' : `Falta${f === 1 ? '' : 'm'} ${f}`, 'r') : r.length ? tg('Pago', 'p') : ''
     };
   }
   function gestao() {
     const d = dados();
-    if (!d) return '<p class="sub" style="margin-top:8px">Os atletas só conseguem pagar depois de preencheres isto. Diz quanto custa e para onde se paga. Veem estes dados quem aceitaste na turma e os treinadores que estão a entrar.</p><button class="btn go" style="margin-top:14px" data-act="pdados">Pôr os valores e os dados</button>';
+    if (!d) {
+      const r = Nuvem.registados,
+        T = [...new Set(r.map(x => x.treinador))].filter(u => {
+          var _membro3;
+          return !((_membro3 = membro(u)) !== null && _membro3 !== void 0 && _membro3.admin);
+        });
+      return `<section class="cx pps"><h2>Falta dizer para onde se paga</h2><p class="sub" style="margin:4px 0 12px">O preço por atleta já está sugerido: ${kz(5000)} por ano. Só falta o número do Express ou o IBAN.</p><button class="btn go cheio" data-act="pdados">Preparar os pagamentos</button></section>${T.length ? `<section class="cx pps"><h2>Atletas já registados</h2><ul class="itens">${T.map(u => {
+        var _membro4;
+        return `<li><span>${X.esc(r.filter(x => x.treinador === u).map(x => x.nome).join(', '))}<small>Registo feito por ${X.esc(((_membro4 = membro(u)) === null || _membro4 === void 0 ? void 0 : _membro4.nome) || 'um treinador')}</small></span></li>`;
+      }).join('')}</ul></section>` : ''}`;
+    }
     const m = V.mes || (V.mes = agora()),
-      tr = V.g === 't' && taxa() > 0,
+      tr = taxa() > 0 && (V.g || (+d.valor || +d.inscricao || +d.avulsa || (d.planos || []).length ? 'a' : 't')) === 't',
       T = tr ? membros('treinador').map(lT) : membros('atleta').map(a => lA(a, m)),
       l = T.filter(a => V.f === 'falta' ? a.falta : V.f === 'env' ? a.env : true),
       c = T.filter(a => !a.falta && !a.env).length,
@@ -193,7 +206,7 @@ const Clube = (() => {
  <div class="mes">${tr ? `<h2>${ano()}</h2>` : `<button class="ico" data-act="pmes" data-v="-1" aria-label="Mês anterior">${X.ic('volta')}</button><h2>${mai(nomeM(m, 1))}</h2><button class="ico vira" data-act="pmes" data-v="1" aria-label="Mês seguinte"${m >= soma(agora(), 12) ? ' disabled' : ''}>${X.ic('volta')}</button>`}</div>
  <p class="sub" style="text-align:center">${T.length ? `${c} de ${T.length} em dia. ` : ''}Recebido: ${kz(rec)}.</p>
  <div class="fil" role="group" aria-label="Mostrar">${fi('todos', 'Todos')}${fi('falta', 'Por pagar', T.filter(a => a.falta).length)}${fi('env', 'Por confirmar', T.filter(a => a.env).length)}</div>
- ${l.length ? `<ul class="mss">${l.map(a => `<li><button class="um" data-act="pficha" data-v="${a.id}|${tr ? 't' : 'a'}">${foto(a.id)}<span class="nm"><b>${X.esc(a.nome || 'Sem nome')}</b><small>${X.esc(a.sub)}</small></span>${a.t}</button></li>`).join('')}</ul>` : `<p class="sub" style="margin-top:12px">${T.length ? 'Ninguém nesta lista.' : tr ? 'Ainda não há treinadores aceites na turma.' : 'Ainda não há atletas aceites na turma. Aparecem aqui quando criarem conta.'}</p>`}
+ ${l.length ? `<ul class="mss">${l.map(a => `<li><button class="um" data-act="pficha" data-v="${a.id}|${tr ? 't' : 'a'}">${foto(a.id)}<span class="nm"><b>${X.esc(a.nome || 'Sem nome')}</b><small>${X.esc(a.sub)}</small>${a.nomes ? `<small class="nat">${X.esc(a.nomes)}</small>` : ''}</span>${a.t}</button></li>`).join('')}</ul>` : `<p class="sub" style="margin-top:12px">${T.length ? 'Ninguém nesta lista.' : tr ? 'Ainda não há treinadores aceites na turma.' : 'Ainda não há atletas aceites na turma. Aparecem aqui quando criarem conta.'}</p>`}
  <div class="acoes" style="margin-top:16px"><button class="btn" data-act="pdados">Valores e dados para pagar</button></div>`;
   }
   function ficha(u, g) {
@@ -249,14 +262,70 @@ const Clube = (() => {
     return r === 1 ? s : '';
   };
   const LP = (p = {}) => `<div class="par2" data-pl="${X.esc(p.id || '')}"><input aria-label="Nome do plano" placeholder="2 vezes por semana" maxlength="40" autocomplete="off" value="${X.esc(p.nome || '')}"><input aria-label="Valor do plano" placeholder="Valor" inputmode="numeric" maxlength="12" autocomplete="off" value="${p.valor || ''}"></div>`,
-    LC = (c = {}) => `<div class="par2 ct"><input aria-label="Banco" placeholder="Banco" maxlength="30" autocomplete="off" value="${X.esc(c.b || '')}"><input aria-label="Número do Express ou IBAN" placeholder="Número do Express ou IBAN" maxlength="45" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${c.t === 'iban' ? ibanV(X.esc(c.n)) : X.esc(c.n || '')}"></div>`;
+    LC = (c = {}) => `<div class="ct"><input aria-label="Número do Express ou IBAN" placeholder="Número do Express ou IBAN" maxlength="45" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${c.t === 'iban' ? ibanV(X.esc(c.n)) : X.esc(c.n || '')}"><div class="ctb"${c.n ? '' : ' hidden'}><span>${c.n ? c.t === 'iban' ? 'IBAN' : 'Multicaixa Express' : ''}</span><input aria-label="Banco" placeholder="Banco (opcional)" maxlength="30" autocomplete="off" value="${X.esc(c.b || '')}"></div></div>`;
+  const BANCOS = {
+      '0006': 'BFA',
+      '0040': 'BAI',
+      '0051': 'BIC',
+      '0055': 'Millennium Atlântico'
+    },
+    reconhece = v => {
+      const x = v.replace(/\D/g, '').replace(/^(00)?244(?=\d{9}$)/, ''),
+        i = iban(v);
+      return i ? {
+        t: 'IBAN',
+        b: BANCOS[i.slice(4, 8)] || ''
+      } : !/[a-z]/i.test(v) && /^9\d{8}$/.test(x) ? {
+        t: 'Multicaixa Express',
+        b: ''
+      } : null;
+    };
+  function lê(el) {
+    const l = el.closest('.ct'),
+      r = reconhece(el.value),
+      x = l.querySelector('.ctb'),
+      b = x.querySelector('input');
+    x.hidden = !r;
+    if (r) {
+      x.querySelector('span').textContent = r.t;
+      if (r.b && (!b.value || b.dataset.auto)) {
+        b.value = r.b;
+        b.dataset.auto = 1;
+      }
+    }
+  }
   function fDados() {
     var _d$treinador, _d$contas;
     const d = Nuvem.clube('pagamento') || {},
       c = (i, t, v, a = '') => `<div><label for="${i}">${t}</label><input id="${i}" ${a || 'inputmode="numeric" maxlength="12"'} autocomplete="off" value="${X.esc(String(v || ''))}"></div>`;
-    X.folha(X.topoF('Valores e dados para pagar') + `<form class="form" data-form="pdados" novalidate style="margin-top:12px"><p class="sub">Tudo em kwanzas. Deixa vazio o que não cobras.</p><div class="par3">${c('pvalor', 'Valor normal por mês', d.valor)}${c('pdia', 'Pagar até ao dia', d.dia, 'inputmode="numeric" maxlength="2"')}${c('pinsc', 'Inscrição, uma vez', d.inscricao)}${c('pavu', 'Uma aula', d.avulsa)}</div>${c('ptr', 'Treinador, por ano e por atleta registado', (_d$treinador = d.treinador) !== null && _d$treinador !== void 0 ? _d$treinador : 5000)}
- <div><span class="rot">Planos por mês</span><div id="lpl">${(d.planos || []).map(LP).join('') + LP()}</div><button type="button" class="btn" data-act="pmaisp">Mais um plano</button></div><div><span class="rot">Para onde se paga</span><div id="lct">${(d.contas || []).map(LC).join('') + ((_d$contas = d.contas) !== null && _d$contas !== void 0 && _d$contas.length ? '' : LC())}</div><button type="button" class="btn" data-act="pmaisc">Mais uma conta</button></div>${c('ptit', 'Nome do dono das contas', d.titular, 'maxlength="60"')}<label class="ck"><input type="checkbox" id="pdin"${d.dinheiro ? ' checked' : ''}> Aceito dinheiro na aula</label><p class="sub">Não ponhas aqui códigos nem palavras-passe do banco.</p><p class="err" id="perr" role="alert"></p><button class="btn go">Guardar</button></form>`);
+    const mais = +d.valor || +d.inscricao || +d.avulsa || (d.planos || []).length,
+      $ = v => v ? X.num(+v) : '';
+    X.folha(X.topoF('Preparar os pagamentos') + `<form class="form fpag" data-form="pdados" novalidate style="margin-top:12px"><div>${c('ptr', 'Cada treinador paga, por atleta e por ano (Kz)', $((_d$treinador = d.treinador) !== null && _d$treinador !== void 0 ? _d$treinador : 5000))}<p class="sub" id="pconta"></p></div>
+ <div><span class="rot">Para onde se paga</span><div id="lct">${(d.contas || []).map(LC).join('') + ((_d$contas = d.contas) !== null && _d$contas !== void 0 && _d$contas.length ? '' : LC())}</div><button type="button" class="link" data-act="pmaisc">Juntar outra conta</button></div>${c('ptit', 'Nome do dono da conta', d.titular || X.U.nome, 'maxlength="60"')}<label class="ck"><input type="checkbox" id="pdin"${d.dinheiro ? ' checked' : ''}> Aceito dinheiro na aula</label>
+ <details class="pmx"${mais ? ' open' : ''}><summary><b>Cobrar também aos atletas</b><span class="sub">Mensalidade, inscrição, aulas e planos</span></summary><p class="sub">Deixa vazio o que não cobras.</p><div class="par3">${c('pvalor', 'Por mês (Kz)', $(d.valor))}${c('pdia', 'Até ao dia', d.dia, 'inputmode="numeric" maxlength="2"')}${c('pinsc', 'Inscrição (Kz)', $(d.inscricao))}${c('pavu', 'Uma aula (Kz)', $(d.avulsa))}</div>
+ <div style="margin-top:12px"><span class="rot">Planos por mês</span><div id="lpl">${(d.planos || []).map(LP).join('') + LP()}</div><button type="button" class="link" data-act="pmaisp">Juntar outro plano</button></div></details>
+ <p class="sub">Não ponhas aqui códigos nem palavras-passe do banco.</p><p class="err" id="perr" role="alert"></p><button class="btn go">Guardar</button></form>`);
+    contaF();
   }
+  function contaF() {
+    var _X$$;
+    const e = X.$('#pconta'),
+      v = nkz(((_X$$ = X.$('#ptr')) === null || _X$$ === void 0 ? void 0 : _X$$.value) || '');
+    if (!e) return;
+    const r = Nuvem.registados.filter(x => {
+      var _membro5;
+      return !((_membro5 = membro(x.treinador)) !== null && _membro5 !== void 0 && _membro5.admin);
+    });
+    e.textContent = !v ? 'Sem valor, os treinadores não pagam.' : r.length ? `${r.length === 1 ? `${r[0].nome} já está na lista` : `Já há ${r.length} atletas na lista`}: ${kz(v * r.length)} este ano.` : `Com 3 atletas, um treinador paga ${kz(v * 3)} por ano. Os nomes aparecem sozinhos quando ele os regista.`;
+  }
+  document.addEventListener('input', e => {
+    var _t$closest, _t$closest2;
+    const t = e.target;
+    if ((_t$closest = t.closest) !== null && _t$closest !== void 0 && _t$closest.call(t, '[data-form=pdados]')) X.$('#perr').textContent = '';
+    if (t.id === 'ptr') setTimeout(contaF);else if ((_t$closest2 = t.closest) !== null && _t$closest2 !== void 0 && _t$closest2.call(t, '.ct')) {
+      if (t.closest('.ctb')) delete t.dataset.auto;else lê(t);
+    }
+  });
   const nkz = v => {
     const t = v.replace(/[\s.]|kz/gi, '').replace(/,\d{1,2}$/, '');
     return t === '' ? 0 : /^\d{1,9}$/.test(t) && +t <= 1e8 ? +t : NaN;
@@ -264,9 +333,11 @@ const Clube = (() => {
   async function gDados(f) {
     const g = i => X.$('#' + i).value.trim(),
       e = (t, i) => {
+        var _c$closest;
         const p = X.$('#perr'),
           c = i.focus ? i : X.$(i);
         p.textContent = t;
+        (_c$closest = c.closest('details')) === null || _c$closest === void 0 || _c$closest.setAttribute('open', '');
         c.parentElement.after(p);
         c.focus();
       },
@@ -290,12 +361,9 @@ const Clube = (() => {
       });
     }
     for (const l of f.querySelectorAll('.ct')) {
-      const [a, b] = l.querySelectorAll('input'),
+      const [b, a] = l.querySelectorAll('input'),
         v = b.value.trim();
-      if (!v) {
-        if (a.value.trim()) return e('Falta o número dessa conta.', b);
-        continue;
-      }
+      if (!v) continue;
       const x = v.replace(/\D/g, '').replace(/^(00)?244(?=\d{9}$)/, ''),
         ib = iban(v);
       if (/[a-z]/i.test(v) || x.length > 12) {
@@ -313,7 +381,7 @@ const Clube = (() => {
     }
     if (!r.valor && !r.inscricao && !r.avulsa && !r.treinador && !planos.length) return e('Falta pelo menos um valor.', '#pvalor');
     const din = X.$('#pdin').checked;
-    if (!contas.length && !din) return e('Falta dizer para onde se paga.', f.querySelectorAll('.ct input')[1]);
+    if (!contas.length && !din) return e('Falta dizer para onde se paga.', f.querySelector('.ct input'));
     const b = X.$('.go', f);
     b.disabled = true;
     try {
@@ -408,11 +476,11 @@ const Clube = (() => {
   };
   const MAL = 'Não ficou guardado. Vê a ligação à internet.';
   async function recibo(u, m) {
-    var _membro3;
+    var _membro6;
     const x = linha(u, m);
     if (!x) return;
     const G = x.recibo ? grupo(u, x.recibo).filter(y => y.estado === 'pago') : [x],
-      nome = ((_membro3 = membro(u)) === null || _membro3 === void 0 ? void 0 : _membro3.nome) || '',
+      nome = ((_membro6 = membro(u)) === null || _membro6 === void 0 ? void 0 : _membro6.nome) || '',
       h = 430 + G.length * 52 + 130,
       c = document.createElement('canvas');
     c.width = 720;
@@ -652,7 +720,7 @@ const Clube = (() => {
     },
     pmaisc() {
       X.$('#lct').insertAdjacentHTML('beforeend', LC());
-      X.$('#lct .par2:last-child input').focus();
+      X.$('#lct .ct:last-child input').focus();
     },
     pmais() {
       V.n = Math.min(11, (V.n || 1) + 3);
@@ -677,14 +745,14 @@ const Clube = (() => {
       return faz(b, () => marca(u, deve(u, 1), 'pago'), 'Marcado como pago.', () => ficha(u, 't'));
     },
     async pver(v) {
-      var _membro4, _membro5;
+      var _membro7, _membro8;
       const [u, m, g] = v.split('|'),
         x = linha(u, m);
       if (!x) return;
       const G = grupo(u, x.recibo).filter(y => y.estado === 'enviado'),
-        n = ((_membro4 = membro(u)) === null || _membro4 === void 0 ? void 0 : _membro4.nome) || '',
+        n = ((_membro7 = membro(u)) === null || _membro7 === void 0 ? void 0 : _membro7.nome) || '',
         k = X.esc(v);
-      X.folha(X.topoF('Comprovativo') + `<p class="sub" style="margin-top:6px">${X.esc(n)}: ${X.esc(G.map(y => nomeI(u, y.mes)).join(', '))}. Total ${kz(G.reduce((s, y) => s + y.valor, 0))}.</p>${(_membro5 = membro(u)) !== null && _membro5 !== void 0 && _membro5.aceite ? '' : `<p class="sub">Ao confirmar, ${X.esc(n)} entra também na turma como treinador.</p>`}<div id="prv" class="prv"><p class="sub">A abrir</p></div><div class="acoes"><button class="btn go" data-act="pconf" data-v="${k}">Confirmar</button><button class="btn" data-act="prec" data-v="${k}">Não está certo</button></div>`);
+      X.folha(X.topoF('Comprovativo') + `<p class="sub" style="margin-top:6px">${X.esc(n)}: ${X.esc(G.map(y => nomeI(u, y.mes)).join(', '))}. Total ${kz(G.reduce((s, y) => s + y.valor, 0))}.</p>${(_membro8 = membro(u)) !== null && _membro8 !== void 0 && _membro8.aceite ? '' : `<p class="sub">Ao confirmar, ${X.esc(n)} entra também na turma como treinador.</p>`}<div id="prv" class="prv"><p class="sub">A abrir</p></div><div class="acoes"><button class="btn go" data-act="pconf" data-v="${k}">Confirmar</button><button class="btn" data-act="prec" data-v="${k}">Não está certo</button></div>`);
       const mal = () => {
         const p = X.$('#prv');
         if (p) p.textContent = 'Não foi possível abrir a imagem. Vê a ligação à internet.';
@@ -694,8 +762,8 @@ const Clube = (() => {
           i = new Image();
         i.alt = 'Comprovativo de ' + n;
         i.onload = () => {
-          var _X$$;
-          return (_X$$ = X.$('#prv')) === null || _X$$ === void 0 ? void 0 : _X$$.replaceChildren(i);
+          var _X$$2;
+          return (_X$$2 = X.$('#prv')) === null || _X$$2 === void 0 ? void 0 : _X$$2.replaceChildren(i);
         };
         i.onerror = mal;
         if (!s) throw 0;
@@ -717,8 +785,8 @@ const Clube = (() => {
       return recibo(v.slice(0, i), v.slice(i + 1));
     },
     async pguardar() {
-      var _X$$2;
-      const s = (_X$$2 = X.$('#folha .prv img')) === null || _X$$2 === void 0 ? void 0 : _X$$2.src;
+      var _X$$3;
+      const s = (_X$$3 = X.$('#folha .prv img')) === null || _X$$3 === void 0 ? void 0 : _X$$3.src;
       if (!s) return;
       try {
         var _navigator$canShare, _navigator;

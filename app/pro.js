@@ -49,7 +49,7 @@ const Pro = (() => {
   function acao() {
     const x = linha(),
       n = nota();
-    if (adm()) return `<form class="form cx ppre" data-form="ppro" novalidate><div><label for="ppro">Preço do Pro, pago uma vez (Kz)</label><input id="ppro" inputmode="numeric" maxlength="12" autocomplete="off" value="${valor() || ''}"></div><p class="sub">${valor() ? 'Os limites estão ligados. Deixa vazio para os desligar.' : 'Os limites só começam quando guardares um preço.'} Treinadores têm tudo incluído.</p><p class="err" id="pproerr" role="alert"></p><button class="btn go">Guardar</button></form>`;
+    if (adm()) return `<form class="form cx ppre" data-form="ppro" novalidate><div><label for="ppro">Preço do Pro, pago uma vez (Kz)</label><input id="ppro" inputmode="numeric" maxlength="12" autocomplete="off" value="${X.num(valor() || (D.em ? '' : SUG))}"></div><p class="sub">${valor() ? 'Os limites estão ligados. Deixa vazio para os desligar.' : D.em ? 'Os limites só começam quando guardares um preço.' : 'Pus um preço sugerido. Muda-o se quiseres: nada começa antes de tocares em Guardar.'} Treinadores têm tudo incluído.</p><p class="err" id="pproerr" role="alert"></p><button class="btn go">Guardar</button></form>`;
     if (pago()) return '<p class="pok">Já tens o Turma Pro. Fica na tua conta para sempre.</p>';
     if (incl()) return '<p class="pok">Como treinador, já tens tudo incluído.</p>';
     if (!Loja.fora || !valor()) return '<p class="pok">Por agora está tudo aberto para toda a gente.</p>';
@@ -59,6 +59,8 @@ const Pro = (() => {
     if (Loja.modo === 'sem') return '<p class="pok">A tua conta está fora da turma. Fala com o administrador.</p>';
     return `${n ? `<p class="pok">${n}</p>` : ''}<button class="btn go largo pbt" data-act="procompra"><b>Ter o Pro por ${X.num(valor())} Kz</b><small>Pagas uma vez, é teu para sempre</small></button><p class="sub pct">Pagas por Multicaixa Express ou transferência e envias o comprovativo. Sem mensalidade. Se tens menos de 18 anos, pede a quem é responsável por ti.</p>`;
   }
+  const botao = () => Loja.fora ? `<a class="bpro" href="#pro" aria-label="Turma Pro${pago() ? ', ativo' : ''}"><span>Pro</span></a>` : '';
+  const SUG = 5000;
   const vista = () => `<div class="pro"><div class="ptopo"><button class="ico" data-act="voltar" aria-label="Voltar">${X.ic('x')}</button><div><h1 tabindex="-1">Turma Pro</h1><p class="pg1">${X.num(X.MN.length)} manobras, todas abertas</p><p>Pagas uma vez e patinas para sempre.</p></div></div>${tabela()}${acao()}<p class="sub pct">O Pro fica na tua conta. Se mudares de telefone, entra com o mesmo email.</p><p class="pct"><a class="link" href="#regras-uso">Regras de uso</a> <a class="link" href="#privacidade">Privacidade</a></p></div>`;
   const ficha = (m, diz, foto) => `<div class="ficha-m">${X.cab(m.nome, '')}<div class="pfec">${foto}${Clube.cadeado}</div><h1 tabindex="-1" style="margin-top:14px">${X.esc(m.nome)}</h1>${diz ? `<p style="margin-top:6px;font-size:18px">${X.esc(diz)}</p>` : ''}<div class="cx" style="margin-top:16px"><h2>Faz parte do Turma Pro</h2><p class="sub" style="margin-top:4px">${nota() || 'A lista obrigatória, a Iniciação e o Intermédio continuam grátis.'}</p><a class="btn go largo" style="margin-top:12px" href="#pro">Ver o Turma Pro</a></div></div>`;
   const cheio = t => X.folha(X.topoF(t) + `<p class="sub" style="margin-top:6px">Tira um dos que lá estão, ou passa para o Pro e guarda sem limite.</p><div class="dois"><button class="btn go" data-act="prover">Ver o Turma Pro</button></div>`);
@@ -134,6 +136,7 @@ const Pro = (() => {
     }
   }
   return {
+    botao,
     vista,
     ficha,
     fechada,

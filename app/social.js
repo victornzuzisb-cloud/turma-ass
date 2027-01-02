@@ -50,6 +50,8 @@ const Social = (() => {
     if (Loja.modo === 'nuvem') for (const u in Loja.social) if (u !== eu() && ID.test(u) && !Regras.bloq(u) && doc(u).nome) g[u] = txt(doc(u).nome, 60);
     return g;
   };
+  const CARGO = 'Administrador e desenvolvedor',
+    cargo = u => Loja.naNuvem && Nuvem.manda(u) ? CARGO : doc(u).tipo === 'treinador' ? 'Treinador' : 'Atleta';
   const av = (u, c = '') => X.avatar(nomeDe(u), c, foto(u)),
     quem = u => `<a class="autor" href="#s-${u}">${av(u)}<span><b>${X.esc(nomeDe(u))}</b>`;
   const semConta = t => `<div class="cx"><h2>${t}</h2><p style="margin:6px 0 14px">Precisas de uma conta, para os outros saberem quem és.</p><a class="btn go" href="#conta">Criar conta</a></div>`;
@@ -76,14 +78,15 @@ const Social = (() => {
     return g;
   };
   const media = p => p.k === 'foto' && (p.asset || p.fic) ? `<img class="pfoto" data-foto="${p.id}" alt="Fotografia de ${X.esc(nomeDe(p.u))}">` : p.k === 'video' && (p.asset || p.fic) ? X.tela('', `${nomeDe(p.u)}`, p.id) + X.comandos : '';
+  const apP = p => p.u === eu() ? `<button class="apg" data-act="sapaga" data-v="${p.u}|${p.id}">${X.ic('lixo')}Apagar</button>` : `<button class="ico" data-act="sapaga" data-v="${p.u}|${p.id}" aria-label="Apagar publicação de ${X.esc(nomeDe(p.u))}">${X.ic('lixo')}</button>`;
   function cartao(p, R) {
     const r = R[p.id] || [],
       tudo = S.abre[p.id],
       v = tudo ? r : r.slice(-2),
       posso = p.u === eu() || Loja.admin;
-    return `<article class="cx post" id="p-${p.id}"><div class="entre">${quem(p.u)}<small>${doc(p.u).tipo === 'treinador' ? 'Treinador, ' : ''}${ha(p.q)}</small></span></a>${p.t === 'duvida' ? '<span class="tag duv">Dúvida</span>' : ''}${posso ? `<button class="ico" data-act="sapaga" data-v="${p.u}|${p.id}" aria-label="Apagar publicação de ${X.esc(nomeDe(p.u))}">${X.ic('lixo')}</button>` : ''}${Regras.mais(p.u, 'publicacao', p.id)}</div>
- ${p.x ? `<p class="ptxt">${X.esc(p.x)}</p>` : ''}${media(p)}
- <div class="resps">${r.length > v.length ? `<button class="link" data-act="stodas" data-v="${p.id}">Ver as ${r.length} respostas</button>` : ''}${v.map(x => `<div class="resp">${av(x.u)}<div><b>${X.esc(nomeDe(x.u))}</b> <small>${ha(x.q)}</small><p>${X.esc(x.x)}</p></div>${x.u === eu() || Loja.admin ? `<button class="ico" data-act="sapagar" data-v="${x.u}|${x.id}" aria-label="Apagar resposta de ${X.esc(nomeDe(x.u))}">${X.ic('x')}</button>` : Regras.mais(x.u, 'resposta', x.id)}</div>`).join('')}</div>
+    return `<article class="cx post" id="p-${p.id}"><div class="entre">${quem(p.u)}<small>${cargo(p.u) === 'Atleta' ? '' : cargo(p.u) + ', '}${ha(p.q)}</small></span></a>${p.t === 'duvida' ? '<span class="tag duv">Dúvida</span>' : ''}${posso && p.u !== eu() ? apP(p) : ''}${Regras.mais(p.u, 'publicacao', p.id)}</div>
+ ${p.x ? `<p class="ptxt">${X.esc(p.x)}</p>` : ''}${media(p)}${p.u === eu() ? apP(p) : ''}
+ <div class="resps">${r.length > v.length ? `<button class="link" data-act="stodas" data-v="${p.id}">Ver as ${r.length} respostas</button>` : ''}${v.map(x => `<div class="resp">${av(x.u)}<div><b>${X.esc(nomeDe(x.u))}</b> <small>${ha(x.q)}</small><p>${X.esc(x.x)}</p></div>${x.u === eu() || Loja.admin ? `<button class="ico" data-act="sapagar" data-v="${x.u}|${x.id}" aria-label="Apagar resposta de ${X.esc(nomeDe(x.u))}">${X.ic('lixo')}</button>` : Regras.mais(x.u, 'resposta', x.id)}</div>`).join('')}</div>
  ${tenho() ? `<form class="responde" data-form="sresp" data-p="${p.id}"><input aria-label="Responder a ${X.esc(nomeDe(p.u))}" placeholder="${p.t === 'duvida' ? 'Ajuda com uma resposta' : 'Escreve uma resposta'}" maxlength="600" autocomplete="off" data-resp="${p.id}" value="${X.esc(Q.txt[p.id] || '')}"><button class="btn">Responder</button></form>` : ''}</article>`;
   }
   function feed() {
@@ -97,14 +100,14 @@ const Social = (() => {
     if (Loja.modo === 'sem') return `<div class="cx"><p>${Loja.espera ? 'A tua conta ainda não está na turma. Quando o administrador a aceitar, vês e escreves aqui.' : 'A tua conta pode ver, mas ainda não pode publicar. Pede acesso ao treinador.'}</p></div>`;
     if (!tenho()) return semConta('Entra na conversa');
     if (S.est) return `<div class="cx" role="status"><h2>${S.est}</h2><p class="sub">Não feches a app.</p><div class="barrap"><i id="sbar" style="width:15%"></i></div></div>`;
-    return `<form class="cx form" data-form="spost"><div class="segm" role="group" aria-label="O que queres partilhar">${[['treino', 'O meu treino'], ['duvida', 'Uma dúvida']].map(([k, t]) => `<button type="button" data-act="stipo" data-v="${k}" aria-pressed="${S.tipo === k}">${t}</button>`).join('')}</div>
- <textarea id="stx" rows="3" maxlength="1000" aria-label="Texto" placeholder="${S.tipo === 'duvida' ? 'O que te está a custar? Quem souber responde.' : 'Como correu o treino?'}">${X.esc(S.txt)}</textarea>
- ${S.f ? `<div class="previa">${S.video ? `<video src="${S.url}" controls playsinline muted></video>` : `<img src="${S.url}" alt="A fotografia escolhida">`}<button type="button" class="btn" data-act="stiraf">Tirar</button></div>` : `<div class="junta"><label class="btn" for="sfoto">${X.ic('imagem')}Foto</label><label class="btn" for="svideo">${X.ic('clipe')}Vídeo</label></div>`}
- <input type="file" id="sfoto" accept="image/*" class="so-leitor"><input type="file" id="svideo" accept="video/*" class="so-leitor"><p class="err" id="serr2" role="alert">${X.esc(S.erro)}</p><button class="btn go">${S.tipo === 'duvida' ? 'Perguntar à turma' : 'Partilhar'}</button></form>`;
+    return `<form class="cx form comp" data-form="spost"><div class="tipos" role="group" aria-label="O que queres partilhar">${[['treino', 'O meu treino'], ['duvida', 'Uma dúvida']].map(([k, t]) => `<button type="button" data-act="stipo" data-v="${k}" aria-pressed="${S.tipo === k}">${t}</button>`).join('')}</div>
+ <div class="cxt">${av(eu())}<textarea id="stx" rows="2" maxlength="1000" aria-label="Texto" placeholder="${S.tipo === 'duvida' ? 'O que te está a custar? Quem souber responde.' : 'Como correu o treino?'}">${X.esc(S.txt)}</textarea></div>
+ ${S.f ? `<div class="previa">${S.video ? `<video src="${S.url}" controls playsinline muted></video>` : `<img src="${S.url}" alt="A fotografia escolhida">`}<button type="button" class="btn" data-act="stiraf">Tirar</button></div>` : ''}
+ <div class="cfim">${S.f ? '' : `<label class="btn" for="sfoto">${X.ic('imagem')}Foto</label><label class="btn" for="svideo">${X.ic('clipe')}Vídeo</label>`}<button class="btn go">${S.tipo === 'duvida' ? 'Perguntar' : 'Partilhar'}</button></div><input type="file" id="sfoto" accept="image/*" class="so-leitor"><input type="file" id="svideo" accept="video/*" class="so-leitor"><p class="err" id="serr2" role="alert">${X.esc(S.erro)}</p></form>`;
   }
   const vista = () => `<div style="padding:20px 0 12px"><h1 tabindex="-1">Social</h1><p class="sub">Treinos, fotos e dúvidas da turma.</p></div>${Regras.falta() ? Regras.pede() : corpoS()}`;
   const corpoS = () => `${soAqui()}<div id="scomp">${compor()}</div>
- <div class="fichas" style="margin-block:16px 4px" role="group" aria-label="Filtrar">${[['', 'Tudo'], ['duvida', 'Dúvidas'], ['treino', 'Treinos']].map(([k, t]) => `<button class="ficha" data-act="sfil" data-v="${k}" aria-pressed="${S.fil === k}">${t}</button>`).join('')}</div><div id="feed">${feed()}</div><p class="credito" style="margin-top:16px">Respeita os outros. O treinador pode apagar publicações. Se aparecer alguém com menos de 18 anos, pede primeiro autorização a quem é responsável. ${Loja.naNuvem ? '<a href="#regras-uso">Regras de uso</a>' : ''}</p>`;
+ <div class="fichas" style="margin-block:16px 4px" role="group" aria-label="Filtrar">${[['', 'Tudo'], ['duvida', 'Dúvidas'], ['treino', 'Treinos']].map(([k, t]) => `<button class="ficha" data-act="sfil" data-v="${k}" aria-pressed="${S.fil === k}">${t}</button>`).join('')}</div><div id="feed">${feed()}</div><p class="credito" style="margin-top:16px">Respeita os outros. Podes apagar o que publicaste. O administrador pode apagar o que não devia estar aqui. Se aparecer alguém com menos de 18 anos, pede primeiro autorização a quem é responsável. ${Loja.naNuvem ? '<a href="#regras-uso">Regras de uso</a>' : ''}</p>`;
   const pintaC = () => {
       const c = X.$('#scomp');
       if (c) c.innerHTML = compor();
@@ -258,7 +261,31 @@ const Social = (() => {
     const l = videos().filter(v => v.u !== eu());
     return `<section class="sec"><h2>Avalia os vídeos da turma</h2><p class="sub">Vê a passagem e diz em que ponto está.</p>${tenho() ? '' : '<p style="margin-top:8px"><a href="#conta">Cria uma conta</a> para avaliares.</p>'}<div id="saval">${listaAv(l)}</div></section>`;
   }
-  const listaAv = l => l.length ? l.slice(0, 20).map(v => `<article class="cx post"><div class="entre">${quem(v.u)}<small>${ha(v.q)}</small></span></a>${Regras.mais(v.u, 'video', v.id)}</div><h3 style="margin:10px 0 8px">${X.esc(v.m)}</h3>${tocaV(v)}${v.nota ? `<p class="ptxt">${X.esc(v.nota)}</p>` : ''}<div id="av-${v.id}">${avaliaV(v)}</div></article>`).join('') : '<div class="cx" style="margin-top:12px"><p>Ainda ninguém mostrou um vídeo.</p></div>';
+  const apV = v => `<button class="ico" data-act="svtira" data-v="${v.u}|${v.id}" aria-label="Apagar o vídeo de ${X.esc(nomeDe(v.u))}">${X.ic('lixo')}</button>`;
+  let NV = 12;
+  const recebe = () => [...Loja.todos().map(e => ({
+    ...e,
+    u: e.uid,
+    m: txt(e.m, 80),
+    nota: txt(e.nota, 400),
+    q: quando(e.q),
+    en: 1
+  })), ...posts().filter(p => p.k === 'video' && p.u !== eu()).map(p => ({
+    ...p,
+    m: 'Publicado na Social',
+    nota: p.x
+  }))].filter(v => !Regras.bloq(v.u)).sort((a, b) => a.q < b.q ? 1 : -1);
+  function vRecebe() {
+    const l = recebe();
+    return X.cab('Vídeos da turma') + `<div style="padding-top:20px"><h1 tabindex="-1">Vídeos da turma</h1><p class="sub">Tudo o que os atletas enviaram, do mais recente para o mais antigo. Só tu, como administrador, vês esta página.</p></div>${l.slice(0, NV).map(v => {
+      const c = v.en && Loja.corDe({
+        uid: v.u,
+        id: v.id
+      });
+      return `<article class="cx post"><div class="entre">${quem(v.u)}<small>${ha(v.q)}</small></span></a>${v.en ? `<span class="tag ${c ? 'feito' : ''}">${c ? 'Corrigido' : 'Por corrigir'}</span>` : ''}</div><h2 class="tv">${X.esc(v.m)}</h2>${tocaV(v)}${v.nota ? `<p class="ptxt">${X.esc(v.nota)}</p>` : ''}<div class="acoes">${v.en && !c ? `<button class="btn go" data-act="abrir" data-v="${X.esc(v.id)}">Corrigir</button>` : ''}<button class="btn" data-act="svtira" data-v="${v.u}|${X.esc(v.id)}">${X.ic('lixo')}Apagar</button></div></article>`;
+    }).join('') || '<p class="cx" style="margin-top:12px">Ainda ninguém enviou vídeos.</p>'}${l.length > NV ? '<button class="btn cheio" style="margin-top:14px" data-act="svmais">Mostrar mais</button>' : ''}`;
+  }
+  const listaAv = l => l.length ? l.slice(0, 20).map(v => `<article class="cx post"><div class="entre">${quem(v.u)}<small>${ha(v.q)}</small></span></a>${Loja.naNuvem && Loja.admin ? apV(v) : ''}${Regras.mais(v.u, 'video', v.id)}</div><h3 style="margin:10px 0 8px">${X.esc(v.m)}</h3>${tocaV(v)}${v.nota ? `<p class="ptxt">${X.esc(v.nota)}</p>` : ''}<div id="av-${v.id}">${avaliaV(v)}</div></article>`).join('') : '<div class="cx" style="margin-top:12px"><p>Ainda ninguém mostrou um vídeo.</p></div>';
   const meusV = () => {
     const a = lista(doc(eu()).videos).filter(v => ID.test(v.id)),
       k = new Set(a.map(v => v.id));
@@ -281,8 +308,8 @@ const Social = (() => {
       return c && minha().conv === c.q && minha().aceite ? txt(c.de, 60) || 'o treinador' : '';
     };
   const faixa = () => {
-    const c = !Loja.dono && tenho() && pedido();
-    return c ? `<section class="pedido" aria-labelledby="pedt"><h2 id="pedt">${X.esc(txt(c.de, 60) || 'O treinador')} quer acompanhar-te</h2><p>Se aceitares, vê o teu nível nas manobras, os teus treinos e os vídeos que enviares. As tuas notas continuam só tuas.</p><div class="acoes"><button class="btn claro" data-act="ssim">Aceitar</button><button class="btn vidro" data-act="snao">Agora não</button></div></section>` : '';
+    const c = (!Loja.dono || Loja.naNuvem) && tenho() && pedido();
+    return c ? `<section class="pedido" aria-labelledby="pedt"><h2 id="pedt">${X.esc(txt(c.de, 60) || 'O treinador')} quer acompanhar-te</h2><p>Se aceitares, vê o teu nível nas manobras, os teus treinos e os vídeos que enviares. O administrador da turma também recebe os vídeos. Tu vês as avaliações que ele fizer, e só ele as muda. As tuas notas continuam só tuas.</p><div class="acoes"><button class="btn claro" data-act="ssim">Aceitar</button><button class="btn vidro" data-act="snao">Agora não</button></div></section>` : '';
   };
   const resultados = () => {
     const U = X.U,
@@ -298,7 +325,11 @@ const Social = (() => {
       treinos: (U.treinos || []).slice(0, 30).map(t => ({
         q: t.q,
         dur: t.dur,
-        n: t.l.reduce((a, e) => a + e.n, 0)
+        n: t.l.reduce((a, e) => a + e.n, 0),
+        l: t.l.filter(e => e.n).slice(0, 15).map(e => [e.m, e.n, e.q]),
+        ...(t.pl ? {
+          pl: t.pl
+        } : {})
       })),
       em: agora()
     };
@@ -323,6 +354,8 @@ const Social = (() => {
       }, sim ? resultados() : {
         nome: X.U.nome
       });
+    }).then(() => {
+      if (Loja.naNuvem) Nuvem.vê().catch(() => {}).then(() => Nuvem.vê(true)).catch(() => {});
     });
   };
   const estado = a => {
@@ -342,7 +375,9 @@ const Social = (() => {
       treinos: lista(p.treinos).map(t => ({
         q: quando(t.q),
         dur: +t.dur || 0,
-        n: +t.n || 0
+        n: +t.n || 0,
+        l: (Array.isArray(t.l) ? t.l : []).filter(e => Array.isArray(e) && X.POR[e[0]]).slice(0, 15).map(e => [e[0], +e[1] || 0, [0, 1, 2].includes(e[2]) ? e[2] : null]),
+        pl: typeof t.pl === 'string' ? t.pl : ''
       })),
       em: quando(p.em)
     };
@@ -364,16 +399,25 @@ const Social = (() => {
       return d.length ? `<h3 class="fam">${t}</h3><ul class="aprendi">${d.map(m => `<li class="item"><a href="#m-${m.id}">${X.miniatura(m.v[0][1])}<span><b>${X.esc(m.nome)}</b><small>${ET[X.etapa(m.id)]}</small></span></a></li>`).join('')}</ul>` : '';
     }).join('') || '<p class="sub">Nenhuma manobra nesta etapa.</p>'}</section>`;
   }
+  const SUBM = [['avaliacoes', 'certo', 'Avaliações', 'O que o treinador disse'], ['aulas', 'agenda', 'Aulas e cursos', 'Escolhe onde vais'], ['treinador', 'link', 'Treinador', 'A tua ligação']];
+  const menusA = () => `<nav class="tres" aria-label="A tua turma">${SUBM.map(([h, i, t, x]) => `<a href="#${h}">${X.ic(i)}<b>${t}</b><small>${x}</small></a>`).join('')}</nav>`;
+  function vTreinador() {
+    const t = treinador(),
+      p = pedido();
+    return X.cab('Treinador') + `<div style="padding:20px 0 4px"><h1 tabindex="-1">O teu treinador</h1></div>${p ? faixa() : ''}${t ? `<section class="cx"><h2>${X.esc(t)}</h2><p class="sub" style="margin-top:4px">A tua conta está ligada.</p><h3 style="margin-top:14px">O que o treinador vê</h3><p>O teu nível nas manobras, os teus treinos por dia e os vídeos que enviares.</p><h3 style="margin-top:14px">O que tu vês</h3><p>As avaliações e as notas de cada treino. Só o treinador as muda.</p><div class="acoes"><a class="btn go" href="#avaliacoes">Ver avaliações</a><a class="btn" href="#enviar">Mostrar vídeo</a></div><button class="link" style="margin-top:10px" data-act="ssai">Deixar de partilhar com o treinador</button></section>` : p ? '' : `<section class="cx"><h2>Ainda não tens treinador</h2><p style="margin-top:6px">${tenho() ? `Diz ao teu treinador o nome com que te inscreveste: <b>${X.esc(X.U.nome)}</b>. Ele regista-te e o pedido aparece aqui para aceitares.` : 'Cria uma conta. Depois o treinador pode enviar-te um pedido.'}</p><div class="acoes">${tenho() ? '<a class="btn" href="#enviar">Mostrar vídeo</a>' : '<a class="btn go" href="#conta">Criar conta</a>'}</div></section>`}`;
+  }
   function minhaTurma(aulas) {
     const ap = X.MN.filter(m => X.etapa(m.id) >= 3).sort((a, b) => String(X.U.ap[b.id]).localeCompare(String(X.U.ap[a.id]))),
       an = X.MN.filter(m => [1, 2].includes(X.etapa(m.id))),
       t = treinador(),
       li = m => `<li class="item"><a href="#m-${m.id}">${X.miniatura(m.v[0][1])}<span><b>${X.esc(m.nome)}</b><small>${ET[X.etapa(m.id)]}</small></span></a></li>`;
     return faixa() + `<div style="padding:20px 0 4px"><h1 tabindex="-1">O que já aprendi</h1><p class="sub">${t ? `Quem te acompanha: ${X.esc(t)}.` : 'Ainda não tens treinador.'}</p></div>
+ ${menusA()}
+ ${aulas}
  <div class="cartoes"><div class="dado"><b>${ap.length}</b><span>aprendida${X.lig(ap.length)}</span></div><div class="dado"><b>${an.length}</b><span>a aprender</span></div></div>
  ${falta() ? '<button class="btn cheio" style="margin-top:12px" data-act="svaifalta">Ver o que falta aprender</button>' : ''}
  <section class="sec"><h2>Já aprendi</h2>${ap.length ? `<ul class="aprendi">${ap.map(li).join('')}</ul>` : '<p class="sub">Quando uma manobra te sair, toca em “Já consigo” na página dela e aparece aqui.</p>'}</section>
- ${falta()}${aulas}
+ ${falta()}
  ${t ? '<button class="link" style="margin-top:18px" data-act="ssai">Deixar de partilhar com o treinador</button>' : ''}`;
   }
   const bio = () => txt(doc(eu()).bio, 300);
@@ -383,7 +427,7 @@ const Social = (() => {
       url: '',
       tira: false
     };
-    X.folha(X.topoF('Editar perfil') + `<form class="form" data-form="perfil" style="margin-top:12px"><div class="pfe"><span id="pfv">${X.avatar(X.U.nome, 'gg', foto(eu()))}</span><div><label class="btn" for="pfoto">${foto(eu()) ? 'Mudar foto' : 'Carregar foto'}</label><button type="button" class="btn" data-act="ptira"${foto(eu()) ? '' : ' hidden'}>Remover foto</button></div></div><input type="file" id="pfoto" accept="image/*" class="so-leitor"><div><label for="fnome">Nome</label><input id="fnome" value="${X.esc(X.U.nome)}" maxlength="50" autocomplete="name"></div><div><label for="pbio">Biografia</label><textarea id="pbio" rows="4" maxlength="300" placeholder="Há quanto tempo patinas? O que gostas mais de fazer?">${X.esc(bio())}</textarea></div><p class="sub">O nome, a foto e a biografia aparecem a quem usa a Social.</p><p class="err" id="perr" role="alert"></p><button class="btn go">Guardar perfil</button></form>`);
+    X.folha(X.topoF('Editar perfil') + `<form class="form" data-form="perfil" style="margin-top:12px"><div class="pfe"><span id="pfv">${X.avatar(X.U.nome, 'gg', foto(eu()))}</span><div><label class="btn" for="pfoto">${foto(eu()) ? 'Mudar foto' : 'Carregar foto'}</label><button type="button" class="btn" data-act="ptira"${foto(eu()) ? '' : ' hidden'}>Remover foto</button></div></div><input type="file" id="pfoto" accept="image/*" class="so-leitor"><div><label for="fnome">Nome</label><input id="fnome" value="${X.esc(X.U.nome)}" maxlength="50" autocomplete="name"></div><div><label for="pbio">Biografia</label><textarea id="pbio" rows="4" maxlength="300" placeholder="Há quanto tempo patinas? O que gostas mais de fazer?">${X.esc(bio())}</textarea></div><div><label for="pclube">Clube ou escola</label><input id="pclube" list="pclubes" maxlength="60" autocomplete="off" value="${X.esc(Escola.sede())}"><datalist id="pclubes">${Escola.nomes().map(n => `<option value="${X.esc(n)}">`).join('')}</datalist></div><p class="sub">O nome, a foto e a biografia aparecem a quem usa a Social.${Loja.dono ? ' O clube de um treinador também aparece à turma.' : ''}</p><p class="err" id="perr" role="alert"></p><button class="btn go">Guardar perfil</button></form>`);
   }
   async function guardaP(f) {
     const n = X.$('#fnome').value.trim().replace(/\s+/g, ' '),
@@ -408,6 +452,8 @@ const Social = (() => {
         if (nova) d.foto = nova;else if (P.tira) delete d.foto;
       });
       if ((nova || P.tira) && velha && velha !== nova) Loja.apagaP(velha).catch(() => {});
+      const cl = X.$('#pclube').value.trim().replace(/\s+/g, ' ');
+      if (cl !== Escola.sede()) await Escola.poe(cl);
       X.mudaNome(n);
       if (P.url) URL.revokeObjectURL(P.url);
       X.fecha();
@@ -423,7 +469,7 @@ const Social = (() => {
     const R = respostas(),
       l = posts().filter(p => p.u === u),
       v = videos().filter(x => x.u === u);
-    return X.cab('Perfil') + `<div class="quem">${av(u, 'gg')}<div><h1 tabindex="-1">${X.esc(nomeDe(u))}</h1><p class="sub">${doc(u).tipo === 'treinador' ? 'Treinador' : 'Atleta'}</p></div></div>${txt(doc(u).bio, 300) ? `<p class="ptxt" style="margin-bottom:14px">${X.esc(txt(doc(u).bio, 300))}</p>` : ''}${u === eu() ? '<button class="btn" data-act="nome">Editar perfil</button>' : Regras.naPessoa(u)}<section class="sec"><h2>Publicações</h2><div id="feedp">${l.map(p => cartao(p, R)).join('') || '<p class="sub">Ainda não publicou nada.</p>'}</div></section>${v.length ? `<section class="sec"><h2>Vídeos para avaliar</h2><p class="sub">${v.length} vídeo${X.lig(v.length)} em <a href="#enviar">Mostra vídeo</a>.</p></section>` : ''}`;
+    return X.cab('Perfil') + `<div class="quem">${av(u, 'gg')}<div><h1 tabindex="-1">${X.esc(nomeDe(u))}</h1><p class="sub">${cargo(u)}</p>${Escola.de(u) ? `<a class="qcl" href="#k-${X.esc(u)}">${X.esc(Escola.de(u).nome)}</a>` : ''}</div></div>${txt(doc(u).bio, 300) ? `<p class="ptxt" style="margin-bottom:14px">${X.esc(txt(doc(u).bio, 300))}</p>` : ''}${u === eu() ? '<button class="btn" data-act="nome">Editar perfil</button>' : Regras.naPessoa(u)}<section class="sec"><h2>Publicações</h2><div id="feedp">${l.map(p => cartao(p, R)).join('') || '<p class="sub">Ainda não publicou nada.</p>'}</div></section>${v.length ? `<section class="sec"><h2>Vídeos para avaliar</h2><p class="sub">${v.length} vídeo${X.lig(v.length)} em <a href="#enviar">Mostra vídeo</a>.</p></section>` : ''}`;
   }
   const SOBRE = [['Aprender', 'A lista obrigatória por nível, com vídeo, descrição e passos de cada manobra.'], ['Treinar', 'Conta as passagens, escolhe o número de cones e guarda o histórico.'], ['Mostrar', 'Grava uma passagem. A turma avalia e, se tiveres treinador, ele corrige.'], ['Conversar', 'Na Social partilhas treinos e fazes perguntas a quem tem conta.'], ['Encontrar', 'O mapa mostra onde se treina e a que distância fica.'], ['Ensinar', 'O treinador regista atletas, avalia, marca aulas e corrige vídeos.']];
   const sobre = n => X.cab('Sobre a app') + `<div class="sobre"><img src="img/icone.png" width="96" height="96" alt=""><h1 tabindex="-1">Aplicativo Turma Skating ASS</h1><p>A app da Angola Slalom Series para aprender, treinar e partilhar slalom em patins em linha.</p></div>
@@ -549,6 +595,26 @@ const Social = (() => {
         X.aviso('Não ficou guardado. Tenta de novo.');
       }
     },
+    svtira(v) {
+      pergunta('Apagar este vídeo?', 'Sai da conta de quem o enviou, da Social e da lista de correções. Não dá para recuperar.', 'svtirasim', v);
+    },
+    async svtirasim(v, b) {
+      const [u, i] = v.split('|');
+      b.disabled = true;
+      try {
+        await Loja.tira(u, i);
+        X.fecha();
+        X.manter();
+        X.aviso('Vídeo apagado.');
+      } catch {
+        b.disabled = false;
+        X.$('#sderr').textContent = 'Não foi possível apagar. Tenta de novo.';
+      }
+    },
+    svmais() {
+      NV += 12;
+      X.manter();
+    },
     ptira() {
       P = {
         f: null,
@@ -577,6 +643,10 @@ const Social = (() => {
     }
   };
   return {
+    vTreinador,
+    cargo,
+    vRecebe,
+    recebe,
     A,
     vista,
     pessoa,

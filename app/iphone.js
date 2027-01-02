@@ -170,7 +170,7 @@
     D.querySelector(':has(a)');
     semTem = false;
   } catch (e) {}
-  var PROP = [[".cat .foto", "auto"], [".foto", 1.7777777777777777], [".g-grelha .foto", 0.8], ["/* leitor */\n.tela", 1.7777777777777777], [".mapa a", 1], ["/* retrato do atleta */\n.retrato", 0.75]];
+  var PROP = [[".cat .foto", "auto"], [".foto", 1.7777777777777777], [".g-grelha .foto", 0.8], ["/* leitor */\n.tela", 1.7777777777777777], [".mapa a", 1], ["/* retrato do atleta */\n.retrato", 0.75], [".pgn .mapa a", "auto"]];
   if (semGap || semProp || semTem) {
     var limpa = function (e) {
         if (e._m) {
