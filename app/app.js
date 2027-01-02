@@ -676,7 +676,7 @@
   const CORES = [['claro', 'Claro', 'A principal'], ['escuro', 'Escuro', ''], ['noite', 'Noite', 'Com foto']],
     cor = () => document.documentElement.dataset.cor || 'claro';
   const vDefinicoes = () => cab('Definições') + `<div style="padding-top:20px"><h1 tabindex="-1">Definições</h1></div><section class="sec" style="margin-top:20px"><h2 id="tcor">Cor da app</h2><div class="cores" role="radiogroup" aria-labelledby="tcor">${CORES.map(([k, n, x]) => `<button role="radio" data-act="cor" data-v="${k}" aria-checked="${k === cor()}"><span class="am" data-cor="${k}" aria-hidden="true"><span class="a"></span><span class="m"><i></i><i></i></span><span class="f"></span></span><b>${n}</b><small>${x}</small></button>`).join('')}</div></section>${Extras.definicoes()}`;
-  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
+  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[...(Clube.tem() && !Loja.dono ? [['mensalidades', 'Mensalidades']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
   const diaDe = q => /^\d{4}-\d\d-\d\d$/.test(q) ? q : hoje(new Date(q)),
     quandoF = q => {
       const d = diaDe(q),
@@ -829,15 +829,15 @@
       hi = historico(),
       pt = treinadas();
     return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a><a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
- <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Falta o teu país, telefone e email. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa pediu' : esperam() + ' pessoas pediram'} para entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
+ <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${Clube.tem() ? '<a class="btn vidro" href="#mensalidades">Mensalidades</a>' : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Falta o teu país, telefone e email. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa pediu' : esperam() + ' pessoas pediram'} para entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
  ${escolheProva()}
+ ${Clube.patros()}
  ${Social.faixa()}
  ${cartaoCriador()}
  ${blocoI('Novidades', trazNovo().map(linhaI).join(''), Loja.espera ? 'Quando fores aceite na turma, as novidades aparecem aqui.' : 'Nada de novo na turma. As aulas, as correções e as publicações aparecem aqui.')}
  ${blocoI('O teu histórico', hi.slice(0, 4).map(linhaI).join(''), 'O que treinares e aprenderes fica aqui registado.', hi.length > 4 ? '<a class="link" href="#historico">Ver tudo</a>' : '')}
  ${blocoI('Provas treinadas', pt.map(e => `<a class="au" href="#prova-${e.p.k}">${ic('p' + e.p.k)}<span><b>${e.p.t}</b><small>${e.q ? quandoF(e.q) + '. ' : ''}${e.f} de ${e.n} obrigatórias</small><span class="barrap"><i style="width:${e.n ? e.f / e.n * 100 : 0}%"></i></span></span>${ic('seta')}</a>`).join(''), 'Ainda não treinaste nenhuma. Escolhe uma prova em cima.')}
  <section class="sec"><div class="entre" style="margin-bottom:12px"><h2>Feito em Angola</h2><a class="btn" href="#nossos">Ver todos</a></div><div class="corre">${['GPcjmIswf1k', 'DBaR2veQiTs', 'BMLs5rF32nE', '_IACs3iAX_s', 'Jz2E466WaUM', 'nwqv6RJElLs'].map(i => nosso(NOSSOS.find(v => v[0] === i))).join('')}</div></section>
- ${Clube.patros()}
  <section class="sec">${redesASS()}</section>
  ${tr ? '' : `<section class="sec cx"><div class="entre"><div><h2>Patinaste hoje?</h2><p class="sub">${seguidas() > 1 ? `Já vais em ${seguidas()} semanas seguidas.` : 'Fica no teu registo.'}</p></div>${U.dias.includes(hoje()) ? '<span class="tag feito" style="font-weight:700">Registado</span>' : '<button class="btn go" data-act="patinei">Sim</button>'}</div></section>`}`;
   }
@@ -1495,7 +1495,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=61f46f31e8';
+    s.src = 'videos.js?v=8ac3ddc242';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1565,6 +1565,9 @@
     } else if (r === 'mensalidades' && Loja.naNuvem) {
       h = Clube.vMens();
       aba = 'perfil';
+    } else if (r.startsWith('marca-')) {
+      h = Clube.vMarca(r.slice(6));
+      aba = 'inicio';
     } else if (r === 'patrocinios' && Loja.admin && Loja.naNuvem) {
       h = Clube.vPatr();
       aba = 'perfil';
@@ -2652,7 +2655,8 @@
     aviso,
     manter,
     rota,
-    eLink
+    eLink,
+    fotos: retratos
   });
   Extras.liga({
     $,

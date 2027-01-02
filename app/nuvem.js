@@ -350,7 +350,7 @@ const Nuvem = (() => {
         ...T.correcoes[x.atleta],
         ...x.dados
       });
-    } else if (t === 'turma') T._turma = l;else if (t === 'denuncias') T._denuncias = l;else if (t === 'mensalidades') T.mensalidades = l;else if (t === 'clube') T.clube = Object.fromEntries(l.map(x => [x.id, x.dados]));else if (t === 'bloqueios') T.bloqueios = Object.fromEntries(l.map(x => [x.alvo, nomes[x.alvo] || T.bloqueios[x.alvo] || '']));
+    } else if (t === 'turma') T._turma = l;else if (t === 'denuncias') T._denuncias = l;else if (t === 'mensalidades' || t === 'planos') T[t] = l;else if (t === 'clube') T.clube = Object.fromEntries(l.map(x => [x.id, x.dados]));else if (t === 'bloqueios') T.bloqueios = Object.fromEntries(l.map(x => [x.alvo, nomes[x.alvo] || T.bloqueios[x.alvo] || '']));
     arruma();
   }
   function arruma() {
@@ -390,6 +390,7 @@ const Nuvem = (() => {
     turma: '*',
     locais: '*',
     mensalidades: '*',
+    planos: '*',
     clube: '*'
   };
   const conta = async t => {
@@ -440,7 +441,7 @@ const Nuvem = (() => {
         guardaC();
         avisaS([...muda, ...(muda.some(t => ['convites', 'partilha'].includes(t)) ? ['convites', 'partilha', 'turma'] : [])]);
       }
-      if (antes !== eu.aceite + eu.tipo || força || eu.admin && muda.includes('membros') || muda.includes('mensalidades') || muda.includes('clube')) avisaS(['estado']);
+      if (antes !== eu.aceite + eu.tipo || força || eu.admin && muda.includes('membros') || ['mensalidades', 'planos', 'clube'].some(t => muda.includes(t))) avisaS(['estado']);
       if (mal) throw mal;
     })().finally(() => aVer = null);
   }
@@ -956,29 +957,62 @@ const Nuvem = (() => {
       guardaC();
     }
   }
-  async function mens(atleta, mes, m) {
-    const c = `mensalidades?atleta=eq.${atleta}&mes=eq.${mes}`;
-    if (m) await rest('POST', 'mensalidades', {
+  const juntaM = l => {
+    const em = new Date().toISOString(),
+      k = new Set(l.map(x => x.atleta + x.mes));
+    T.mensalidades = (T.mensalidades || []).filter(x => !k.has(x.atleta + x.mes)).concat(l.map(x => ({
+      ...x,
+      em
+    })));
+    guardaC();
+  };
+  async function mens(l) {
+    await rest('POST', 'mensalidades', {
+      corpo: l,
+      cab: {
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }
+    });
+    juntaM(l);
+  }
+  async function mensTira(atleta, it) {
+    for (const m of it) await rest('DELETE', `mensalidades?atleta=eq.${atleta}&mes=eq.${m}`);
+    T.mensalidades = (T.mensalidades || []).filter(x => x.atleta !== atleta || !it.includes(x.mes));
+    guardaC();
+  }
+  async function poePlano(atleta, p) {
+    await rest('POST', 'planos', {
       corpo: {
         atleta,
-        mes,
-        ...m
+        ...p
       },
       cab: {
         Prefer: 'resolution=merge-duplicates,return=minimal'
       }
-    });else await rest('DELETE', c);
-    T.mensalidades = (T.mensalidades || []).filter(x => x.atleta !== atleta || x.mes !== mes);
-    if (m) T.mensalidades.push({
+    });
+    T.planos = (T.planos || []).filter(x => x.atleta !== atleta).concat({
       atleta,
-      mes,
-      ...m
+      ...p
     });
     guardaC();
   }
-  async function enviaRecibo(mes, b) {
-    var _find, _T$clube;
-    const v = (_find = (T.mensalidades || []).find(x => x.atleta === id && x.mes === mes)) === null || _find === void 0 ? void 0 : _find.recibo,
+  async function buscaRegistados() {
+    if (!eu.admin) return false;
+    const v = vez,
+      {
+        d
+      } = await rest('POST', 'rpc/registados', {
+        corpo: {}
+      }),
+      l = Array.isArray(d) ? d : [];
+    if (v !== vez || JSON.stringify(l) === JSON.stringify(T.registados || [])) return false;
+    T.registados = l;
+    guardaC();
+    return true;
+  }
+  async function enviaRecibo(it, b) {
+    const meses = it.map(x => x.mes),
+      velhos = new Set((T.mensalidades || []).filter(x => x.atleta === id && meses.includes(x.mes) && x.recibo).map(x => x.recibo)),
       p = `${id}/pagamento/${Date.now().toString(36)}${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}.jpg`;
     await pede('POST', '/storage/v1/object/turma/' + p, {
       corpo: b,
@@ -989,9 +1023,9 @@ const Nuvem = (() => {
       }
     });
     try {
-      await rest('POST', 'rpc/envia_recibo', {
+      await rest('POST', 'rpc/envia_recibos', {
         corpo: {
-          mes,
+          itens: meses,
           recibo: p
         }
       });
@@ -1003,21 +1037,20 @@ const Nuvem = (() => {
       }).catch(() => {});
       throw x;
     }
-    if (v) pede('DELETE', '/storage/v1/object/turma', {
-      corpo: {
-        prefixes: [v]
-      }
-    }).catch(() => {});
-    T.mensalidades = (T.mensalidades || []).filter(x => x.atleta !== id || x.mes !== mes);
-    T.mensalidades.push({
+    juntaM(it.map(x => ({
       atleta: id,
-      mes,
+      mes: x.mes,
       estado: 'enviado',
-      valor: ((_T$clube = T.clube) === null || _T$clube === void 0 || (_T$clube = _T$clube.pagamento) === null || _T$clube === void 0 ? void 0 : _T$clube.valor) || 0,
+      valor: x.valor,
       recibo: p,
       motivo: ''
-    });
-    guardaC();
+    })));
+    const fora = [...velhos].filter(r => !T.mensalidades.some(x => x.recibo === r));
+    if (fora.length) pede('DELETE', '/storage/v1/object/turma', {
+      corpo: {
+        prefixes: fora
+      }
+    }).catch(() => {});
   }
   async function publico(i, em) {
     const {
@@ -1178,11 +1211,20 @@ const Nuvem = (() => {
     completa,
     poeClube,
     mens,
+    mensTira,
+    poePlano,
+    buscaRegistados,
+    get planos() {
+      return T.planos || [];
+    },
+    get registados() {
+      return T.registados || [];
+    },
     enviaRecibo,
     publico,
     clube: i => {
-      var _T$clube2;
-      return (_T$clube2 = T.clube) === null || _T$clube2 === void 0 ? void 0 : _T$clube2[i];
+      var _T$clube;
+      return (_T$clube = T.clube) === null || _T$clube === void 0 ? void 0 : _T$clube[i];
     },
     get mensalidades() {
       return T.mensalidades || [];
