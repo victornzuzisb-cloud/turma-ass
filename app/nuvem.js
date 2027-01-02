@@ -30,6 +30,8 @@ const Nuvem = (() => {
       partilha: {},
       envios: {},
       correcoes: {},
+      mensalidades: [],
+      clube: {},
       atletas: {},
       aulas: {},
       plano: {},
@@ -348,7 +350,7 @@ const Nuvem = (() => {
         ...T.correcoes[x.atleta],
         ...x.dados
       });
-    } else if (t === 'turma') T._turma = l;else if (t === 'denuncias') T._denuncias = l;else if (t === 'bloqueios') T.bloqueios = Object.fromEntries(l.map(x => [x.alvo, nomes[x.alvo] || T.bloqueios[x.alvo] || '']));
+    } else if (t === 'turma') T._turma = l;else if (t === 'denuncias') T._denuncias = l;else if (t === 'mensalidades') T.mensalidades = l;else if (t === 'clube') T.clube = Object.fromEntries(l.map(x => [x.id, x.dados]));else if (t === 'bloqueios') T.bloqueios = Object.fromEntries(l.map(x => [x.alvo, nomes[x.alvo] || T.bloqueios[x.alvo] || '']));
     arruma();
   }
   function arruma() {
@@ -386,7 +388,9 @@ const Nuvem = (() => {
     envios: '*',
     correcoes: '*',
     turma: '*',
-    locais: '*'
+    locais: '*',
+    mensalidades: '*',
+    clube: '*'
   };
   const conta = async t => {
     const c = t === 'membros' ? 'criado' : 'em',
@@ -406,7 +410,7 @@ const Nuvem = (() => {
     for (;;) {
       const {
         d
-      } = await rest('GET', `${t}?select=${TAB[t]}&order=${t === 'membros' ? 'criado' : 'em'}.asc&limit=500&offset=${n}`, {
+      } = await rest('GET', `${t}?select=${TAB[t]}${t === 'clube' ? '&id=eq.pagamento' : ''}&order=${t === 'membros' ? 'criado' : 'em'}.asc&limit=500&offset=${n}`, {
         tempo: 45000
       });
       l.push(...d);
@@ -436,7 +440,7 @@ const Nuvem = (() => {
         guardaC();
         avisaS([...muda, ...(muda.some(t => ['convites', 'partilha'].includes(t)) ? ['convites', 'partilha', 'turma'] : [])]);
       }
-      if (antes !== eu.aceite + eu.tipo || força || eu.admin && muda.includes('membros')) avisaS(['estado']);
+      if (antes !== eu.aceite + eu.tipo || força || eu.admin && muda.includes('membros') || muda.includes('mensalidades') || muda.includes('clube')) avisaS(['estado']);
       if (mal) throw mal;
     })().finally(() => aVer = null);
   }
@@ -638,7 +642,7 @@ const Nuvem = (() => {
       s.f();
     }
   });
-  const CAMINHO = /^[0-9a-f-]{36}\/(turma|privado|retrato)\/[\w.-]+$/,
+  const CAMINHO = /^[0-9a-f-]{36}\/(turma|privado|retrato|pagamento)\/[\w.-]+$/,
     EXT = {
       'image/jpeg': 'jpg',
       'image/png': 'png',
@@ -891,7 +895,7 @@ const Nuvem = (() => {
   }
   async function apagaTudo() {
     const i = id;
-    for (const p of ['turma', 'privado', 'retrato']) for (;;) {
+    for (const p of ['turma', 'privado', 'retrato', 'pagamento']) for (;;) {
       const {
         d
       } = await pede('POST', '/storage/v1/object/list/turma', {
@@ -933,6 +937,99 @@ const Nuvem = (() => {
       }
     });
     return 'sb/' + p;
+  }
+  async function poeClube(i, dados) {
+    await rest('POST', 'clube', {
+      corpo: {
+        id: i,
+        dados
+      },
+      cab: {
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }
+    });
+    if (i === 'pagamento') {
+      T.clube = {
+        ...T.clube,
+        [i]: dados
+      };
+      guardaC();
+    }
+  }
+  async function mens(atleta, mes, m) {
+    const c = `mensalidades?atleta=eq.${atleta}&mes=eq.${mes}`;
+    if (m) await rest('POST', 'mensalidades', {
+      corpo: {
+        atleta,
+        mes,
+        ...m
+      },
+      cab: {
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }
+    });else await rest('DELETE', c);
+    T.mensalidades = (T.mensalidades || []).filter(x => x.atleta !== atleta || x.mes !== mes);
+    if (m) T.mensalidades.push({
+      atleta,
+      mes,
+      ...m
+    });
+    guardaC();
+  }
+  async function enviaRecibo(mes, b) {
+    var _find, _T$clube;
+    const v = (_find = (T.mensalidades || []).find(x => x.atleta === id && x.mes === mes)) === null || _find === void 0 ? void 0 : _find.recibo,
+      p = `${id}/pagamento/${Date.now().toString(36)}${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}.jpg`;
+    await pede('POST', '/storage/v1/object/turma/' + p, {
+      corpo: b,
+      cru: true,
+      tempo: 180000,
+      cab: {
+        'Content-Type': 'image/jpeg'
+      }
+    });
+    try {
+      await rest('POST', 'rpc/envia_recibo', {
+        corpo: {
+          mes,
+          recibo: p
+        }
+      });
+    } catch (x) {
+      pede('DELETE', '/storage/v1/object/turma', {
+        corpo: {
+          prefixes: [p]
+        }
+      }).catch(() => {});
+      throw x;
+    }
+    if (v) pede('DELETE', '/storage/v1/object/turma', {
+      corpo: {
+        prefixes: [v]
+      }
+    }).catch(() => {});
+    T.mensalidades = (T.mensalidades || []).filter(x => x.atleta !== id || x.mes !== mes);
+    T.mensalidades.push({
+      atleta: id,
+      mes,
+      estado: 'enviado',
+      valor: ((_T$clube = T.clube) === null || _T$clube === void 0 || (_T$clube = _T$clube.pagamento) === null || _T$clube === void 0 ? void 0 : _T$clube.valor) || 0,
+      recibo: p,
+      motivo: ''
+    });
+    guardaC();
+  }
+  async function publico(i, em) {
+    const {
+      d
+    } = await pede('GET', `/rest/v1/clube?id=eq.${i}&select=em`, {
+      sem: true
+    });
+    if (!d[0]) return em ? null : undefined;
+    if (d[0].em === em) return;
+    return (await pede('GET', `/rest/v1/clube?id=eq.${i}&select=em,dados`, {
+      sem: true
+    })).d[0];
   }
   async function completa({
     nome,
@@ -1079,6 +1176,17 @@ const Nuvem = (() => {
     regista,
     google,
     completa,
+    poeClube,
+    mens,
+    enviaRecibo,
+    publico,
+    clube: i => {
+      var _T$clube2;
+      return (_T$clube2 = T.clube) === null || _T$clube2 === void 0 ? void 0 : _T$clube2[i];
+    },
+    get mensalidades() {
+      return T.mensalidades || [];
+    },
     erroE,
     abre,
     arranca,

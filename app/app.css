@@ -4753,6 +4753,196 @@ html[data-cor="noite"] .dp {
   border-color: #000;
 }
 
+.mss {
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.mss li {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px #1c1e2318;
+}
+
+.mss li > div:first-child {
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  display: flex;
+}
+
+.mss li > div > b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.mss .btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+
+.mss .acoes {
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mss li > .btn, .mss li > .sub {
+  margin-top: 10px;
+}
+
+.mss li > div > b:first-letter {
+  text-transform: uppercase;
+}
+
+.est {
+  background: var(--alto);
+  color: var(--ink);
+  border-radius: 8px;
+  flex: none;
+  padding: 3px 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.est.p {
+  color: #14532d;
+  background: #d9f2df;
+}
+
+.est.e {
+  color: #4a3500;
+  background: #ffe9a8;
+}
+
+.est.r {
+  color: #8f0c22;
+  background: #fde0e4;
+}
+
+.pg {
+  border-top: 1px solid var(--alto);
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  display: flex;
+}
+
+.pg small {
+  color: var(--mute);
+  font-size: 14px;
+  display: block;
+}
+
+.pg b {
+  overflow-wrap: anywhere;
+}
+
+.pg .btn {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.mes {
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  display: flex;
+}
+
+.mes h2:first-letter {
+  text-transform: uppercase;
+}
+
+.vira svg {
+  transform: scaleX(-1);
+}
+
+.prv {
+  min-height: 120px;
+  margin-top: 12px;
+}
+
+.prv img {
+  border-radius: 12px;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 52vh;
+  margin: 0 auto;
+  display: block;
+}
+
+.espera-b {
+  opacity: .55;
+  pointer-events: none;
+}
+
+label.btn {
+  cursor: pointer;
+  position: relative;
+}
+
+label.btn:focus-within {
+  outline: 3px solid var(--ativo);
+  outline-offset: 2px;
+}
+
+.patr {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  display: grid;
+}
+
+.patr > *, .plogo {
+  background: #fff;
+  border-radius: 12px;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+  display: flex;
+  box-shadow: 0 1px 2px #1c1e2318;
+}
+
+.patr img, .plogo img {
+  width: 100%;
+  max-width: 160px;
+  height: auto;
+  display: block;
+}
+
+.mss.patl li {
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  display: flex;
+}
+
+.patl .plogo {
+  flex: none;
+  width: 96px;
+  min-height: 52px;
+}
+
+.patl b {
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+}
+
+#ptv .plogo {
+  border: 1px solid var(--alto);
+  width: 160px;
+}
+
 #nova {
   left: 12px;
   right: 12px;

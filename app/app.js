@@ -829,7 +829,7 @@
       hi = historico(),
       pt = treinadas();
     return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a><a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
- <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Falta o teu país, telefone e email. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa pediu' : esperam() + ' pessoas pediram'} para entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Extras.faixa()}
+ <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Falta o teu país, telefone e email. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa pediu' : esperam() + ' pessoas pediram'} para entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
  ${escolheProva()}
  ${Social.faixa()}
  ${cartaoCriador()}
@@ -837,6 +837,7 @@
  ${blocoI('O teu histórico', hi.slice(0, 4).map(linhaI).join(''), 'O que treinares e aprenderes fica aqui registado.', hi.length > 4 ? '<a class="link" href="#historico">Ver tudo</a>' : '')}
  ${blocoI('Provas treinadas', pt.map(e => `<a class="au" href="#prova-${e.p.k}">${ic('p' + e.p.k)}<span><b>${e.p.t}</b><small>${e.q ? quandoF(e.q) + '. ' : ''}${e.f} de ${e.n} obrigatórias</small><span class="barrap"><i style="width:${e.n ? e.f / e.n * 100 : 0}%"></i></span></span>${ic('seta')}</a>`).join(''), 'Ainda não treinaste nenhuma. Escolhe uma prova em cima.')}
  <section class="sec"><div class="entre" style="margin-bottom:12px"><h2>Feito em Angola</h2><a class="btn" href="#nossos">Ver todos</a></div><div class="corre">${['GPcjmIswf1k', 'DBaR2veQiTs', 'BMLs5rF32nE', '_IACs3iAX_s', 'Jz2E466WaUM', 'nwqv6RJElLs'].map(i => nosso(NOSSOS.find(v => v[0] === i))).join('')}</div></section>
+ ${Clube.patros()}
  <section class="sec">${redesASS()}</section>
  ${tr ? '' : `<section class="sec cx"><div class="entre"><div><h2>Patinaste hoje?</h2><p class="sub">${seguidas() > 1 ? `Já vais em ${seguidas()} semanas seguidas.` : 'Fica no teu registo.'}</p></div>${U.dias.includes(hoje()) ? '<span class="tag feito" style="font-weight:700">Registado</span>' : '<button class="btn go" data-act="patinei">Sim</button>'}</div></section>`}`;
   }
@@ -1480,7 +1481,7 @@
  ${Social.bio() ? `<p class="ptxt" style="margin-bottom:14px">${esc(Social.bio())}</p>` : ''}${U.nome ? `<div class="acoes" style="margin:0 0 6px"><button class="btn go" data-act="nome">Editar perfil</button><a class="btn" href="#s-${esc(Loja.uid)}">As minhas partilhas</a></div>` : ''}
  ${Loja.espera ? Loja.naNuvem && ((_eueu3 = eueu()) === null || _eueu3 === void 0 ? void 0 : _eueu3.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${cartaoCriador()}
  ${Conquistas.faixa()}
- <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'País, telefone e email') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
+ <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'País, telefone e email') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
  <section class="sec cx"><div class="entre"><h2>As tuas semanas</h2><b>${seguidas()} seguida${lig(seguidas())}</b></div><div class="sems" role="img" aria-label="Dias patinados nas últimas oito semanas: ${s.join(', ')}">${s.map(n => `<i class="s${Math.min(n, 3)}"></i>`).join('')}</div><p class="sub">${U.dias.length} dia${lig(U.dias.length)} de patins registado${lig(U.dias.length)}. A última caixa é esta semana.</p>${U.dias.includes(hoje()) ? '<button class="link" data-act="patinei">Afinal hoje não patinei</button>' : '<button class="btn go cheio" style="margin-top:12px" data-act="patinei">Patinei hoje</button>'}</section>
  <p class="credito" style="margin-top:20px">${Loja.naNuvem ? 'O teu progresso e as notas ficam neste telefone e na tua conta. Os vídeos guardados ficam só no telefone.' : 'O teu progresso, as notas e os vídeos guardados ficam só neste telefone.'} Os vídeos pertencem aos canais do YouTube indicados em cada um.</p>${self.TURMA_VERSAO ? `<p class="credito">App do telefone, versão ${esc(self.TURMA_VERSAO)}</p>` : ''}`;
   }
@@ -1494,7 +1495,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=14c9b805b6';
+    s.src = 'videos.js?v=61f46f31e8';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1560,6 +1561,12 @@
       aba = 'perfil';
     } else if (r === 'definicoes') {
       h = vDefinicoes();
+      aba = 'perfil';
+    } else if (r === 'mensalidades' && Loja.naNuvem) {
+      h = Clube.vMens();
+      aba = 'perfil';
+    } else if (r === 'patrocinios' && Loja.admin && Loja.naNuvem) {
+      h = Clube.vPatr();
       aba = 'perfil';
     } else if (r === 'conquistas') {
       h = Conquistas.vista();
@@ -2403,7 +2410,7 @@
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'treinar' || b.dataset.act === 'ir') navs++;
-    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
+    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
   });
   document.addEventListener('input', e => {
     const t = e.target;
@@ -2434,6 +2441,7 @@
       return;
     }
     Extras.muda(e.target);
+    Clube.muda(e.target);
     Treino.muda(e.target);
     Social.muda(e.target);
     (_Treinador$muda = (_Treinador3 = Treinador).muda) === null || _Treinador$muda === void 0 || _Treinador$muda.call(_Treinador3, e.target);
@@ -2441,6 +2449,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target.dataset.form;
+    if (Clube.envia(f, e.target)) return;
     if (f === 'entrada') return entrar(e.target);
     if (f === 'completa') return completar(e.target);
     if (f === 'npasse') return darPasse(e.target);
@@ -2631,6 +2640,20 @@
     obrig: () => obrig(prova()),
     lista: n => lista(n, prova())
   });
+  Clube.liga({
+    $,
+    esc,
+    ic,
+    num,
+    cab,
+    folha,
+    topoF,
+    fecha,
+    aviso,
+    manter,
+    rota,
+    eLink
+  });
   Extras.liga({
     $,
     aviso,
@@ -2807,7 +2830,7 @@
     var _document$activeEleme5, _document$activeEleme6, _Loja$social$Loja$uid2;
     const r = rota();
     const livre = !$('dialog[open]') && !((_document$activeEleme5 = document.activeElement) !== null && _document$activeEleme5 !== void 0 && (_document$activeEleme6 = _document$activeEleme5.matches) !== null && _document$activeEleme6 !== void 0 && _document$activeEleme6.call(_document$activeEleme5, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
-    if (livre && (q === 'tudo' ? ['locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r.startsWith('t-') && r !== 't-corrigir' : ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
+    if (livre && (q === 'tudo' ? ['locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'mensalidades', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r.startsWith('t-') && r !== 't-corrigir' : ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
     if (!['locais', 'plano', 'atletas', 'aulas'].includes(q)) Treinador.novidade(q);
     if (['social', 'convites', 'partilha'].includes(q)) Social.novidade();
     if (Loja.naNuvem) {
