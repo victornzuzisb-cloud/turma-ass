@@ -269,6 +269,7 @@ const Treinador = (() => {
     const q = X.norm(S.q),
       l = atletas().filter(a => (S.fn === '' || a.nv == S.fn) && (!q || X.norm(a.nome).includes(q)));
     return l.map(a => {
+      if (Clube.tranca(a.id)) return `<a class="atl" href="#t-a-${a.id}">${cara(a)}<span><b>${X.esc(a.nome)}</b><span class="sub trs">${Clube.cadeado}Perfil trancado</span></span>${Clube.est(a.id)}</a>`;
       const [f, t] = feitas(a, a.nv);
       return `<a class="atl" href="#t-a-${a.id}">${cara(a)}<span><b>${X.esc(a.nome)}</b><span class="sub" style="display:block">${NIVEIS[a.nv]}, ${f} de ${t} aprovadas${Social.estado(a) === 'espera' ? '. À espera que confirme' : ''}</span><span class="barrap" style="display:block"><i style="width:${t ? f / t * 100 : 0}%"></i></span></span>${X.ic('seta')}</a>`;
     }).join('') || '<p class="sub">Ninguém com este nome ou nível.</p>';
@@ -359,6 +360,7 @@ const Treinador = (() => {
         esc
       } = X;
     if (!a) return '<div class="cx" style="margin-top:20px"><h1 tabindex="-1">Atleta não encontrado</h1><p style="margin:8px 0 14px">Pode ter sido removido.</p><a class="btn go" href="#t-turma">Ver atletas</a></div>';
+    if (Clube.tranca(a.id)) return Clube.fechadoV(a);
     const z = analisa(a),
       n = (_S$an = S.an) !== null && _S$an !== void 0 ? _S$an : a.nv,
       id2 = a.ano ? new Date().getFullYear() - a.ano : 0;
@@ -574,7 +576,7 @@ const Treinador = (() => {
   };
   function porAprender() {
     var _S$pe;
-    const L = atletas();
+    const L = atletas().filter(a => !Clube.tranca(a.id));
     if (!L.length) return '';
     const {
         esc
@@ -1292,6 +1294,11 @@ const Treinador = (() => {
           if (antes && antes !== a.conta) await Loja.poe('convites', antes, null);
           if (a.conta && a.conta !== antes) await Social.pede(a);
         }).then(() => {
+          if (!id && Clube.tranca(a.id)) {
+            S.an = null;
+            S.q = S.fn = '';
+            return Clube.registado(n, 't-turma');
+          }
           X.fecha();
           S.an = null;
           if (id) X.manter();else {

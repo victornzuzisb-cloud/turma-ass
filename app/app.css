@@ -5215,6 +5215,51 @@ label.btn:focus-within {
   margin-top: 14px;
 }
 
+.cdd {
+  fill: none;
+  stroke: #8f0c22;
+  stroke-width: 2px;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.trs {
+  align-items: center;
+  gap: 6px;
+  display: flex;
+}
+
+.trs .cdd {
+  width: 18px;
+  height: 18px;
+}
+
+.dois {
+  gap: 10px;
+  margin-top: 16px;
+  display: grid;
+}
+
+.dois .btn {
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  display: flex;
+}
+
+.trv {
+  text-align: center;
+  padding-top: 32px;
+}
+
+.trv .cdd {
+  width: 52px;
+  height: 52px;
+}
+
 #nova {
   left: 12px;
   right: 12px;

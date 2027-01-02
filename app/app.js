@@ -1112,6 +1112,7 @@
       };
       mandaRetrato();
       if (rota() === 'inicio') render(true);else vai('inicio');
+      Clube.comeca();
       if (fontes().length) A.trazer();else aviso(`Conta criada, ${n.split(' ')[0]}.`);
     } catch {
       b.disabled = false;
@@ -1241,6 +1242,7 @@
       if (!(await instala(c, cria ? k.email : n, n))) return;
       mandaRetrato();
       if (rota() === 'inicio') render(true);else vai('inicio');
+      if (cria) Clube.comeca();
       if (cria && fontes().length) A.trazer();else aviso(cria ? `Conta criada, ${U.nome.split(' ')[0]}.` : `Olá, ${U.nome.split(' ')[0]}.`);
     } catch (x) {
       b.disabled = false;
@@ -1495,7 +1497,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=8ac3ddc242';
+    s.src = 'videos.js?v=9038ab2d3c';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1564,6 +1566,9 @@
       aba = 'perfil';
     } else if (r === 'mensalidades' && Loja.naNuvem) {
       h = Clube.vMens();
+      aba = 'perfil';
+    } else if (r === 'registo' && Loja.naNuvem) {
+      h = Clube.vReg();
       aba = 'perfil';
     } else if (r.startsWith('marca-')) {
       h = Clube.vMarca(r.slice(6));
@@ -2656,6 +2661,8 @@
     manter,
     rota,
     eLink,
+    vai,
+    novoAtleta: () => Treinador.A.atleta(''),
     fotos: retratos
   });
   Extras.liga({
@@ -2834,7 +2841,7 @@
     var _document$activeEleme5, _document$activeEleme6, _Loja$social$Loja$uid2;
     const r = rota();
     const livre = !$('dialog[open]') && !((_document$activeEleme5 = document.activeElement) !== null && _document$activeEleme5 !== void 0 && (_document$activeEleme6 = _document$activeEleme5.matches) !== null && _document$activeEleme6 !== void 0 && _document$activeEleme6.call(_document$activeEleme5, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
-    if (livre && (q === 'tudo' ? ['locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'mensalidades', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r.startsWith('t-') && r !== 't-corrigir' : ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
+    if (livre && (q === 'tudo' ? ['locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'mensalidades', 'registo', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r.startsWith('t-') && r !== 't-corrigir' : ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
     if (!['locais', 'plano', 'atletas', 'aulas'].includes(q)) Treinador.novidade(q);
     if (['social', 'convites', 'partilha'].includes(q)) Social.novidade();
     if (Loja.naNuvem) {

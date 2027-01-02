@@ -26,12 +26,14 @@ const Clube = (() => {
   const kz = n => X.num(Math.round(+n || 0)) + ' Kz',
     na = () => Loja.naNuvem && Loja.modo === 'nuvem',
     adm = () => na() && Loja.admin,
-    dados = () => na() && Nuvem.clube('pagamento') || null,
-    linhas = () => na() ? Nuvem.mensalidades : [],
+    cand = () => Loja.naNuvem && Loja.modo === 'sem' && (m => !!m && !m.aceite && m.pede === 'treinador')(Nuvem.membros.find(m => m.id === Loja.uid)),
+    ve = () => na() || cand(),
+    dados = () => ve() && Nuvem.clube('pagamento') || null,
+    linhas = () => ve() ? Nuvem.mensalidades : [],
     linha = (u, m) => linhas().find(x => x.atleta === u && x.mes === m);
-  const membros = t => Nuvem.membros.filter(m => m.aceite && !m.admin && m.tipo === t).sort((a, b) => a.nome.localeCompare(b.nome)),
+  const membros = t => Nuvem.membros.filter(m => !m.admin && (m.aceite ? m.tipo === t : t === 'treinador' && m.pede === t && Nuvem.registados.some(r => r.treinador === m.id))).sort((a, b) => a.nome.localeCompare(b.nome)),
     membro = u => Nuvem.membros.find(m => m.id === u),
-    eTr = () => na() && !Loja.admin && Loja.dono,
+    eTr = () => cand() || na() && !Loja.admin && Loja.dono,
     eAt = () => na() && !Loja.admin && !Loja.dono,
     taxa = () => {
       var _dados;
@@ -50,7 +52,7 @@ const Clube = (() => {
     if (p.plano === 'avulsa') return 0;
     return p.valor || +((_find = (d.planos || []).find(x => x.id === p.plano)) === null || _find === void 0 ? void 0 : _find.valor) || +d.valor || 0;
   }
-  const registos = u => u === Loja.uid ? Object.entries(Loja.atletas).map(([id, a]) => ({
+  const registos = u => u === Loja.uid ? cand() ? Nuvem.meusAtletas : Object.entries(Loja.atletas).map(([id, a]) => ({
       id,
       nome: a.nome
     })) : Nuvem.registados.filter(x => x.treinador === u),
@@ -77,6 +79,7 @@ const Clube = (() => {
     for (; m <= a; m = soma(m, 1)) l.push(m);
     return l;
   }
+  const tranca = i => eTr() && taxa() > 0 && !fechado(linha(Loja.uid, chave(i))) && !(new Date().getMonth() === 0 && fechado(linha(Loja.uid, chave(i, ano() - 1))));
   function deve(u, tr) {
     const d = dados();
     if (!d) return [];
@@ -161,6 +164,7 @@ const Clube = (() => {
     };
   }
   function lT(a) {
+    var _membro2;
     const r = registos(a.id),
       f = deve(a.id, 1).length;
     return {
@@ -168,13 +172,13 @@ const Clube = (() => {
       nome: a.nome,
       env: temEnv(a.id),
       falta: f > 0,
-      sub: r.length ? `${r.length} atleta${r.length === 1 ? '' : 's'}, ${kz(r.length * taxa())} por ano` : 'Ainda não registou atletas',
+      sub: ((_membro2 = membro(a.id)) !== null && _membro2 !== void 0 && _membro2.aceite ? '' : 'À espera de entrar. ') + (r.length ? `${r.length} atleta${r.length === 1 ? '' : 's'}, ${kz(r.length * taxa())} por ano` : 'Ainda não registou atletas'),
       t: temEnv(a.id) ? tg('Por confirmar', 'e') : f ? tg(f === r.length ? 'Por pagar' : `Falta${f === 1 ? '' : 'm'} ${f}`, 'r') : r.length ? tg('Pago', 'p') : ''
     };
   }
   function gestao() {
     const d = dados();
-    if (!d) return '<p class="sub" style="margin-top:8px">Diz quanto custa e para onde se paga. Só quem aceitaste na turma vê estes dados.</p><button class="btn go" style="margin-top:14px" data-act="pdados">Pôr os valores e os dados</button>';
+    if (!d) return '<p class="sub" style="margin-top:8px">Diz quanto custa e para onde se paga. Veem estes dados quem aceitaste na turma e os treinadores que estão a entrar.</p><button class="btn go" style="margin-top:14px" data-act="pdados">Pôr os valores e os dados</button>';
     const m = V.mes || (V.mes = agora()),
       tr = V.g === 't' && taxa() > 0,
       T = tr ? membros('treinador').map(lT) : membros('atleta').map(a => lA(a, m)),
@@ -226,6 +230,7 @@ const Clube = (() => {
     if (adm() || !tem() || !membro(Loja.uid)) return '';
     const u = Loja.uid;
     if (linhas().some(x => x.atleta === u && x.estado === 'recusado')) return nota('Um comprovativo não deu para confirmar. Toca para ver.');
+    if (cand() && !registos(u).length) return `<a class="nota-l espera" href="#registo">Regista os teus atletas e paga para entrares na turma</a>`;
     const l = deve(u, eTr());
     if (!l.length) return '';
     const t = kz(l.reduce((a, m) => a + preco(u, m), 0));
@@ -377,24 +382,32 @@ const Clube = (() => {
       X.aviso((x === null || x === void 0 ? void 0 : x.code) === 'imagem' ? 'Esse ficheiro não é uma imagem. Envia uma captura de ecrã.' : 'Não foi enviado. Vê a ligação à internet e tenta de novo.');
     }
   }
-  const marca = (u, it, estado, motivo = '') => estado === 'nada' ? Nuvem.mensTira(u, it) : Nuvem.mens(it.map(m => {
-    const a = linha(u, m);
-    return {
-      atleta: u,
-      mes: m,
-      estado,
-      valor: estado === 'isento' ? 0 : (a === null || a === void 0 ? void 0 : a.estado) === 'enviado' && a.valor || preco(u, m),
-      recibo: (a === null || a === void 0 ? void 0 : a.estado) === 'enviado' ? a.recibo : '',
-      motivo
-    };
-  }));
+  const marca = async (u, it, estado, motivo = '') => {
+    if (estado === 'nada') return Nuvem.mensTira(u, it);
+    await Nuvem.mens(it.map(m => {
+      const a = linha(u, m);
+      return {
+        atleta: u,
+        mes: m,
+        estado,
+        valor: estado === 'isento' ? 0 : (a === null || a === void 0 ? void 0 : a.estado) === 'enviado' && a.valor || preco(u, m),
+        recibo: (a === null || a === void 0 ? void 0 : a.estado) === 'enviado' ? a.recibo : '',
+        motivo
+      };
+    }));
+    const m = membro(u);
+    if (estado === 'pago' && m && !m.aceite && m.pede === 'treinador') await Nuvem.muda(u, {
+      aceite: true,
+      tipo: 'treinador'
+    });
+  };
   const MAL = 'Não ficou guardado. Vê a ligação à internet.';
   async function recibo(u, m) {
-    var _membro2;
+    var _membro3;
     const x = linha(u, m);
     if (!x) return;
     const G = x.recibo ? grupo(u, x.recibo).filter(y => y.estado === 'pago') : [x],
-      nome = ((_membro2 = membro(u)) === null || _membro2 === void 0 ? void 0 : _membro2.nome) || '',
+      nome = ((_membro3 = membro(u)) === null || _membro3 === void 0 ? void 0 : _membro3.nome) || '',
       h = 430 + G.length * 52 + 130,
       c = document.createElement('canvas');
     c.width = 720;
@@ -458,6 +471,41 @@ const Clube = (() => {
     g.fillText('Recibo da turma. Não substitui uma fatura.', 40, h - 44);
     const d = c.toDataURL('image/jpeg', .9);
     X.folha(X.topoF('Recibo') + `<div class="prv"><img src="${d}" alt="Recibo de ${X.esc(nome)}, ${kz(G.reduce((a, r) => a + r.valor, 0))}"></div><div class="acoes"><button class="btn go" data-act="pguardar">Guardar ou partilhar</button></div>`);
+  }
+  const CAD = '<svg class="cdd" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    est = i => tag(linha(Loja.uid, chave(i)));
+  const botoes = () => {
+    const n = deve(Loja.uid, 1).length;
+    return `<div class="dois">${n ? `<button class="btn go" data-act="pagora">Pagar agora, ${kz(n * taxa())}</button>` : ''}<button class="btn ${n ? '' : 'go'}" data-act="pmaisa">${registos(Loja.uid).length ? 'Registar mais atletas' : 'Registar atleta'}</button></div>`;
+  };
+  function registado(nome, r) {
+    V.sel = null;
+    const f = () => X.folha(X.topoF(X.esc(nome) + ' está na lista') + `<p class="sub" style="margin-top:6px">O perfil fica trancado até o pagamento ser validado.</p>${botoes()}`);
+    X.fecha();
+    if (X.rota() === r) {
+      X.manter();
+      f();
+    } else {
+      addEventListener('hashchange', () => setTimeout(f, 60), {
+        once: true
+      });
+      X.vai(r);
+    }
+  }
+  function fechadoV(a) {
+    const x = linha(Loja.uid, chave(a.id)),
+      e = (x === null || x === void 0 ? void 0 : x.estado) === 'enviado';
+    return `<div class="trv">${CAD}<h1 tabindex="-1">${X.esc(a.nome)}</h1><p class="sub">${e ? 'Perfil trancado. O comprovativo foi enviado e o perfil abre quando for validado.' : `Perfil trancado. Falta pagar ${kz(taxa())} deste ano.`}</p>${(x === null || x === void 0 ? void 0 : x.estado) === 'recusado' ? `<p class="sub">${X.esc(x.motivo || 'O comprovativo não deu para confirmar. Envia outro.')}</p>` : ''}<div class="dois">${e ? '' : '<button class="btn go" data-act="pagora">Pagar agora</button>'}<a class="btn" href="#t-turma">Ver atletas</a>${e ? '' : `<button class="btn" data-act="removeatleta" data-v="${X.esc(a.id)}">Tirar da lista</button>`}</div></div>`;
+  }
+  function vReg() {
+    const l = cand() ? registos(Loja.uid) : [];
+    return X.cab('Os teus atletas') + `<div style="padding-top:20px"><h1 tabindex="-1">Os teus atletas</h1>${!cand() ? `<p class="sub">${Loja.dono ? 'Já estás na turma.' : 'Só para treinadores que estão a entrar.'}</p>${Loja.dono ? '<a class="btn go" style="margin-top:14px" href="#t-turma">Ver atletas</a>' : ''}</div>` : !taxa() ? '<p class="sub">O administrador confirma primeiro que és treinador. Depois registas aqui os teus atletas.</p></div>' : `<p class="sub">Cada atleta paga ${kz(taxa())} por ano. Entras na turma quando o primeiro pagamento for validado.</p></div>${l.length ? `<ul class="mss">${l.map(a => {
+      const x = linha(Loja.uid, chave(a.id));
+      return `<li><div class="um">${CAD}<span class="nm"><b>${X.esc(a.nome)}</b><small>Perfil trancado</small></span>${tag(x)}${!x || x.estado === 'recusado' ? `<button class="ico" data-act="ptiraa" data-v="${X.esc(a.id)}" aria-label="Tirar ${X.esc(a.nome)}">${X.ic('x')}</button>` : ''}</div></li>`;
+    }).join('')}</ul>` : ''}${botoes()}`}`;
+  }
+  function fReg() {
+    X.folha(X.topoF('Registar atleta') + `<form class="form" data-form="pregista" novalidate style="margin-top:12px"><div><label for="rgn">Nome e apelido</label><input id="rgn" maxlength="60" autocomplete="off"></div><div><label for="rgv">Nível</label><select id="rgv"><option value="0">Iniciação</option><option value="1">Intermédio</option><option value="2">Avançado</option></select></div><p class="sub">A fotografia e o resto juntas depois, no perfil.</p><p class="err" id="rgerr" role="alert"></p><button class="btn go">Registar</button></form>`);
   }
   const bom = p => p && typeof p.nome === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(p.logo || ''),
     lista = () => P.filter(bom),
@@ -555,6 +603,25 @@ const Clube = (() => {
     }
   };
   const A = {
+    pagora() {
+      X.fecha();
+      X.vai('mensalidades');
+    },
+    pmaisa() {
+      cand() ? fReg() : X.novoAtleta();
+    },
+    async ptiraa(v, b) {
+      b.disabled = true;
+      try {
+        await Nuvem.tiraAtleta(v);
+        V.sel = null;
+        X.manter();
+        X.aviso('Saiu da lista.');
+      } catch {
+        b.disabled = false;
+        X.aviso(MAL);
+      }
+    },
     pdados: fDados,
     pmes(v) {
       V.mes = soma(V.mes || agora(), +v);
@@ -605,14 +672,14 @@ const Clube = (() => {
       return faz(b, () => marca(u, deve(u, 1), 'pago'), 'Marcado como pago.', () => ficha(u, 't'));
     },
     async pver(v) {
-      var _membro3;
+      var _membro4, _membro5;
       const [u, m, g] = v.split('|'),
         x = linha(u, m);
       if (!x) return;
       const G = grupo(u, x.recibo).filter(y => y.estado === 'enviado'),
-        n = ((_membro3 = membro(u)) === null || _membro3 === void 0 ? void 0 : _membro3.nome) || '',
+        n = ((_membro4 = membro(u)) === null || _membro4 === void 0 ? void 0 : _membro4.nome) || '',
         k = X.esc(v);
-      X.folha(X.topoF('Comprovativo') + `<p class="sub" style="margin-top:6px">${X.esc(n)}: ${X.esc(G.map(y => nomeI(u, y.mes)).join(', '))}. Total ${kz(G.reduce((s, y) => s + y.valor, 0))}.</p><div id="prv" class="prv"><p class="sub">A abrir</p></div><div class="acoes"><button class="btn go" data-act="pconf" data-v="${k}">Confirmar</button><button class="btn" data-act="prec" data-v="${k}">Não está certo</button></div>`);
+      X.folha(X.topoF('Comprovativo') + `<p class="sub" style="margin-top:6px">${X.esc(n)}: ${X.esc(G.map(y => nomeI(u, y.mes)).join(', '))}. Total ${kz(G.reduce((s, y) => s + y.valor, 0))}.</p>${(_membro5 = membro(u)) !== null && _membro5 !== void 0 && _membro5.aceite ? '' : `<p class="sub">Ao confirmar, ${X.esc(n)} entra também na turma como treinador.</p>`}<div id="prv" class="prv"><p class="sub">A abrir</p></div><div class="acoes"><button class="btn go" data-act="pconf" data-v="${k}">Confirmar</button><button class="btn" data-act="prec" data-v="${k}">Não está certo</button></div>`);
       const mal = () => {
         const p = X.$('#prv');
         if (p) p.textContent = 'Não foi possível abrir a imagem. Vê a ligação à internet.';
@@ -706,6 +773,35 @@ const Clube = (() => {
     }
   };
   const F = {
+    async pregista(e) {
+      const n = X.$('#rgn').value.trim().replace(/\s+/g, ' '),
+        er = t => {
+          X.$('#rgerr').textContent = t;
+          X.$('#rgn').focus();
+        },
+        l = registos(Loja.uid);
+      if (!n) return er('Falta o nome do atleta.');
+      if (l.some(a => a.nome.toLowerCase() === n.toLowerCase())) return er('Já tens um atleta com este nome. Junta outro apelido.');
+      const b = X.$('.go', e);
+      b.disabled = true;
+      try {
+        await Nuvem.registaAtleta('a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), {
+          nome: n,
+          nv: +X.$('#rgv').value,
+          et: {},
+          hist: [],
+          obs: [],
+          desde: new Date().toLocaleDateString('sv'),
+          ano: null,
+          local: '',
+          conta: null
+        });
+        registado(n, 'registo');
+      } catch {
+        b.disabled = false;
+        X.$('#rgerr').textContent = MAL;
+      }
+    },
     pdados: gDados,
     patr: gPatr,
     prec(e) {
@@ -762,6 +858,17 @@ const Clube = (() => {
   };
   return {
     A,
+    vReg,
+    tranca,
+    fechadoV,
+    registado,
+    cadeado: CAD,
+    est,
+    async comeca() {
+      if (!Loja.naNuvem) return;
+      await Nuvem.vê().catch(() => {});
+      if (cand() && taxa() && X.rota() === 'inicio' && !X.$('dialog[open]')) X.vai('registo');
+    },
     vMens,
     vPatr,
     vMarca,
@@ -769,8 +876,8 @@ const Clube = (() => {
     patros,
     porVer,
     tem,
-    nota: () => eTr() && taxa() ? `<p class="sub">Cada atleta registado paga ${kz(taxa())} por ano à turma.</p>` : '',
-    menu: lk => (tem() ? lk('mensalidades', 'certo', `Mensalidades${porVer() ? ` (${porVer()} por confirmar)` : ''}`) : '') + (adm() ? lk('patrocinios', 'estrela', 'Patrocinadores') : ''),
+    nota: () => eTr() && taxa() ? `<p class="sub">Cada atleta registado paga ${kz(taxa())} por ano. O perfil abre quando o pagamento for validado.</p>` : '',
+    menu: lk => (cand() && taxa() ? lk('registo', 'certo', 'Os teus atletas') : '') + (tem() ? lk('mensalidades', 'certo', `Mensalidades${porVer() ? ` (${porVer()} por confirmar)` : ''}`) : '') + (adm() ? lk('patrocinios', 'estrela', 'Patrocinadores') : ''),
     envia(f, e) {
       if (!Object.hasOwn(F, f)) return false;
       F[f](e);

@@ -424,7 +424,7 @@ const Nuvem = (() => {
   function vê(força) {
     if (!id || !ses) return Promise.resolve();
     const v = vez;
-    return aVer !== null && aVer !== void 0 ? aVer : aVer = (async () => {
+    return aVer !== null && aVer !== void 0 ? aVer : aVer = (async _T$membros$id => {
       await escoa().catch(() => {});
       let mal = null;
       const antes = eu.aceite + eu.tipo,
@@ -433,7 +433,7 @@ const Nuvem = (() => {
         })))).filter(Boolean);
       let muda = await lista(['membros']);
       if (v !== vez) return;
-      if (eu.aceite) muda = [...muda, ...(await lista(Object.keys(TAB).filter(t => t !== 'membros' && (t !== 'denuncias' || eu.admin))))];
+      if (eu.aceite) muda = [...muda, ...(await lista(Object.keys(TAB).filter(t => t !== 'membros' && (t !== 'denuncias' || eu.admin))))];else if (((_T$membros$id = T.membros[id]) === null || _T$membros$id === void 0 ? void 0 : _T$membros$id.pede) === 'treinador') muda = [...muda, ...(await lista(['turma', 'mensalidades', 'clube']))];
       if (v !== vez) return;
       if (muda.length) {
         await assinaFotos();
@@ -996,6 +996,33 @@ const Nuvem = (() => {
     });
     guardaC();
   }
+  const meus = () => (T._turma || []).filter(x => x.tipo === 'atletas' && x.treinador === id);
+  async function registaAtleta(i, dados) {
+    await rest('POST', 'turma', {
+      corpo: {
+        treinador: id,
+        tipo: 'atletas',
+        id: i,
+        dados
+      },
+      cab: {
+        Prefer: 'return=minimal'
+      }
+    });
+    T._turma = [...(T._turma || []), {
+      treinador: id,
+      tipo: 'atletas',
+      id: i,
+      dados,
+      em: new Date().toISOString()
+    }];
+    guardaC();
+  }
+  async function tiraAtleta(i) {
+    await rest('DELETE', `turma?treinador=eq.${id}&tipo=eq.atletas&id=eq.${i}`);
+    T._turma = (T._turma || []).filter(x => x.id !== i || x.treinador !== id || x.tipo !== 'atletas');
+    guardaC();
+  }
   async function buscaRegistados() {
     if (!eu.admin) return false;
     const v = vez,
@@ -1213,6 +1240,17 @@ const Nuvem = (() => {
     mens,
     mensTira,
     poePlano,
+    registaAtleta,
+    tiraAtleta,
+    get meusAtletas() {
+      return meus().map(x => {
+        var _x$dados;
+        return {
+          id: x.id,
+          nome: String(((_x$dados = x.dados) === null || _x$dados === void 0 ? void 0 : _x$dados.nome) || '')
+        };
+      });
+    },
     buscaRegistados,
     get planos() {
       return T.planos || [];
