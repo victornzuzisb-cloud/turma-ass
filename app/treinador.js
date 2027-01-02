@@ -131,7 +131,7 @@ const Treinador = (() => {
     const v = Social.estado(a) === 'sim' ? Loja.todos().filter(e => e.uid === a.conta).sort((p, q) => p.q < q.q ? 1 : -1) : [],
       av = Object.keys(a.et).length,
       T = [];
-    if (!av) T.push('Ainda sem avaliação. Marca em baixo a etapa de cada manobra para veres a análise.');else {
+    if (!av) T.push('Ainda sem avaliação. Abre Avaliar e marca a etapa de cada manobra para veres a análise.');else {
       const [f, t] = feitas(a, nv);
       T.push(n < 0 ? 'Completou a lista obrigatória dos três níveis.' : `Está em ${NIVEIS[nv]}, com ${f} de ${t} manobras aprovadas.`);
       if (prox) T.push(`A seguir: ${prox.nome}${a.et[prox.id] ? `, que está em ${ETAPAS[a.et[prox.id]]}` : ''}.`);
@@ -361,15 +361,18 @@ const Treinador = (() => {
     if (e === 'espera') return cx('À espera que confirme', `${esc(a.nome)} vê o pedido quando entrar na conta. Depois os resultados aparecem aqui.`, `<button class="btn" data-act="desliga" data-v="${a.id}">Cancelar pedido</button>`);
     if (e === 'nao') return cx('Não aceitou', `${esc(a.nome)} preferiu não partilhar os resultados.`, `<button class="btn" data-act="pedeconta" data-v="${a.id}">Pedir de novo</button>`);
     const d = Social.dados(a),
-      mes = new Date(Date.now() - 30 * 864e5).toISOString(),
+      di2 = X.obrig().filter(m => passa(d.et[m.id]) && !passa(a.et[m.id]));
+    return di2.length ? `<section class="sec"><h2>Diz que já consegue</h2><p class="sub">Confirma depois de veres.</p>${di2.slice(0, 12).map(m => `<div class="item"><b>${esc(m.nome)}</b><button class="btn" data-act="confirmam" data-v="${a.id}|${m.id}">Confirmar</button></div>`).join('')}</section>` : '';
+  }
+  function resultados(a) {
+    const d = Social.dados(a);
+    if (!d) return '<section class="sec"><h2>Resultados do atleta</h2><p class="sub">Aparecem aqui quando a conta do atleta estiver ligada à tua. Os treinos que fizeres com ele contam na mesma.</p></section>';
+    const mes = new Date(Date.now() - 30 * 864e5).toISOString(),
       tr = d.treinos.filter(t => t.q >= mes),
       di = d.dias.filter(x => x >= mes.slice(0, 10)).length,
       l = X.obrig(),
-      di2 = l.filter(m => passa(d.et[m.id]) && !passa(a.et[m.id])),
       ap = l.filter(m => passa(d.et[m.id])).length;
-    return `<section class="sec"><h2>Resultados do atleta</h2><p class="sub">O que registou na própria conta. Última atualização ${ha(dias(d.em))}.</p><div class="cartoes"><div class="dado"><b>${ap}</b><span>de ${l.length} obrigatórias</span></div><div class="dado"><b>${tr.length}</b><span>treino${X.lig(tr.length)} em 30 dias</span></div><div class="dado"><b>${tr.reduce((s, t) => s + t.n, 0)}</b><span>passagens em 30 dias</span></div><div class="dado"><b>${di}</b><span>dia${X.lig(di)} de patins em 30 dias</span></div></div>
- ${di2.length ? `<h3 style="margin-top:18px">Diz que já consegue</h3><p class="sub">Confirma depois de veres.</p>${di2.slice(0, 12).map(m => `<div class="item"><b>${esc(m.nome)}</b><button class="btn" data-act="confirmam" data-v="${a.id}|${m.id}">Confirmar</button></div>`).join('')}` : ''}
- ${diasA(d)}</section>`;
+    return `<section class="sec"><h2>Resultados do atleta</h2><p class="sub">O que registou na própria conta. Última atualização ${ha(dias(d.em))}.</p><div class="cartoes"><div class="dado"><b>${ap}</b><span>de ${l.length} obrigatórias</span></div><div class="dado"><b>${tr.length}</b><span>treino${X.lig(tr.length)} em 30 dias</span></div><div class="dado"><b>${tr.reduce((s, t) => s + t.n, 0)}</b><span>passagens em 30 dias</span></div><div class="dado"><b>${di}</b><span>dia${X.lig(di)} de patins em 30 dias</span></div></div>${diasA(d)}</section>`;
   }
   const QUAL = ['quase tudo falhado', 'a meias', 'quase tudo limpo'];
   function diasA(d) {
@@ -397,9 +400,9 @@ const Treinador = (() => {
       } = X,
       mx = Math.max(1, ...z.meses.map(m => m[1]));
     return `<section class="sec"><h2>Análise</h2><ul class="leitura cx" style="margin-top:12px;padding-block:7px">${z.T.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
- <div class="cartoes">${NIVEIS.map((t, i) => {
+ <div class="cartoes tresd">${NIVEIS.map((t, i) => {
       const [f, k] = feitas(a, i);
-      return `<div class="dado"><b>${k ? Math.round(f / k * 100) : 0}%</b><span>${t}, ${f} de ${k}</span></div>`;
+      return `<div class="dado"><b>${k ? Math.round(f / k * 100) : 0}%</b><span>${t}<br>${f} de ${k}</span></div>`;
     }).join('')}</div></section>
  ${z.deve.length ? `<section class="sec"><h2>Manobras que deve aprender</h2><p class="sub">As próximas da lista obrigatória, por ordem.</p><ol class="deve">${z.deve.map((m, i) => `<li data-dv="${m.id}">${deveV(a, m, i)}</li>`).join('')}</ol></section>` : ''}
  ${z.g.length ? `<section class="sec"><h2>Por grupo</h2><p class="sub">Média das etapas nas manobras avaliadas.</p>${z.g.map(g => `<div style="padding:7px 0"><span class="entre"><b>${g.t}</b><span class="sub">${Math.round(g.v * 100)}%, ${g.n} manobra${X.lig(g.n)}</span></span><div class="barrap"><i style="width:${g.v * 100}%"></i></div></div>`).join('')}</section>
@@ -425,6 +428,7 @@ const Treinador = (() => {
  <h4>Registo</h4><div class="regv">${registo(a, m)}</div><form class="responde" data-form="regm" data-a="${a.id}" data-m="${m.id}"><input maxlength="300" autocomplete="off" aria-label="Nota sobre ${esc(m.nome)}" placeholder="O que falta melhorar?"><button class="btn">Guardar</button></form>${Social.estado(a) === 'sim' ? '<p class="sub">O atleta vê a etapa e esta nota.</p>' : ''}</article>`;
   }
   function refresca(id, m) {
+    var _S$an;
     const a = um(id),
       c = X.$(`.av[data-et="${m}"]`);
     if (!a || !c) return;
@@ -432,6 +436,8 @@ const Treinador = (() => {
     c.querySelectorAll('.etapas button').forEach((b, k) => b.setAttribute('aria-checked', k === e));
     c.querySelector('.tag').hidden = !passa(e);
     c.querySelector('.regv').innerHTML = registo(a, X.POR[m]);
+    const k = X.$('#avn');
+    if (k) k.textContent = contagem(a, (_S$an = S.an) !== null && _S$an !== void 0 ? _S$an : a.nv);
     const n = X.$('#ana');
     if (n && !n.querySelector('iframe,video.vivo')) {
       S.ag = null;
@@ -441,27 +447,156 @@ const Treinador = (() => {
     }
   }
   function ficha(id) {
-    var _S$an;
+    var _a$info;
     const a = um(id),
       {
         esc
       } = X;
     if (!a) return '<div class="cx" style="margin-top:20px"><h1 tabindex="-1">Atleta não encontrado</h1><p style="margin:8px 0 14px">Pode ter sido removido.</p><a class="btn go" href="#t-turma">Ver atletas</a></div>';
     if (Clube.tranca(a.id)) return Clube.fechadoV(a);
+    if (S.fi !== id) {
+      S.fi = id;
+      S.ft = 'resumo';
+    }
     const z = analisa(a),
-      n = (_S$an = S.an) !== null && _S$an !== void 0 ? _S$an : a.nv,
-      id2 = a.ano ? new Date().getFullYear() - a.ano : 0;
-    return `<div class="quem">${a.foto ? `<span class="retrato" data-fat="${a.id}"></span>` : cara(a, 'g')}<div><h1 tabindex="-1">${esc(a.nome)}</h1><p class="sub">${NIVEIS[a.nv]}${id2 ? `, faz ${id2} anos este ano` : ''}${a.local ? ', ' + esc(a.local) : ''}</p></div></div>
- <div style="display:flex;gap:10px"><button class="btn" style="flex:1" data-act="atleta" data-v="${a.id}">Editar</button><button class="btn" style="flex:1" data-act="removeatleta" data-v="${a.id}">Remover</button></div>
- ${ligacao(a)}
- <button class="btn go cheio" style="margin-top:16px" data-act="vaiaval">Avaliar manobras</button>
- <div id="ana">${analiseV(a, z)}</div>
- ${z.v.length ? `<section class="sec"><h2>Vídeos enviados</h2>${z.v.slice(0, 20).map(e => {
+      ft = S.ft || 'resumo',
+      pv = z.v.filter(e => !Loja.corDe(e)).length,
+      ob = (_a$info = a.info) === null || _a$info === void 0 ? void 0 : _a$info.ob;
+    return `<div class="quem">${a.foto ? `<span class="retrato" data-fat="${a.id}"></span>` : cara(a, 'g')}<div><h1 tabindex="-1">${esc(a.nome)}</h1><p class="sub">${NIVEIS[a.nv]}${idade(a) ? `, faz ${idade(a)} anos este ano` : ''}${a.local ? ', ' + esc(a.local) : ''}</p>${ob ? `<p class="fob"><b>Objetivo:</b> ${esc(ob)}</p>` : ''}</div></div>
+ <nav class="ftm" aria-label="Página do atleta">${FTM.map(([k, i, t]) => `<button data-act="ftm" data-v="${k}"${k === ft ? ' aria-current="true"' : ''}>${X.ic(i)}<span>${t}</span>${k === 'avaliar' && pv ? `<i aria-label="${pv} vídeo${X.lig(pv)} por corrigir">${pv}</i>` : ''}</button>`).join('')}</nav>
+ ${({
+      resumo: resumoF,
+      avaliar: avaliarF,
+      treinos: treinosF,
+      aulas: aulasF,
+      ficha: dadosF
+    }[ft] || resumoF)(a, z)}`;
+  }
+  const FTM = [['resumo', 'lista', 'Resumo'], ['avaliar', 'certo', 'Avaliar'], ['treinos', 'apito', 'Treinos'], ['aulas', 'agenda', 'Aulas'], ['ficha', 'eu', 'Ficha']];
+  const idade = a => a.ano ? new Date().getFullYear() - a.ano : 0,
+    cart = (n, t) => `<div class="dado"><b>${n}</b><span>${t}</span></div>`;
+  function feitosA(a) {
+    const d = Social.dados(a);
+    return [...(d ? d.treinos.map(t => ({
+      q: t.q,
+      n: t.n,
+      l: t.l.map(([m, n, q]) => ({
+        m,
+        n,
+        q
+      }))
+    })) : []), ...Treino.deAtleta(a).map(t => ({
+      q: t.q,
+      n: t.l.reduce((s, e) => s + e.n, 0),
+      l: t.l,
+      com: 1
+    }))].filter(t => t.q);
+  }
+  const aulasDe = a => aulasL().filter(s => (s.dia < hojeS() || s.dia === hojeS() && s.pres.length) && (s.pres.includes(a.id) || s.nv === a.nv && s.dia >= (a.desde || '')));
+  const botoesT = a => `<button class="btn go" style="flex:1 1 150px" data-act="ftreina" data-v="${a.id}">Treinar com ${X.esc(a.nome.split(' ')[0])}</button>`;
+  function resumoF(a, z) {
+    var _X$POR$h$m;
+    const mes = new Date(Date.now() - 30 * 864e5).toISOString(),
+      t = feitosA(a).filter(t => t.q >= mes).length,
+      l = X.obrig(),
+      ap = l.filter(m => passa(a.et[m.id])).length,
+      au = aulasDe(a),
+      pr = au.filter(s => s.pres.includes(a.id)).length,
+      h = a.hist.at(-1);
+    return `<div class="cartoes tresd">${cart(ap, `de ${l.length} aprovadas`)}${cart(t, `treino${X.lig(t)} em 30 dias`)}${cart(au.length ? Math.round(pr / au.length * 100) + '%' : '–', 'presença nas aulas')}</div>
+ <p class="sub" style="margin-top:10px">${h ? `Última avaliação tua ${ha(dias(h.q))}: ${X.esc(((_X$POR$h$m = X.POR[h.m]) === null || _X$POR$h$m === void 0 ? void 0 : _X$POR$h$m.nome) || 'manobra')}, ${ETAPAS[h.e]}.` : 'Ainda não avaliaste este atleta.'}</p>
+ <div class="acoes">${botoesT(a)}<button class="btn" style="flex:1 1 130px" data-act="ftm" data-v="avaliar">Avaliar manobras</button></div>
+ ${ligacao(a)}<div id="ana">${analiseV(a, z)}</div>`;
+  }
+  function avaliarF(a, z) {
+    var _S$an2;
+    const {
+        esc
+      } = X,
+      n = (_S$an2 = S.an) !== null && _S$an2 !== void 0 ? _S$an2 : a.nv;
+    return `${z.v.length ? `<section class="sec"><h2>Vídeos enviados</h2>${z.v.slice(0, 20).map(e => {
       const c = Loja.corDe(e);
       return `<div class="item"><div><b>${esc(e.m)}</b><div class="sub">${ha(dias(e.q))}${c ? ', ' + ETAPAS[c.et] : ''}</div></div>${c ? '<span class="sub">Corrigido</span>' : `<button class="btn go" data-act="abrir" data-v="${esc(e.id)}">Corrigir</button>`}</div>`;
     }).join('')}</section>` : ''}
- <section class="sec"><h2>Observações</h2><p class="sub">Só o treinador as vê.</p><form data-form="obs" data-id="${a.id}" class="form" style="margin-top:10px"><textarea id="ob" rows="2" maxlength="500" aria-label="Nova observação" placeholder="O que reparaste no treino?"></textarea><button class="btn">Juntar observação</button></form><ul>${a.obs.map((o, i) => `<li class="item"><div>${esc(o.x)}<div class="sub">${ha(dias(o.q))}</div></div><button class="ico" data-act="tiraobs" data-v="${a.id}|${i}" aria-label="Apagar observação">${X.ic('x')}</button></li>`).join('')}</ul></section>
- <section class="sec" id="avalia"><h2 tabindex="-1">Avaliar manobras</h2><p class="sub">Vê o vídeo e escolhe a etapa. Consistente e Dominado contam como aprovada.</p><div class="segm" role="group" aria-label="Nível">${NIVEIS.map((t, i) => `<button data-act="anivel" data-v="${i}" aria-pressed="${i === n}">${t}</button>`).join('')}</div><div class="fichas" role="group" aria-label="Mostrar" style="margin-bottom:4px">${[['', 'Todas'], ['falta', 'Por aprender'], ['ok', 'Aprovadas']].map(([k, t]) => `<button class="ficha" data-act="afil" data-v="${k}" aria-pressed="${(S.af || '') === k}">${t}</button>`).join('')}</div><div class="avs">${X.lista(n).map((m, i) => [m, i]).filter(([m]) => !S.af || passa(a.et[m.id]) === (S.af === 'ok')).map(([m, i]) => cartaoA(a, m, i, z)).join('') || '<p class="sub" style="margin-top:10px">Nenhuma manobra aqui.</p>'}</div></section>`;
+ <section class="sec" id="avalia"><h2 tabindex="-1">Avaliar manobras</h2><p class="sub">Vê o vídeo e escolhe a etapa. Consistente e Dominado contam como aprovada.</p><div class="segm" role="group" aria-label="Nível">${NIVEIS.map((t, i) => `<button data-act="anivel" data-v="${i}" aria-pressed="${i === n}">${t}</button>`).join('')}</div><div class="fichas" role="group" aria-label="Mostrar">${[['', 'Todas'], ['falta', 'Por aprender'], ['ok', 'Aprovadas']].map(([k, t]) => `<button class="ficha" data-act="afil" data-v="${k}" aria-pressed="${(S.af || '') === k}">${t}</button>`).join('')}</div><p class="sub" id="avn" style="margin-top:8px">${contagem(a, n)}</p><div class="avs">${X.lista(n).map((m, i) => [m, i]).filter(([m]) => !S.af || passa(a.et[m.id]) === (S.af === 'ok')).map(([m, i]) => cartaoA(a, m, i, z)).join('') || '<p class="sub" style="margin-top:10px">Nenhuma manobra aqui.</p>'}</div></section>`;
+  }
+  const contagem = (a, n) => {
+    const [f, t] = feitas(a, n);
+    return `${f} de ${t} aprovadas em ${NIVEIS[n]}.`;
+  };
+  function treinosF(a) {
+    var _top$;
+    const {
+        esc
+      } = X,
+      T = feitosA(a),
+      seg = new Date();
+    seg.setHours(0, 0, 0, 0);
+    seg.setDate(seg.getDate() - (seg.getDay() + 6) % 7);
+    const sem = Array.from({
+        length: 6
+      }, (_, i) => {
+        const d = new Date(seg);
+        d.setDate(d.getDate() - 7 * (5 - i));
+        const f = new Date(d);
+        f.setDate(f.getDate() + 7);
+        return [d.getDate() + '/' + (d.getMonth() + 1), T.filter(t => new Date(t.q) >= d && new Date(t.q) < f).reduce((s, t) => s + t.n, 0)];
+      }),
+      mx = Math.max(1, ...sem.map(x => x[1]));
+    const M = {};
+    for (const t of T) for (const e of t.l) if (e.n) {
+      var _e$m, _M$_e$m;
+      const r = (_M$_e$m = M[_e$m = e.m]) !== null && _M$_e$m !== void 0 ? _M$_e$m : M[_e$m] = {
+        n: 0,
+        q: [],
+        v: 0
+      };
+      r.n += e.n;
+      r.v++;
+      if (e.q !== null && e.q !== undefined) r.q.push(e.q);
+    }
+    const top = Object.entries(M).filter(([m]) => X.POR[m]).sort((p, q) => q[1].n - p[1].n).slice(0, 8),
+      mm = ((_top$ = top[0]) === null || _top$ === void 0 ? void 0 : _top$[1].n) || 1;
+    return `<div class="acoes" style="margin-top:16px">${botoesT(a)}</div><p class="sub" style="margin-top:8px">Abre o Treino com as manobras que deve aprender. Mudas as manobras e as quantidades, e contas aqui ou envias ao atleta.</p>
+ ${Treino.pedidoA(a)}
+ ${T.length ? `<section class="sec"><h2>Passagens por semana</h2><p class="sub">Sozinho e contigo. Cada barra é uma semana, a partir de segunda-feira.</p><div class="meses">${sem.map(([m, c]) => `<div><b>${c}</b><i style="height:${c / mx * 80}px"></i><small>${m}</small></div>`).join('')}</div></section>` : ''}
+ ${top.length ? `<section class="sec"><h2>O que mais treinou</h2>${top.map(([m, r]) => `<div style="padding:7px 0"><span class="entre"><b>${esc(X.POR[m].nome)}</b><span class="sub">${r.n} passage${r.n === 1 ? 'm' : 'ns'}</span></span><div class="barrap"><i style="width:${r.n / mm * 100}%"></i></div><small class="sub">${r.v} treino${X.lig(r.v)}${r.q.length ? ', ' + QUAL[Math.round(r.q.reduce((s, x) => s + x, 0) / r.q.length)] : ''}</small></div>`).join('')}</section>` : ''}
+ <section class="sec"><h2>Relatórios contigo</h2>${Treino.relatosA(a) || '<p class="sub">Ainda não fizeste nenhum treino com este atleta.</p>'}</section>${resultados(a)}`;
+  }
+  function aulasF(a) {
+    const {
+        esc
+      } = X,
+      l = aulasDe(a).reverse(),
+      v = l.filter(s => s.pres.includes(a.id)).length,
+      px = aulasL().filter(s => (s.fim || s.dia) >= hojeS() && s.nv === a.nv),
+      r = s => {
+        const q = respG(s.id).find(x => x.id === a.conta);
+        return !a.conta || !Loja.naNuvem ? '' : !q || q.vai == null ? 'Ainda não respondeu' : q.vai ? 'Disse que vai' : 'Disse que não vai';
+      };
+    return `<div class="cartoes tresd">${cart(l.length ? Math.round(v / l.length * 100) + '%' : '–', 'presença')}${cart(v, `aula${X.lig(v)} a que veio`)}${cart(l.length - v, `falta${X.lig(l.length - v)}`)}</div>
+ <section class="sec"><div class="entre"><h2>Próximas aulas</h2><button class="link" data-act="marcaaula">Marcar aula</button></div>${px.length ? px.slice(0, 10).map(s => `<div class="item"><div><b>${esc(s.t)}</b><div class="sub">${quandoA(s)}${s.onde ? ', ' + esc(s.onde) : ''}</div>${r(s) ? `<div class="sub">${r(s)}</div>` : ''}</div></div>`).join('') : `<p class="sub">Nenhuma aula marcada para ${NIVEIS[a.nv]}.</p>`}</section>
+ <section class="sec"><h2>Presenças</h2>${l.length ? `<p class="sub">Toca para mudar.</p>${l.slice(0, 40).map(s => {
+      const t = s.pres.includes(a.id);
+      return `<div class="item"><div><b>${esc(s.t)}</b><div class="sub">${quandoA(s)}</div></div><button class="btn pvf${t ? ' veio' : ''}" data-act="fpres" data-v="${a.id}|${s.id}" aria-pressed="${t}" aria-label="${esc(s.t)}: ${t ? 'veio' : 'faltou'}">${t ? 'Veio' : 'Faltou'}</button></div>`;
+    }).join('')}` : '<p class="sub">Ainda não houve aulas deste nível desde que entrou.</p>'}</section>`;
+  }
+  function dadosF(a) {
+    var _ESTL$e;
+    const {
+        esc
+      } = X,
+      c = a.conta && Loja.naNuvem && Nuvem.membros.find(m => m.id === a.conta) || {},
+      e = Social.estado(a),
+      f = a.info || {},
+      L = [['Nível', NIVEIS[a.nv]], ['Idade', idade(a) ? `${idade(a)} anos este ano, nasceu em ${a.ano}` : ''], ['Escalão', c.escalao], ['Clube ou escola', c.clube], ['Onde treina', a.local], ['Província', c.provincia], ['Telefone', c.telefone], ['Email', c.email && !/\.invalid$/.test(c.email) ? c.email : ''], ['Contigo desde', a.desde ? new Date(a.desde + 'T12:00').toLocaleDateString('pt-PT', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }) : ''], ['Conta na app', ((_ESTL$e = ESTL[e]) === null || _ESTL$e === void 0 ? void 0 : _ESTL$e[0]) || '']].filter(x => x[1]);
+    return `<section class="sec"><h2>Dados</h2><dl class="cx fdl">${L.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="acoes"><button class="btn" style="flex:1" data-act="atleta" data-v="${a.id}">Editar</button><button class="btn" style="flex:1" data-act="removeatleta" data-v="${a.id}">Remover</button></div></section>
+ <section class="sec"><h2>Plano do atleta</h2><p class="sub">Só tu o vês. O objetivo aparece no topo desta página.</p><form class="form cx" data-form="finfo" data-id="${a.id}" style="margin-top:12px"><div><label for="fob">Objetivo</label><input id="fob" maxlength="120" autocomplete="off" value="${esc(f.ob || '')}" placeholder="Fazer a linha inteira em Snake"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="fpe">Pé mais forte</label><select id="fpe">${opts([['', 'Por ver'], ['Direito', 'Direito'], ['Esquerdo', 'Esquerdo'], ['Os dois', 'Os dois']], f.pe || '')}</select></div><div><label for="fpt">Patins e rodas</label><input id="fpt" maxlength="60" autocomplete="off" value="${esc(f.pt || '')}"></div></div><div><label for="ftb">O que trabalhar a seguir</label><textarea id="ftb" rows="2" maxlength="400">${esc(f.tb || '')}</textarea></div><button class="btn go">Guardar plano</button></form></section>
+ <section class="sec"><h2>Observações</h2><p class="sub">Só o treinador as vê.</p><form data-form="obs" data-id="${a.id}" class="form" style="margin-top:10px"><textarea id="ob" rows="2" maxlength="500" aria-label="Nova observação" placeholder="O que reparaste no treino?"></textarea><button class="btn">Juntar observação</button></form><ul>${a.obs.map((o, i) => `<li class="item"><div>${esc(o.x)}<div class="sub">${ha(dias(o.q))}</div></div><button class="ico" data-act="tiraobs" data-v="${a.id}|${i}" aria-label="Apagar observação">${X.ic('x')}</button></li>`).join('')}</ul></section>`;
   }
   let E = {
     m: '',
@@ -1061,6 +1196,8 @@ const Treinador = (() => {
       const [i, m] = v.split('|');
       S.an = [0, 1, 2].find(n => X.lista(n).some(x => x.id === m));
       S.af = '';
+      S.fi = i;
+      S.ft = 'avaliar';
       if (X.rota() === 't-a-' + i) X.manter();else X.vai('t-a-' + i);
       let k = 0;
       const ir = () => {
@@ -1082,17 +1219,44 @@ const Treinador = (() => {
       X.$('#afoto').value = '';
       pintaF();
     },
-    vaiaval() {
-      X.$('#avalia').scrollIntoView();
-      X.$('#avalia h2').focus({
+    ftm(v) {
+      var _X$$1;
+      S.ft = v;
+      S.ag = null;
+      X.manter();
+      (_X$$1 = X.$(`.ftm [data-v="${v}"]`)) === null || _X$$1 === void 0 || _X$$1.focus({
         preventScroll: true
       });
     },
+    ftreina(v) {
+      const a = um(v);
+      Treino.prepara(a, analisa(a).deve.map(m => m.id));
+    },
+    async fpres(v) {
+      const [i, k] = v.split('|'),
+        s = aulasL().find(x => x.id === k);
+      if (!s) return;
+      const {
+        id,
+        ...d
+      } = s;
+      d.pres = s.pres.includes(i) ? s.pres.filter(x => x !== i) : [...s.pres, i];
+      try {
+        var _X$$10;
+        await Loja.poe('aulas', id, d);
+        X.manter();
+        (_X$$10 = X.$(`[data-act=fpres][data-v="${v}"]`)) === null || _X$$10 === void 0 || _X$$10.focus({
+          preventScroll: true
+        });
+      } catch {
+        X.aviso('Não ficou guardado. Tenta de novo.');
+      }
+    },
     afil(v) {
-      var _X$$1;
+      var _X$$11;
       S.af = v;
       X.manter();
-      (_X$$1 = X.$(`[data-act=afil][data-v="${v}"]`)) === null || _X$$1 === void 0 || _X$$1.focus({
+      (_X$$11 = X.$(`[data-act=afil][data-v="${v}"]`)) === null || _X$$11 === void 0 || _X$$11.focus({
         preventScroll: true
       });
     },
@@ -1209,10 +1373,10 @@ const Treinador = (() => {
       }
     },
     anivel(v) {
-      var _X$$10;
+      var _X$$12;
       S.an = +v;
       X.manter();
-      (_X$$10 = X.$(`[data-act=anivel][data-v="${v}"]`)) === null || _X$$10 === void 0 || _X$$10.focus({
+      (_X$$12 = X.$(`[data-act=anivel][data-v="${v}"]`)) === null || _X$$12 === void 0 || _X$$12.focus({
         preventScroll: true
       });
     },
@@ -1461,6 +1625,28 @@ const Treinador = (() => {
         }, () => {
           $('#serr').textContent = 'Não ficou guardado. Tenta de novo.';
         });
+      }
+      if (f === 'finfo') {
+        const a = um(el.dataset.id),
+          g = i => $(i).value.trim(),
+          b = el.querySelector('.go');
+        b.disabled = true;
+        guardaA({
+          ...a,
+          info: {
+            ob: g('#fob'),
+            pe: g('#fpe'),
+            pt: g('#fpt'),
+            tb: g('#ftb')
+          }
+        }).then(() => {
+          X.manter();
+          X.aviso('Plano guardado.');
+        }, () => {
+          b.disabled = false;
+          X.aviso('Não ficou guardado. Tenta de novo.');
+        });
+        return;
       }
       if (f === 'obs') {
         const o = $('#ob'),

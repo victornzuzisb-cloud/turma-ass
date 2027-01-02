@@ -7290,6 +7290,110 @@ label.btn:focus-within {
   color: #fff;
 }
 
+.ftm {
+  background: var(--card);
+  border-radius: 14px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 4px;
+  display: grid;
+  box-shadow: 0 1px 2px #1c1e2318;
+}
+
+.ftm button {
+  min-width: 0;
+  min-height: 52px;
+  color: var(--mute);
+  border-radius: 10px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 1px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  display: grid;
+  position: relative;
+}
+
+.ftm svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ftm [aria-current] {
+  background: var(--red);
+  color: #fff;
+}
+
+.ftm i {
+  background: var(--sun);
+  color: #1a1a1a;
+  min-width: 18px;
+  height: 18px;
+  font: 700 12px/18px var(--txt, inherit);
+  text-align: center;
+  border-radius: 9px;
+  padding: 0 4px;
+  position: absolute;
+  top: 2px;
+  right: 8px;
+}
+
+.ftm + .cartoes {
+  margin-top: 14px;
+}
+
+.fob {
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.fdl {
+  margin: 12px 0 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.fdl div {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  display: flex;
+}
+
+.fdl div + div {
+  border-top: 1px solid var(--alto);
+}
+
+.fdl dt {
+  color: var(--mute);
+  flex: none;
+}
+
+.fdl dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.btn.pvf, .btn.pvf[aria-pressed] {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--alto) !important;
+  color: var(--mute) !important;
+}
+
+.btn.pvf.veio {
+  color: #14602f !important;
+  background: #dff3e4 !important;
+}
+
 #nova {
   left: 12px;
   right: 12px;

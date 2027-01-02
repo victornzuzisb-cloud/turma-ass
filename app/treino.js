@@ -461,6 +461,43 @@ const Treino = (() => {
     });
   }
   const pedido = () => mandado();
+  const deAtleta = a => trs(a.tr).sort((p, q) => p.q < q.q ? 1 : -1);
+  function relatosA(a) {
+    const l = deAtleta(a);
+    return l.length ? `<div class="cx rels">${l.slice(0, 30).map(t => {
+      const c = contaR({
+        at: [t]
+      });
+      return `<a href="#rel-g${t.id}"><span class="rdia"><b>${new Date(t.q).getDate()}</b><small>${new Date(t.q).toLocaleDateString('pt-PT', {
+        month: 'short'
+      }).replace('.', '')}</small></span><span><b>${c.f} de ${c.t} objetivos</b><small>${mmss(t.dur)}, ${passagens(c.n)}${t.nota ? '. ' + X.esc(t.nota.slice(0, 80)) : ''}</small></span><span class="rpc"><b>${c.p}%</b><small>do objetivo</small></span>${X.ic('seta')}</a>`;
+    }).join('')}</div>` : '';
+  }
+  function pedidoA(a) {
+    var _a$pl2, _Social$dados2;
+    if (!((_a$pl2 = a.pl) !== null && _a$pl2 !== void 0 && _a$pl2.q) || !Array.isArray(a.pl.l) || Social.estado(a) !== 'sim') return '';
+    const f = (((_Social$dados2 = Social.dados(a)) === null || _Social$dados2 === void 0 ? void 0 : _Social$dados2.treinos) || []).some(t => t.pl === a.pl.q);
+    return `<section class="cx tpd"><div class="entre"><h2>Treino que pediste</h2><span class="tag ${f ? 'e1' : 'e2'}">${f ? 'Feito' : 'Por fazer'}</span></div><p class="sub">${diaR(a.pl.q)}.</p><ul>${a.pl.l.filter(e => X.POR[e[0]]).map(([m, n]) => `<li><a href="#m-${m}">${X.esc(X.POR[m].nome)}</a><span>${passagens(n)}</span></li>`).join('')}</ul></section>`;
+  }
+  function prepara(a, l) {
+    if (T()) {
+      X.vai('treino');
+      return X.aviso('Já tens um treino a decorrer.');
+    }
+    const U = X.U,
+      antes = [U.tmodo, U.comq, U.plano];
+    U.tmodo = 'at';
+    U.comq = [a.id];
+    if (l.length) U.plano = l;
+    S.fim = null;
+    X.guarda();
+    X.vai('treino');
+    X.aviso(`Treino preparado para ${a.nome.split(' ')[0]}.`, 'Anular', () => {
+      [U.tmodo, U.comq, U.plano] = antes;
+      X.guarda();
+      X.manter();
+    });
+  }
   const poeQ = (i, n) => {
     var _X$U, _X$U$qt2;
     ((_X$U$qt2 = (_X$U = X.U).qt) !== null && _X$U$qt2 !== void 0 ? _X$U$qt2 : _X$U.qt = {})[i] = Math.min(99, Math.max(1, n));
@@ -941,6 +978,10 @@ const Treino = (() => {
   };
   return {
     pedido,
+    deAtleta,
+    relatosA,
+    pedidoA,
+    prepara,
     vRelatorio,
     trava,
     aplica,
