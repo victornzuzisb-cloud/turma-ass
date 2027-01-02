@@ -830,7 +830,7 @@
       hi = historico(),
       pt = treinadas();
     return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a><a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
- <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${Clube.tem() ? '<a class="btn vidro" href="#mensalidades">Mensalidades</a>' : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Falta o teu país, telefone e email. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa pediu' : esperam() + ' pessoas pediram'} para entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
+ <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${Clube.tem() ? '<a class="btn vidro" href="#mensalidades">Mensalidades</a>' : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
  ${escolheProva()}
  ${Clube.patros()}
  ${Social.faixa()}
@@ -963,7 +963,8 @@
  <p class="err" id="kerr" role="alert"></p><button class="btn go">Criar conta</button>${CT.l.length ? '<button type="button" class="btn" data-act="cancelaconta">Voltar às contas</button>' : '<a class="btn" href="#inicio">Ver a app sem conta</a>'}</form>
  <p class="credito">${nuvem ? 'O teu nome aparece ao treinador quando envias um vídeo.' : 'A conta fica guardada só neste telefone e não tem palavra-passe. Podes criar várias, uma por pessoa.'}</p></div>`;
   }
-  const ESPERA = '<p class="nota-l espera">A tua conta está à espera que o treinador a aceite. Já podes ver as manobras e marcar o teu progresso.</p>';
+  const ESPERAT = '<p class="nota-l espera">A tua conta está à espera que o administrador confirme que és treinador. Já podes ver as manobras e marcar o teu progresso.</p>',
+    ESPERA = '<p class="nota-l espera">A tua conta está fora da turma. Fala com o administrador. Podes continuar a ver as manobras e a marcar o teu progresso.</p>';
   const PASSE = (id, t, auto) => `<div><label for="${id}">${t}</label><div class="passe"><input id="${id}" type="password" maxlength="72" autocomplete="${auto}" autocapitalize="none" spellcheck="false"><button type="button" class="btn" data-act="vepasse" data-v="${id}" aria-pressed="false">Ver</button></div></div>`;
   const pais = c => PAISES.find(p => p[0] === c),
     PAISo = c => `<div><label for="kpais">País</label><select id="kpais" autocomplete="country">${PAISES.map((p, i) => `${i === 8 ? '<option disabled>──────────</option>' : ''}<option value="${p[0]}"${p[0] === c ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select></div>`,
@@ -973,7 +974,8 @@
       n = t.startsWith('+' + p[2]) ? t.slice(p[2].length + 1) : '';
     return `${PAISo(p[0])}<div><label for="ktel">Telefone</label><div class="tel"><span id="kind">+${p[2]}</span><input id="ktel" type="tel" inputmode="tel" maxlength="24" autocomplete="tel-national" aria-describedby="kind ktx" value="${n}"></div><p class="sub" id="ktx">${esc(exemplo(p))}</p></div>`;
   };
-  const CONTACTOS = (c, t, e = '') => `${TELEFONE(c, t)}<div><label for="kmail">Email</label><input id="kmail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(e)}"></div>`;
+  const MAIL = (e = '') => `<div><label for="kmail">Email</label><input id="kmail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(e)}"></div>`;
+  const CONTACTOS = (c, t, e = '') => TELEFONE(c, t) + MAIL(e);
   document.addEventListener('change', e => {
     if (e.target.id !== 'kpais') return;
     const p = pais(e.target.value);
@@ -1009,6 +1011,27 @@
         n = p ? t.slice(p[2].length + 1) : '';
       return p ? `+${p[2]} ${n.replace(/(\d{3})(?=\d{3})/g, '$1 ')}` : t;
     };
+  const LISTAo = (i, t, l, v) => `<label for="${i}">${t}</label><select id="${i}"><option value="">Escolhe</option>${[...l, ...(v && !l.includes(v) ? [v] : [])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  const PROV = (c, v = '') => c === 'AO' ? LISTAo('kprov', 'Província', PROVINCIAS, v) : `<label for="kprov">Província ou região (opcional)</label><input id="kprov" maxlength="60" autocomplete="address-level1" value="${esc(v)}">`;
+  const DATURMA = (c, m = {}, at = true) => `<div id="kprovb">${PROV(c, m.provincia)}</div><div><label for="kclube">Clube ou grupo (opcional)</label><input id="kclube" maxlength="60" autocomplete="organization" value="${esc(m.clube || '')}"></div><div id="kescb"${at ? '' : ' hidden'}>${LISTAo('kesc', 'Escalão', ESCALOES, m.escalao)}</div>`;
+  function lêTurma(at) {
+    const p = $('#kprov').value.trim(),
+      e = at ? $('#kesc').value : '';
+    return $('#kpais').value === 'AO' && !p ? {
+      erro: 'Escolhe a tua província.',
+      i: '#kprov'
+    } : at && !e ? {
+      erro: 'Escolhe o teu escalão.',
+      i: '#kesc'
+    } : {
+      provincia: p,
+      clube: $('#kclube').value.trim().replace(/\s+/g, ' '),
+      escalao: e
+    };
+  }
+  document.addEventListener('change', e => {
+    if (e.target.id === 'kpais' && $('#kprovb')) $('#kprovb').innerHTML = PROV(e.target.value);
+  });
   function lêContactos() {
     const p = pais($('#kpais').value),
       t = lêTel(p, $('#ktel').value),
@@ -1049,7 +1072,7 @@
       treinador: ['Treinador', 'Dou aulas']
     },
     SOUX = {
-      atleta: 'O treinador aceita-te na turma.',
+      atleta: 'Entras logo na turma.',
       treinador: 'O administrador confirma primeiro que és treinador.'
     };
   const escolheSou = () => `<div class="segm sou" role="group" aria-label="És atleta ou treinador?">${Object.entries(SOU).map(([k, [t, x]]) => `<button type="button" data-act="sou" data-v="${k}" aria-pressed="${NC.pede === k}">${ic(k === 'atleta' ? 'p' + PROVAS[0].k : 'apito')}<span>${t}<small>${x}</small></span></button>`).join('')}</div><p class="sub" id="soux" aria-live="polite">${SOUX[NC.pede] || ''}</p>`;
@@ -1062,9 +1085,9 @@
     const m = eueu(),
       g = CT.l.find(c => c.id === CT.ativa);
     return `<div class="entrada nova cria">${TOPOE('Falta pouco', `Entraste com ${esc(m.email || (g === null || g === void 0 ? void 0 : g.email) || '')}`)}
- <form class="form" data-form="completa" novalidate>${CARTAO(escolheSou(), m.nome || '', TELEFONE(m.pais || 'AO', ''))}
+ <form class="form" data-form="completa" novalidate>${CARTAO(escolheSou(), m.nome || '', TELEFONE(m.pais || 'AO', '') + DATURMA(m.pais || 'AO', m, NC.pede !== 'treinador'))}
  <div class="bl acb">${Regras.caixa()}</div><p class="err" id="kerr" role="alert"></p><button class="btn go">Acabar a conta</button><button type="button" class="btn" data-act="trocaconta">Sair</button></form>
- <p class="credito">O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.</p></div>`;
+ <p class="credito">O nome e a foto aparecem a quem está na turma. O resto só o administrador vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.</p></div>`;
   }
   async function completar(f) {
     const n = $('#kn').value.trim().replace(/\s+/g, ' '),
@@ -1085,6 +1108,8 @@
     const p = pais($('#kpais').value),
       t = lêTel(p, $('#ktel').value);
     if (t.erro) return falta(t.erro, '#ktel');
+    const kt = lêTurma(NC.pede === 'atleta');
+    if (kt.erro) return falta(kt.erro, kt.i);
     if (!$('#kregras').checked) return falta('Para acabares a conta, aceita as regras e a privacidade.', '#kregras');
     b.disabled = true;
     b.textContent = 'A guardar';
@@ -1096,7 +1121,8 @@
         nome: n,
         pede: NC.pede,
         pais: p[0],
-        telefone: t.tel
+        telefone: t.tel,
+        ...kt
       });
       if (CT.ativa !== id) return;
       if (foto) {
@@ -1193,9 +1219,9 @@
     const aba = (k, t) => m === k ? `<span aria-current="true">${t}</span>` : `<button type="button" data-act="modoconta" data-v="${k}">${t}</button>`;
     return `<div class="entrada nova${cria ? ' cria' : ''}">${TOPOE(cria ? 'Criar conta' : 'Entrar', cria ? 'Treina, regista o teu progresso e acompanha a turma.' : 'Bem-vindo de volta à turma.')}<div id="novav">${Extras.novidade()}</div>
  <div class="abas2">${aba('entra', 'Entrar')}${aba('cria', 'Criar conta')}</div>
- <form class="form" data-form="entrada" data-m="${m}" novalidate>${GOOGLE()}${cria ? CARTAO(escolheSou(), ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || NC.nome || '', CONTACTOS('AO', '', NC.email || '') + `<div>${PASSE('kp', 'Palavra-passe', 'new-password')}<p class="sub">Pelo menos oito letras ou números.</p></div>`) : `<section class="cx bl"><div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}</section>`}
+ <form class="form" data-form="entrada" data-m="${m}" novalidate>${GOOGLE()}${cria ? CARTAO(escolheSou(), ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || NC.nome || '', TELEFONE('AO', '') + DATURMA('AO', {}, NC.pede !== 'treinador') + MAIL(NC.email || '') + `<div>${PASSE('kp', 'Palavra-passe', 'new-password')}<p class="sub">Pelo menos oito letras ou números.</p></div>`) : `<section class="cx bl"><div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}</section>`}
  ${cria ? `<div class="bl acb">${Regras.caixa()}</div>` : ''}<p class="err" id="kerr" role="alert"></p><button class="btn go">${cria ? 'Criar conta' : 'Entrar'}</button></form>
- <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? O administrador da turma pode dar-te uma nova.'}</p>${Extras.versao()}
+ <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O resto só o administrador vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? O administrador da turma pode dar-te uma nova.'}</p>${Extras.versao()}
  ${l.length ? `<section class="sec" style="width:100%;text-align:left"><h2>Neste telefone</h2><ul class="contas">${l.map(c => `<li><button data-act="entra" data-v="${c.id}">${avatar(c.nome, '', c.nuvem ? lê('turma-ass-ret-' + c.id, '') : Social.foto(c.id))}<span><b>${esc(c.nome)}</b><small>${c.nuvem ? 'Conta da turma' : 'Só neste telefone'}</small></span>${ic('seta')}</button></li>`).join('')}</ul></section>` : ''}</div>`;
   }
   async function entrar(f) {
@@ -1217,8 +1243,12 @@
     if (!n) return cria ? falta('Falta o teu nome completo.', '#kn') : falta('Falta o teu email.', '#ke');
     if (cria && n.split(' ').length < 2) return falta('Escreve o nome completo, com o apelido.', '#kn');
     if (cria && !Treinador.temFoto()) return falta('Falta a tua foto de meio corpo.', '#afoto');
-    const k = cria ? lêContactos() : {};
+    const k = cria ? lêContactos() : {},
+      kt = cria ? lêTurma(NC.pede === 'atleta') : {};
+    if (k.erro && k.i === '#ktel') return falta(k.erro, k.i);
+    if (kt.erro) return falta(kt.erro, kt.i);
     if (k.erro) return falta(k.erro, k.i);
+    Object.assign(k, kt);
     if (!p) return falta('Falta a palavra-passe.', '#kp');
     if (cria && p.length < 8) return falta('A palavra-passe precisa de oito letras ou números, ou mais.', '#kp');
     if (cria && !$('#kregras').checked) return falta('Para criares a conta, aceita as regras e a privacidade.', '#kregras');
@@ -1309,10 +1339,10 @@
         return `<li class="cx membro"><span class="retrato" data-ret="${m.id}"></span><div><h3>${esc(m.nome || 'Sem nome')}</h3><p class="sub">${m.aceite ? m.tipo === 'treinador' ? 'Treinador' : 'Atleta' : (m.pede === 'treinador' ? 'Quer entrar como treinador' : 'Atleta') + '. Pediu a ' + new Date(m.criado).toLocaleDateString('pt-PT', {
           day: 'numeric',
           month: 'long'
-        })}</p>${m.telefone || m.email && !/\.invalid$/.test(m.email) ? `<p class="contacto">${[m.telefone && telV(m.telefone), (_pais = pais(m.pais)) === null || _pais === void 0 ? void 0 : _pais[1], !/\.invalid$/.test(m.email) && m.email].filter(Boolean).map(esc).join('<br>')}</p>` : ''}<div class="acoes">${m.aceite ? `<button class="btn" data-act="mtipo" data-v="${m.id}">${m.tipo === 'treinador' ? 'Passar a atleta' : 'Passar a treinador'}</button><button class="btn" data-act="mpasse" data-v="${m.id}">Nova palavra-passe</button><button class="btn" data-act="mfora" data-v="${m.id}">Tirar da turma</button>` : m.pede === 'treinador' ? `<button class="btn go" data-act="maceitat" data-v="${m.id}">Aceitar como treinador</button><button class="btn" data-act="maceita" data-v="${m.id}">Só como atleta</button>` : `<button class="btn go" data-act="maceita" data-v="${m.id}">Aceitar</button>`}</div></div></li>`;
+        })}</p>${m.telefone || m.email && !/\.invalid$/.test(m.email) ? `<p class="contacto">${[[m.escalao, m.clube].filter(Boolean).join(', '), m.provincia, m.telefone && telV(m.telefone), (_pais = pais(m.pais)) === null || _pais === void 0 ? void 0 : _pais[1], !/\.invalid$/.test(m.email) && m.email].filter(Boolean).map(esc).join('<br>')}</p>` : ''}<div class="acoes">${m.aceite ? `<button class="btn" data-act="mtipo" data-v="${m.id}">${m.tipo === 'treinador' ? 'Passar a atleta' : 'Passar a treinador'}</button><button class="btn" data-act="mpasse" data-v="${m.id}">Nova palavra-passe</button><button class="btn" data-act="mfora" data-v="${m.id}">Tirar da turma</button>` : m.pede === 'treinador' ? `<button class="btn go" data-act="maceitat" data-v="${m.id}">Aceitar como treinador</button><button class="btn" data-act="maceita" data-v="${m.id}">Só como atleta</button>` : `<button class="btn go" data-act="maceita" data-v="${m.id}">Aceitar</button>`}</div></div></li>`;
       };
     setTimeout(retratos);
-    return cab('Contas da turma') + `<div style="padding-top:20px"><h1 tabindex="-1">Contas da turma</h1><p class="sub">Só entra na Social e vê os vídeos quem tu aceitares. Um treinador também regista atletas e corrige vídeos.</p></div><section class="sec"><h2>À espera</h2>${e.length ? `<ul class="membros">${e.map(li).join('')}</ul>` : '<p class="sub">Ninguém à espera.</p>'}</section>${d.length ? `<section class="sec"><h2>Na turma</h2><ul class="membros">${d.map(li).join('')}</ul></section>` : ''}`;
+    return cab('Contas da turma') + `<div style="padding-top:20px"><h1 tabindex="-1">Contas da turma</h1><p class="sub">Os atletas entram logo na turma. Os treinadores esperam que os aceites. Um treinador também regista atletas e corrige vídeos.</p></div><section class="sec"><h2>À espera</h2>${e.length ? `<ul class="membros">${e.map(li).join('')}</ul>` : '<p class="sub">Ninguém à espera.</p>'}</section>${d.length ? `<section class="sec"><h2>Na turma</h2><ul class="membros">${d.map(li).join('')}</ul></section>` : ''}`;
   }
   async function retratos() {
     for (const s of $$('[data-ret]:not([data-ok])')) {
@@ -1328,12 +1358,14 @@
   const eueu = () => Nuvem.membros.find(m => m.id === Loja.uid),
     faltaC = () => {
       const m = Loja.naNuvem && eueu();
-      return m && (!m.telefone || /\.invalid$/.test(m.email));
+      return m && (!m.telefone || /\.invalid$/.test(m.email) || !m.admin && 'provincia' in m && (m.pais === 'AO' && !m.provincia || m.tipo !== 'treinador' && !m.escalao));
     };
   async function guardaDados(f) {
-    var _eueu2;
+    var _eueu2, _eueu3;
     const k = lêContactos(),
-      b = $('.go', f),
+      kt = k.erro ? {} : lêTurma(((_eueu2 = eueu()) === null || _eueu2 === void 0 ? void 0 : _eueu2.tipo) !== 'treinador');
+    Object.assign(k, kt);
+    const b = $('.go', f),
       er = $('#kderr');
     if (k.erro) {
       er.textContent = k.erro;
@@ -1341,7 +1373,7 @@
     }
     b.disabled = true;
     er.textContent = '';
-    const novo = k.email !== ((_eueu2 = eueu()) === null || _eueu2 === void 0 ? void 0 : _eueu2.email),
+    const novo = k.email !== ((_eueu3 = eueu()) === null || _eueu3 === void 0 ? void 0 : _eueu3.email),
       p = $('#kdp').value;
     if (novo && !p) {
       $('#kdpc').hidden = false;
@@ -1477,7 +1509,7 @@
  ${ap.length ? `<section class="sec"><h2 style="margin-bottom:12px">Já consegues</h2><div class="g-lista">${ap.map(m => cartao(m)).join('')}</div></section>` : ''}`;
   }
   function vPerfil() {
-    var _eueu3;
+    var _eueu4;
     const s = semanas(),
       c = conta(),
       loc = Loja.modo === 'local',
@@ -1486,9 +1518,9 @@
     return `<div class="quem">${avatar(U.nome, 'gg', minhaFoto())}<div><h1 tabindex="-1">${U.nome ? esc(U.nome) : 'Sem conta'}</h1><p class="sub">${Loja.dono ? 'Treinador' : U.nome ? 'Atleta' : 'Cria uma conta para teres o teu nome aqui.'}${c !== null && c !== void 0 && c.clube ? ', ' + esc(c.clube) : ''}</p></div></div>
  ${U.nome ? '' : '<a class="btn go cheio" href="#conta" style="margin-bottom:12px">Criar conta</a>'}
  ${Social.bio() ? `<p class="ptxt" style="margin-bottom:14px">${esc(Social.bio())}</p>` : ''}${U.nome ? `<div class="acoes" style="margin:0 0 6px"><button class="btn go" data-act="nome">Editar perfil</button><a class="btn" href="#s-${esc(Loja.uid)}">As minhas partilhas</a></div>` : ''}
- ${Loja.espera ? Loja.naNuvem && ((_eueu3 = eueu()) === null || _eueu3 === void 0 ? void 0 : _eueu3.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${cartaoCriador()}
+ ${Loja.espera ? Loja.naNuvem && ((_eueu4 = eueu()) === null || _eueu4 === void 0 ? void 0 : _eueu4.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${cartaoCriador()}
  ${Conquistas.faixa()}
- <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Pro.menu(lk)}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'País, telefone e email') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
+ <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Pro.menu(lk)}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'Os teus dados') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
  <section class="sec cx"><div class="entre"><h2>As tuas semanas</h2><b>${seguidas()} seguida${lig(seguidas())}</b></div><div class="sems" role="img" aria-label="Dias patinados nas últimas oito semanas: ${s.join(', ')}">${s.map(n => `<i class="s${Math.min(n, 3)}"></i>`).join('')}</div><p class="sub">${U.dias.length} dia${lig(U.dias.length)} de patins registado${lig(U.dias.length)}. A última caixa é esta semana.</p>${U.dias.includes(hoje()) ? '<button class="link" data-act="patinei">Afinal hoje não patinei</button>' : '<button class="btn go cheio" style="margin-top:12px" data-act="patinei">Patinei hoje</button>'}</section>
  <p class="credito" style="margin-top:20px">${Loja.naNuvem ? 'O teu progresso e as notas ficam neste telefone e na tua conta. Os vídeos guardados ficam só no telefone.' : 'O teu progresso, as notas e os vídeos guardados ficam só neste telefone.'} Os vídeos pertencem aos canais do YouTube indicados em cada um.</p>${self.TURMA_VERSAO ? `<p class="credito">App do telefone, versão ${esc(self.TURMA_VERSAO)}</p>` : ''}`;
   }
@@ -1502,7 +1534,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=d829861308';
+    s.src = 'videos.js?v=11e2e28ad5';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -2247,6 +2279,7 @@
     sou(v) {
       NC.pede = v;
       $$('[data-act=sou]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+      if ($('#kescb')) $('#kescb').hidden = v === 'treinador';
       $('#soux').textContent = SOUX[v];
       if (/atleta ou treinador/.test($('#kerr').textContent)) $('#kerr').textContent = '';
     },
@@ -2266,7 +2299,7 @@
     },
     meusdados() {
       const m = eueu();
-      folha(topoF('País, telefone e email') + `<form class="form" data-form="meusdados" novalidate style="margin-top:12px">${CONTACTOS(m.pais || 'AO', m.telefone, /\.invalid$/.test(m.email) ? '' : m.email)}<p class="sub">Só tu e o administrador da turma os veem. O email é o que usas para entrar.</p><div id="kdpc" hidden>${PASSE('kdp', 'Palavra-passe', 'current-password')}</div><p class="err" id="kderr" role="alert"></p><button class="btn go">Guardar</button></form>`);
+      folha(topoF('Os teus dados') + `<form class="form" data-form="meusdados" novalidate style="margin-top:12px">${CONTACTOS(m.pais || 'AO', m.telefone, /\.invalid$/.test(m.email) ? '' : m.email)}${DATURMA(m.pais || 'AO', m, m.tipo !== 'treinador')}<p class="sub">Só tu e o administrador da turma os veem. O email é o que usas para entrar.</p><div id="kdpc" hidden>${PASSE('kdp', 'Palavra-passe', 'current-password')}</div><p class="err" id="kderr" role="alert"></p><button class="btn go">Guardar</button></form>`);
     },
     vepasse(v, b) {
       const i = $('#' + v),

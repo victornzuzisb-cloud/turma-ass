@@ -56,7 +56,7 @@ const Pro = (() => {
     if (n && x.estado === 'enviado') return `<p class="pok">${n}</p>`;
     if (play()) return '<p class="pok">Nesta versão da app não dá para comprar o Pro. Se já o tens, entra com a tua conta.</p>';
     if (!Loja.naNuvem) return '<a class="btn go largo" href="#conta">Entrar ou criar conta</a>';
-    if (Loja.modo === 'sem') return '<p class="pok">Primeiro o treinador aceita-te na turma. Depois pagas aqui.</p>';
+    if (Loja.modo === 'sem') return '<p class="pok">A tua conta está fora da turma. Fala com o administrador.</p>';
     return `${n ? `<p class="pok">${n}</p>` : ''}<button class="btn go largo pbt" data-act="procompra"><b>Ter o Pro por ${X.num(valor())} Kz</b><small>Pagas uma vez, é teu para sempre</small></button><p class="sub pct">Pagas por Multicaixa Express ou transferência e envias o comprovativo. Sem mensalidade. Se tens menos de 18 anos, pede a quem é responsável por ti.</p>`;
   }
   const vista = () => `<div class="pro"><div class="ptopo"><button class="ico" data-act="voltar" aria-label="Voltar">${X.ic('x')}</button><div><h1 tabindex="-1">Turma Pro</h1><p class="pg1">${X.num(X.MN.length)} manobras, todas abertas</p><p>Pagas uma vez e patinas para sempre.</p></div></div>${tabela()}${acao()}<p class="sub pct">O Pro fica na tua conta. Se mudares de telefone, entra com o mesmo email.</p><p class="pct"><a class="link" href="#regras-uso">Regras de uso</a> <a class="link" href="#privacidade">Privacidade</a></p></div>`;

@@ -170,12 +170,12 @@ const Nuvem = (() => {
   const ERROS = {
     invalid_credentials: 'O email ou a palavra-passe não estão certos.',
     invalid_grant: 'O email ou a palavra-passe não estão certos.',
-    email_not_confirmed: 'As contas ainda não estão abertas. Fala com o treinador.',
-    user_already_exists: 'Já existe uma conta com este email. Toca em “Já tenho conta”.',
+    email_not_confirmed: 'A criação de contas está parada. Avisa o administrador da turma.',
+    user_already_exists: 'Já existe uma conta com este email. Toca em Entrar, em cima.',
     weak_password: 'Escolhe outra palavra-passe, com oito letras ou mais.',
     email_address_invalid: 'Este email não é aceite. Vê se está bem escrito.',
     signup_disabled: 'A criação de contas está fechada. Fala com o treinador.',
-    over_email_send_rate_limit: 'As contas ainda não estão abertas. Fala com o treinador.',
+    over_email_send_rate_limit: 'A criação de contas está parada. Avisa o administrador da turma.',
     over_request_rate_limit: 'Muitas tentativas. Espera um minuto.'
   };
   ERROS.email_exists = ERROS.user_already_exists;
@@ -212,6 +212,9 @@ const Nuvem = (() => {
     email,
     pais,
     telefone,
+    provincia,
+    clube,
+    escalao,
     pede: sou,
     regras
   }, passe) => isola(async () => {
@@ -225,6 +228,9 @@ const Nuvem = (() => {
           nome,
           pais,
           telefone,
+          provincia,
+          clube,
+          escalao,
           pede: sou,
           ...(regras ? {
             regras: 'sim'
@@ -379,7 +385,7 @@ const Nuvem = (() => {
     }
   }
   const TAB = {
-    membros: 'id,aceite,admin,nome,tipo,pede,email,pais,telefone,criado,regras',
+    membros: 'id,aceite,admin,nome,tipo,pede,email,pais,telefone,provincia,clube,escalao,criado,regras',
     bloqueios: 'alvo,em',
     denuncias: '*',
     social: 'id,dados,em',
@@ -398,7 +404,7 @@ const Nuvem = (() => {
       {
         d,
         r
-      } = await rest('GET', `${t}?select=${t === 'membros' ? 'id,aceite,tipo,email,pais,telefone,criado,regras' : c}&order=${c}.desc&limit=${t === 'membros' ? 500 : 1}`, {
+      } = await rest('GET', `${t}?select=${t === 'membros' ? 'id,aceite,tipo,email,pais,telefone,provincia,clube,escalao,criado,regras' : c}&order=${c}.desc&limit=${t === 'membros' ? 500 : 1}`, {
         cab: {
           Prefer: 'count=exact'
         }
@@ -1095,14 +1101,20 @@ const Nuvem = (() => {
     nome,
     pede: sou,
     pais,
-    telefone
+    telefone,
+    provincia,
+    clube,
+    escalao
   }) {
     await rest('POST', 'rpc/completa_conta', {
       corpo: {
         nome,
         pede: sou,
         pais,
-        telefone
+        telefone,
+        provincia,
+        clube,
+        escalao
       }
     });
     const m = T.membros[id];
@@ -1111,14 +1123,21 @@ const Nuvem = (() => {
       pede: sou,
       pais,
       telefone,
+      provincia,
+      clube,
+      escalao,
       regras: new Date().toISOString()
     });
     guardaC();
+    await vê().catch(() => {});
   }
   async function meusDados({
     email,
     pais,
-    telefone
+    telefone,
+    provincia,
+    clube,
+    escalao
   }, passe) {
     var _r$d;
     const m = T.membros[id],
@@ -1126,6 +1145,9 @@ const Nuvem = (() => {
         corpo: {
           pais,
           telefone,
+          provincia,
+          clube,
+          escalao,
           correio: email || '',
           passe: passe || ''
         }
@@ -1137,7 +1159,10 @@ const Nuvem = (() => {
     if (m) Object.assign(m, {
       email: email || m.email,
       pais,
-      telefone
+      telefone,
+      provincia,
+      clube,
+      escalao
     });
     guardaC();
   }

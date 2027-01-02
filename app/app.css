@@ -5635,6 +5635,24 @@ label.btn:focus-within {
   height: 16px;
 }
 
+.entrada.nova {
+  width: 100%;
+  display: block;
+}
+
+.nova > .topoe.topoe {
+  width: calc(100% + 32px);
+}
+
+.nova .passe .btn[aria-pressed="true"] {
+  color: var(--ativo) !important;
+  background: none !important;
+}
+
+#kescb[hidden] {
+  display: none;
+}
+
 #nova {
   left: 12px;
   right: 12px;

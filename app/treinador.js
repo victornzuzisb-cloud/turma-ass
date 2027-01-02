@@ -400,7 +400,7 @@ const Treinador = (() => {
       m = E.m || ((_X$seguintes$ = X.seguintes(P)[0]) === null || _X$seguintes$ === void 0 ? void 0 : _X$seguintes$.nome) || cam[0],
       op = n => `<option${n === m ? ' selected' : ''}>${esc(n)}</option>`;
     if (Loja.modo === 'liga') return '<p class="sub">A ligar à turma.</p>';
-    if (Loja.modo === 'sem') return `<div class="cx"><p>${Loja.espera ? 'A tua conta está à espera que o treinador a aceite. Depois já podes mostrar vídeos.' : 'A tua conta pode ver esta página, mas ainda não pode enviar vídeos. Pede acesso ao treinador.'}</p></div>`;
+    if (Loja.modo === 'sem') return `<div class="cx"><p>${Loja.espera ? 'A tua conta ainda não está na turma. Quando o administrador a aceitar, já podes mostrar vídeos.' : 'A tua conta pode ver esta página, mas ainda não pode enviar vídeos. Pede acesso ao treinador.'}</p></div>`;
     if (E.est) return `<div class="cx" role="status"><h3>${E.est === 'enviar' ? 'A enviar o vídeo' : 'A preparar o vídeo'}</h3><p class="sub">Não feches a app. ${E.est === 'enviar' ? 'Depende da tua internet.' : 'Demora o tempo do próprio vídeo.'}</p><div class="barrap"><i id="ebar" style="width:${E.est === 'enviar' ? 100 : E.p * 100}%${E.est === 'enviar' ? ';opacity:.6' : ''}"></i></div></div>`;
     if (!Social.tenho() && Loja.modo === 'local') return '<div class="cx"><h2>Mostra o que já fazes</h2><p style="margin:6px 0 14px">Cria uma conta para os outros saberem de quem é o vídeo.</p><a class="btn go" href="#conta">Criar conta</a></div>';
     const tn = Social.treinador();

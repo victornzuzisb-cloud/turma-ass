@@ -94,7 +94,7 @@ const Social = (() => {
   }
   function compor() {
     if (Loja.modo === 'liga') return '<p class="sub">A ligar à turma.</p>';
-    if (Loja.modo === 'sem') return `<div class="cx"><p>${Loja.espera ? 'A tua conta está à espera que o treinador a aceite. Depois vês e escreves aqui.' : 'A tua conta pode ver, mas ainda não pode publicar. Pede acesso ao treinador.'}</p></div>`;
+    if (Loja.modo === 'sem') return `<div class="cx"><p>${Loja.espera ? 'A tua conta ainda não está na turma. Quando o administrador a aceitar, vês e escreves aqui.' : 'A tua conta pode ver, mas ainda não pode publicar. Pede acesso ao treinador.'}</p></div>`;
     if (!tenho()) return semConta('Entra na conversa');
     if (S.est) return `<div class="cx" role="status"><h2>${S.est}</h2><p class="sub">Não feches a app.</p><div class="barrap"><i id="sbar" style="width:15%"></i></div></div>`;
     return `<form class="cx form" data-form="spost"><div class="segm" role="group" aria-label="O que queres partilhar">${[['treino', 'O meu treino'], ['duvida', 'Uma dúvida']].map(([k, t]) => `<button type="button" data-act="stipo" data-v="${k}" aria-pressed="${S.tipo === k}">${t}</button>`).join('')}</div>
