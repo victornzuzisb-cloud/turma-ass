@@ -4684,6 +4684,65 @@ html[data-cor="noite"] .dp {
   height: 1px;
 }
 
+#semrede {
+  left: 0;
+  right: 0;
+  bottom: calc(63px + env(safe-area-inset-bottom));
+  z-index: 3;
+  color: #fff;
+  text-align: center;
+  background: #1c1e23;
+  margin: 0;
+  padding: 5px 12px;
+  font-size: 14px;
+  line-height: 1.3;
+  position: fixed;
+}
+
+#barra[hidden] + #semrede {
+  padding-bottom: calc(5px + env(safe-area-inset-bottom));
+  bottom: 0;
+}
+
+#puxa {
+  z-index: 8;
+  background: var(--campo);
+  pointer-events: none;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  position: fixed;
+  top: -44px;
+  left: 50%;
+  box-shadow: 0 2px 8px #1c1e2340;
+}
+
+#puxa i {
+  border: 3px solid var(--alto);
+  border-top-color: var(--ativo);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+}
+
+#puxa.pronto i {
+  border-color: var(--ativo);
+  border-top-color: #0000;
+}
+
+#puxa.anda i {
+  animation: .8s linear infinite roda;
+}
+
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: contain;
+  }
+}
+
 #nova {
   left: 12px;
   right: 12px;

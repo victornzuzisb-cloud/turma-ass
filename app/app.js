@@ -1487,7 +1487,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=8e9e117993';
+    s.src = 'videos.js?v=8985807d3b';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1701,6 +1701,7 @@
   function anunciaM() {
     const n = medNovas.splice(0);
     if (!n.length || !$('#toast').hidden) return;
+    Extras.vibra([20, 70, 40]);
     aviso(n.length > 1 ? `${n.length} conquistas novas!` : `Conquista: ${n[0].n}!`);
   }
   const A = {

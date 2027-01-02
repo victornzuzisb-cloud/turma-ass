@@ -52,6 +52,12 @@
   }));
   document.addEventListener('visibilitychange', () => document.hidden || ver(true));
   addEventListener('online', () => ver(false));
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const ab = document.getElementById('abertura');
+  if (ab) {
+    ab.style.opacity = 0;
+    setTimeout(() => ab.remove(), 260);
+  }
   setInterval(() => ver(false), 60000);
   setInterval(() => {
     if (Date.now() - toque > 20000) auto();
