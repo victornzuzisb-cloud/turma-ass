@@ -181,12 +181,13 @@ const Nuvem = (() => {
   ERROS.por_confirmar = ERROS.email_not_confirmed;
   const erroE = x => ERROS[x === null || x === void 0 ? void 0 : x.e] || (x !== null && x !== void 0 && x.rede ? 'Não há ligação à internet. Precisas dela para entrar.' : (x === null || x === void 0 ? void 0 : x.code) === 'rate_limited' ? ERROS.over_request_rate_limit : 'Não foi possível entrar agora. Tenta de novo.');
   const pessoa = d => {
-    var _d$user$user_metadata;
+    var _d$user$user_metadata, _d$user$user_metadata2, _d$user$user_metadata3;
     id = d.user.id;
     guardaS(d);
     return {
       id,
-      nome: String(((_d$user$user_metadata = d.user.user_metadata) === null || _d$user$user_metadata === void 0 ? void 0 : _d$user$user_metadata.nome) || '').slice(0, 50)
+      nome: String(((_d$user$user_metadata = d.user.user_metadata) === null || _d$user$user_metadata === void 0 ? void 0 : _d$user$user_metadata.nome) || ((_d$user$user_metadata2 = d.user.user_metadata) === null || _d$user$user_metadata2 === void 0 ? void 0 : _d$user$user_metadata2.full_name) || ((_d$user$user_metadata3 = d.user.user_metadata) === null || _d$user$user_metadata3 === void 0 ? void 0 : _d$user$user_metadata3.name) || '').slice(0, 50),
+      email: String(d.user.email || '')
     };
   };
   const isola = async f => {
@@ -253,6 +254,59 @@ const Nuvem = (() => {
       e: d !== null && d !== void 0 && d.identities && !d.identities.length ? 'user_already_exists' : 'por_confirmar'
     };
   });
+  const kG = 'turma-ass-google',
+    kV = 'turma-ass-google-volta';
+  let temG = lê(kG, false);
+  const google = {
+    get tem() {
+      return temG;
+    },
+    async ve() {
+      var _d$external;
+      const {
+          d
+        } = await pede('GET', '/auth/v1/settings', {
+          sem: true
+        }),
+        n = !!(d !== null && d !== void 0 && (_d$external = d.external) !== null && _d$external !== void 0 && _d$external.google),
+        m = n !== temG;
+      temG = n;
+      põe(kG, n);
+      return m;
+    },
+    async vai() {
+      const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+        v = b64(crypto.getRandomValues(new Uint8Array(48))),
+        c = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+      if (!põe(kV, {
+        v,
+        em: Date.now()
+      })) throw {
+        code: 'falhou'
+      };
+      location.href = B + '/auth/v1/authorize?' + new URLSearchParams({
+        provider: 'google',
+        redirect_to: self.TURMA_VERSAO ? 'ao.turma.ass://entrada' : location.origin + location.pathname,
+        code_challenge: c,
+        code_challenge_method: 's256',
+        prompt: 'select_account'
+      });
+    },
+    volta: code => isola(async () => {
+      const g = lê(kV, null);
+      põe(kV, null);
+      if (!g || Date.now() - g.em > 9e5) throw {
+        velho: true
+      };
+      return pessoa((await pede('POST', '/auth/v1/token?grant_type=pkce', {
+        sem: true,
+        corpo: {
+          auth_code: code,
+          code_verifier: g.v
+        }
+      })).d);
+    })
+  };
   const q = encodeURIComponent,
     rest = (m, c, o) => pede(m, '/rest/v1/' + c, o),
     soUm = (k, i) => Object.fromEntries(Object.entries(T[k]).filter(([u]) => u === i));
@@ -862,6 +916,30 @@ const Nuvem = (() => {
     });
     return 'sb/' + p;
   }
+  async function completa({
+    nome,
+    pede: sou,
+    pais,
+    telefone
+  }) {
+    await rest('POST', 'rpc/completa_conta', {
+      corpo: {
+        nome,
+        pede: sou,
+        pais,
+        telefone
+      }
+    });
+    const m = T.membros[id];
+    if (m) Object.assign(m, {
+      nome,
+      pede: sou,
+      pais,
+      telefone,
+      regras: new Date().toISOString()
+    });
+    guardaC();
+  }
   async function meusDados({
     email,
     pais,
@@ -981,6 +1059,8 @@ const Nuvem = (() => {
   return {
     entra,
     regista,
+    google,
+    completa,
     erroE,
     abre,
     arranca,

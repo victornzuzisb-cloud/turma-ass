@@ -965,11 +965,12 @@
   const pais = c => PAISES.find(p => p[0] === c),
     PAISo = c => `<div><label for="kpais">País</label><select id="kpais" autocomplete="country">${PAISES.map((p, i) => `${i === 8 ? '<option disabled>──────────</option>' : ''}<option value="${p[0]}"${p[0] === c ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select></div>`,
     exemplo = p => p[4] ? `Por exemplo, ${p[4]}` : '';
-  const CONTACTOS = (c = 'AO', t = '', e = '') => {
+  const TELEFONE = (c = 'AO', t = '') => {
     const p = pais(c) || PAISES[0],
       n = t.startsWith('+' + p[2]) ? t.slice(p[2].length + 1) : '';
-    return `${PAISo(p[0])}<div><label for="ktel">Telefone</label><div class="tel"><span id="kind">+${p[2]}</span><input id="ktel" type="tel" inputmode="tel" maxlength="24" autocomplete="tel-national" aria-describedby="kind ktx" value="${n}"></div><p class="sub" id="ktx">${esc(exemplo(p))}</p></div><div><label for="kmail">Email</label><input id="kmail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(e)}"></div>`;
+    return `${PAISo(p[0])}<div><label for="ktel">Telefone</label><div class="tel"><span id="kind">+${p[2]}</span><input id="ktel" type="tel" inputmode="tel" maxlength="24" autocomplete="tel-national" aria-describedby="kind ktx" value="${n}"></div><p class="sub" id="ktx">${esc(exemplo(p))}</p></div>`;
   };
+  const CONTACTOS = (c, t, e = '') => `${TELEFONE(c, t)}<div><label for="kmail">Email</label><input id="kmail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(e)}"></div>`;
   document.addEventListener('change', e => {
     if (e.target.id !== 'kpais') return;
     const p = pais(e.target.value);
@@ -1046,14 +1047,140 @@
       atleta: 'O treinador aceita-te na turma.',
       treinador: 'O administrador confirma primeiro que és treinador.'
     };
+  const escolheSou = () => `<div class="segm sou" role="group" aria-label="És atleta ou treinador?">${Object.entries(SOU).map(([k, [t, x]]) => `<button type="button" data-act="sou" data-v="${k}" aria-pressed="${NC.pede === k}">${t}<small>${x}</small></button>`).join('')}</div><p class="sub" id="soux" aria-live="polite">${SOUX[NC.pede] || ''}</p>`,
+    BL = (t, h) => `<section class="cx bl"><h2>${t}</h2>${h}</section>`;
+  const GOOGLE = () => Nuvem.google.tem ? `<div class="comgoogle"><button type="button" class="btn" data-act="google"><svg class="goo" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button><p class="err" id="gerr" role="alert"></p><p class="ou"><span>ou com o teu email</span></p></div>` : '';
+  const incompleta = () => {
+    const m = Loja.naNuvem && eueu();
+    return !!m && 'regras' in m && !m.regras && !m.telefone && !m.aceite;
+  };
+  function vCompleta() {
+    const m = eueu(),
+      g = CT.l.find(c => c.id === CT.ativa);
+    return `<div class="entrada cria"><header><img src="img/icone.png" width="56" height="56" alt=""><div><h1 tabindex="-1">Falta pouco</h1><p class="sub">Entraste com ${esc(m.email || (g === null || g === void 0 ? void 0 : g.email) || '')}</p></div></header>
+ <form class="form" data-form="completa" novalidate>${BL('És atleta ou treinador?', escolheSou())}${BL('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(m.nome || U.nome || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`)}${BL('Telefone', TELEFONE(m.pais || 'AO', ''))}
+ <div class="bl acb">${Regras.caixa()}</div><p class="err" id="kerr" role="alert"></p><button class="btn go">Acabar a conta</button><button type="button" class="btn" data-act="trocaconta">Sair</button></form>
+ <p class="credito">O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.</p></div>`;
+  }
+  async function completar(f) {
+    const n = $('#kn').value.trim().replace(/\s+/g, ' '),
+      er = $('#kerr'),
+      b = $('.go', f),
+      falta = (x, i) => {
+        var _c$closest;
+        const c = $(i);
+        c === null || c === void 0 || (_c$closest = c.closest('.bl>div,.bl')) === null || _c$closest === void 0 || _c$closest.append(er);
+        er.textContent = x;
+        c === null || c === void 0 || c.focus();
+      };
+    b.before(er);
+    er.textContent = '';
+    if (!NC.pede) return falta('Escolhe se és atleta ou treinador.', '.sou button');
+    if (n.split(' ').length < 2) return falta('Escreve o nome completo, com o apelido.', '#kn');
+    if (!Treinador.temFoto()) return falta('Falta a tua foto de meio corpo.', '#afoto');
+    const p = pais($('#kpais').value),
+      t = lêTel(p, $('#ktel').value);
+    if (t.erro) return falta(t.erro, '#ktel');
+    if (!$('#kregras').checked) return falta('Para acabares a conta, aceita as regras e a privacidade.', '#kregras');
+    b.disabled = true;
+    b.textContent = 'A guardar';
+    const id = CT.ativa;
+    try {
+      const foto = await Treinador.retrato(),
+        mini = Treinador.miniatura();
+      await Nuvem.completa({
+        nome: n,
+        pede: NC.pede,
+        pais: p[0],
+        telefone: t.tel
+      });
+      if (CT.ativa !== id) return;
+      if (foto) {
+        await Loja.guardaK('ret-' + id, foto).catch(() => {});
+        try {
+          localStorage.setItem('turma-ass-ret-' + id, JSON.stringify(mini));
+        } catch {}
+      }
+      U.nome = n;
+      grava();
+      conta().nome = n;
+      guardaCT();
+      NC = {
+        novo: false,
+        tipo: 'atleta'
+      };
+      mandaRetrato();
+      if (rota() === 'inicio') render(true);else vai('inicio');
+      if (fontes().length) A.trazer();else aviso(`Conta criada, ${n.split(' ')[0]}.`);
+    } catch {
+      b.disabled = false;
+      b.textContent = 'Acabar a conta';
+      er.textContent = 'Não ficou guardado. Vê a ligação à internet e tenta de novo.';
+    }
+  }
+  async function instala(c, em, n) {
+    const j = CT.l.find(x => x.id === c.id);
+    if (j) Object.assign(j, {
+      nome: c.nome || j.nome,
+      email: em
+    });else CT.l.push({
+      id: c.id,
+      nome: c.nome || n,
+      email: em,
+      tipo: 'atleta',
+      nuvem: 1,
+      q: hoje()
+    });
+    CT.ativa = c.id;
+    guardaCT();
+    abreConta();
+    if (!U.nome) {
+      U.nome = c.nome || n;
+      grava();
+    }
+    NC = {
+      novo: false,
+      tipo: 'atleta'
+    };
+    LV = {
+      n: null,
+      ed: false,
+      q: ''
+    };
+    await Nuvem.vê().catch(() => {});
+    return CT.ativa === c.id;
+  }
+  async function voltaGoogle() {
+    const p = new URLSearchParams(location.search),
+      code = p.get('code'),
+      er = p.get('error');
+    if (!Loja.fora || !code && !er) return;
+    history.replaceState(null, '', location.pathname + location.hash);
+    const mal = x => {
+      if (!conta() && rota() !== 'conta') vai('conta');
+      aviso(x);
+    };
+    if (er) return mal(er === 'access_denied' ? 'Não entraste com o Google.' : 'O Google não deixou entrar agora. Tenta de novo.');
+    aviso('A entrar com o Google');
+    try {
+      const c = await Nuvem.google.volta(code);
+      if (!(await instala(c, c.email, c.email.split('@')[0]))) return;
+      if (rota() === 'inicio') render(true);else vai('inicio');
+      if (incompleta()) return;
+      aviso(`Olá, ${U.nome.split(' ')[0]}.`);
+    } catch (x) {
+      if (!(x !== null && x !== void 0 && x.velho)) mal(x !== null && x !== void 0 && x.rede ? 'Não há ligação à internet. Tenta de novo.' : 'Não foi possível entrar com o Google. Tenta de novo.');
+    }
+  }
   function vEntrada() {
     var _l$find;
+    if (Nuvem.ligada && incompleta()) return vCompleta();
     const m = NC.m || (CT.l.some(c => c.nuvem) ? 'entra' : 'cria'),
       cria = m === 'cria',
       l = CT.l,
       bl = (t, h) => `<section class="cx bl"><h2>${t}</h2>${h}</section>`;
     return `<div class="entrada${cria ? ' cria' : ''}"><header><img src="img/icone.png" width="56" height="56" alt=""><div><h1 tabindex="-1">${cria ? 'Criar conta' : 'Entrar'}</h1><p class="sub">${cria ? 'Já tens conta?' : 'Ainda não tens conta?'} <button type="button" class="liga" data-act="modoconta" data-v="${cria ? 'entra' : 'cria'}">${cria ? 'Entrar' : 'Criar conta'}</button></p></div></header>
- <form class="form" data-form="entrada" data-m="${m}" novalidate>${cria ? bl('És atleta ou treinador?', `<div class="segm sou" role="group" aria-label="És atleta ou treinador?">${Object.entries(SOU).map(([k, [t, x]]) => `<button type="button" data-act="sou" data-v="${k}" aria-pressed="${NC.pede === k}">${t}<small>${x}</small></button>`).join('')}</div><p class="sub" id="soux" aria-live="polite">${SOUX[NC.pede] || ''}</p>`) + bl('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(NC.nome || ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`) + bl('Contactos', CONTACTOS('AO', '', NC.email || '')) + bl('Para entrares na app', PASSE('kp', 'Palavra-passe', 'new-password') + '<p class="sub">Oito letras ou números, ou mais. Guarda-a bem.</p>') : bl('A tua conta', `<div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}`)}
+ <form class="form" data-form="entrada" data-m="${m}" novalidate>${GOOGLE()}${cria ? bl('És atleta ou treinador?', `${escolheSou()}`) + bl('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(NC.nome || ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`) + bl('Contactos', CONTACTOS('AO', '', NC.email || '')) + bl('Para entrares na app', PASSE('kp', 'Palavra-passe', 'new-password') + '<p class="sub">Oito letras ou números, ou mais. Guarda-a bem.</p>') : bl('A tua conta', `<div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}`)}
  ${cria ? `<div class="bl acb">${Regras.caixa()}</div>` : ''}<p class="err" id="kerr" role="alert"></p><button class="btn go">${cria ? 'Criar conta' : 'Entrar'}</button></form>
  <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? O administrador da turma pode dar-te uma nova.'}</p>
  ${l.length ? `<section class="sec" style="width:100%;text-align:left"><h2>Neste telefone</h2><ul class="contas">${l.map(c => `<li><button data-act="entra" data-v="${c.id}">${avatar(c.nome, '', c.nuvem ? lê('turma-ass-ret-' + c.id, '') : Social.foto(c.id))}<span><b>${esc(c.nome)}</b><small>${c.nuvem ? 'Conta da turma' : 'Só neste telefone'}</small></span>${ic('seta')}</button></li>`).join('')}</ul></section>` : ''}</div>`;
@@ -1065,9 +1192,9 @@
       er = $('#kerr'),
       b = $('.go', f),
       falta = (x, i) => {
-        var _c$closest;
+        var _c$closest2;
         const c = $(i);
-        c === null || c === void 0 || (_c$closest = c.closest('.bl>div,.bl')) === null || _c$closest === void 0 || _c$closest.append(er);
+        c === null || c === void 0 || (_c$closest2 = c.closest('.bl>div,.bl')) === null || _c$closest2 === void 0 || _c$closest2.append(er);
         er.textContent = x;
         c === null || c === void 0 || c.focus();
       };
@@ -1103,37 +1230,7 @@
           localStorage.setItem('turma-ass-ret-' + c.id, JSON.stringify(mini));
         } catch {}
       }
-      const j = CT.l.find(x => x.id === c.id),
-        em = cria ? k.email : n;
-      if (j) Object.assign(j, {
-        nome: c.nome || j.nome,
-        email: em
-      });else CT.l.push({
-        id: c.id,
-        nome: c.nome || n,
-        email: em,
-        tipo: 'atleta',
-        nuvem: 1,
-        q: hoje()
-      });
-      CT.ativa = c.id;
-      guardaCT();
-      abreConta();
-      if (!U.nome) {
-        U.nome = c.nome || n;
-        grava();
-      }
-      NC = {
-        novo: false,
-        tipo: 'atleta'
-      };
-      LV = {
-        n: null,
-        ed: false,
-        q: ''
-      };
-      await Nuvem.vê().catch(() => {});
-      if (CT.ativa !== c.id) return;
+      if (!(await instala(c, cria ? k.email : n, n))) return;
       mandaRetrato();
       if (rota() === 'inicio') render(true);else vai('inicio');
       if (cria && fontes().length) A.trazer();else aviso(cria ? `Conta criada, ${U.nome.split(' ')[0]}.` : `Olá, ${U.nome.split(' ')[0]}.`);
@@ -1247,7 +1344,7 @@
       aviso('Dados guardados.');
     } catch (x) {
       b.disabled = false;
-      er.textContent = (x === null || x === void 0 ? void 0 : x.e) === 'email' ? 'Este email já é de outra conta.' : (x === null || x === void 0 ? void 0 : x.e) === 'passe' ? 'A palavra-passe não está certa.' : 'Não ficou guardado. Vê a ligação à internet e tenta de novo.';
+      er.textContent = (x === null || x === void 0 ? void 0 : x.e) === 'email' ? 'Este email já é de outra conta.' : (x === null || x === void 0 ? void 0 : x.e) === 'passe' ? 'A palavra-passe não está certa. Se entras com o Google e não tens uma, pede-a ao administrador.' : 'Não ficou guardado. Vê a ligação à internet e tenta de novo.';
     }
   }
   const membro = v => Nuvem.membros.find(m => m.id === v),
@@ -1390,7 +1487,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=847c52eeee';
+    s.src = 'videos.js?v=8e9e117993';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1430,7 +1527,7 @@
     let h,
       aba = 'inicio',
       barra = true;
-    if (r === 'conta' || porta()) {
+    if (r === 'conta' || porta() || incompleta()) {
       h = vConta();
       barra = false;
     } else if (r === 'progresso') {
@@ -1502,7 +1599,7 @@
     } else h = vInicio();
     cx = null;
     $('#app').innerHTML = h + Treino.aviso2(r);
-    if (r === 'conta' || porta()) (_$2 = $('.decorre')) === null || _$2 === void 0 || _$2.remove();
+    if (r === 'conta' || porta() || incompleta()) (_$2 = $('.decorre')) === null || _$2 === void 0 || _$2.remove();
     Treino.relogio();
     abreMapas();
     hidrata();
@@ -2103,6 +2200,16 @@
         aviso('O telefone não deixou guardar a cor.');
       }
     },
+    async google(_, b) {
+      b.disabled = true;
+      try {
+        await Nuvem.google.vai();
+        setTimeout(() => b.disabled = false, 4000);
+      } catch {
+        b.disabled = false;
+        $('#gerr').textContent = 'Não foi possível abrir o Google. Tenta de novo.';
+      }
+    },
     sou(v) {
       NC.pede = v;
       $$('[data-act=sou]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -2327,6 +2434,7 @@
     e.preventDefault();
     const f = e.target.dataset.form;
     if (f === 'entrada') return entrar(e.target);
+    if (f === 'completa') return completar(e.target);
     if (f === 'npasse') return darPasse(e.target);
     if (f === 'rdenuncia') return Regras.envia(e.target);
     if (f === 'meusdados') return guardaDados(e.target);
@@ -2654,7 +2762,7 @@
       try {
         localStorage.setItem(chave(), JSON.stringify(U));
       } catch {}
-      if (!$('dialog[open]') && !((_document$activeEleme = document.activeElement) !== null && _document$activeEleme !== void 0 && (_document$activeEleme2 = _document$activeEleme.matches) !== null && _document$activeEleme2 !== void 0 && _document$activeEleme2.call(_document$activeEleme, 'input,textarea,select')) && !vivo()) manter();
+      if (!$('dialog[open]') && !((_document$activeEleme = document.activeElement) !== null && _document$activeEleme !== void 0 && (_document$activeEleme2 = _document$activeEleme.matches) !== null && _document$activeEleme2 !== void 0 && _document$activeEleme2.call(_document$activeEleme, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo()) manter();
     });
     Nuvem.quandoSai(() => {
       var _conta8, _conta9;
@@ -2668,7 +2776,7 @@
       abreConta();
       vai('conta');
       render(true);
-      aviso('Escreve a tua palavra-passe para entrares outra vez.');
+      aviso('Entra outra vez na tua conta.');
     });
     if (Loja.naNuvem) Nuvem.sincroniza().catch(() => {});
   }
@@ -2681,11 +2789,16 @@
     render();
   };
   if ((_window$claude2 = window.claude) !== null && _window$claude2 !== void 0 && (_window$claude2 = _window$claude2.hot) !== null && _window$claude2 !== void 0 && _window$claude2.ready) window.claude.hot.ready(start);else start((_window$claude3 = window.claude) === null || _window$claude3 === void 0 || (_window$claude3 = _window$claude3.hot) === null || _window$claude3 === void 0 ? void 0 : _window$claude3.data);
+  voltaGoogle();
+  if (Loja.fora) Nuvem.google.ve().then(m => {
+    var _document$activeEleme3, _document$activeEleme4, _$9;
+    if (m && $('[data-form=entrada]') && !((_document$activeEleme3 = document.activeElement) !== null && _document$activeEleme3 !== void 0 && (_document$activeEleme4 = _document$activeEleme3.matches) !== null && _document$activeEleme4 !== void 0 && _document$activeEleme4.call(_document$activeEleme3, 'input,select')) && !((_$9 = $('#kn')) !== null && _$9 !== void 0 && _$9.value)) render();
+  }).catch(() => {});
   let registado = 0;
   Loja.ouvir(q => {
-    var _document$activeEleme3, _document$activeEleme4, _Loja$social$Loja$uid2;
+    var _document$activeEleme5, _document$activeEleme6, _Loja$social$Loja$uid2;
     const r = rota();
-    const livre = !$('dialog[open]') && !((_document$activeEleme3 = document.activeElement) !== null && _document$activeEleme3 !== void 0 && (_document$activeEleme4 = _document$activeEleme3.matches) !== null && _document$activeEleme4 !== void 0 && _document$activeEleme4.call(_document$activeEleme3, 'input,textarea,select')) && !vivo();
+    const livre = !$('dialog[open]') && !((_document$activeEleme5 = document.activeElement) !== null && _document$activeEleme5 !== void 0 && (_document$activeEleme6 = _document$activeEleme5.matches) !== null && _document$activeEleme6 !== void 0 && _document$activeEleme6.call(_document$activeEleme5, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
     if (livre && (q === 'tudo' ? ['locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r.startsWith('t-') && r !== 't-corrigir' : ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
     if (!['locais', 'plano', 'atletas', 'aulas'].includes(q)) Treinador.novidade(q);
     if (['social', 'convites', 'partilha'].includes(q)) Social.novidade();

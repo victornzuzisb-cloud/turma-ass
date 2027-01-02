@@ -4655,6 +4655,35 @@ html[data-cor="noite"] .dp {
   padding: 10px 12px;
 }
 
+.comgoogle .btn {
+  color: #1f1f1f;
+  background: #fff;
+  border: 1px solid #747775;
+  gap: 12px;
+  width: 100%;
+}
+
+.comgoogle .err:empty {
+  display: none;
+}
+
+.ou {
+  color: var(--mute);
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  display: flex;
+}
+
+.ou:before, .ou:after {
+  content: "";
+  opacity: .35;
+  background: currentColor;
+  flex: 1;
+  height: 1px;
+}
+
 #nova {
   left: 12px;
   right: 12px;
