@@ -270,14 +270,18 @@ const Nuvem = (() => {
       return ((_lê = lê(kV, null)) === null || _lê === void 0 ? void 0 : _lê.p) === 'apple' ? 'a Apple' : 'o Google';
     },
     async ve() {
-      var _d$external, _d$external2;
       const {
           d
         } = await pede('GET', '/auth/v1/settings', {
           sem: true
         }),
-        n = !!(d !== null && d !== void 0 && (_d$external = d.external) !== null && _d$external !== void 0 && _d$external.google),
-        a = !!(d !== null && d !== void 0 && (_d$external2 = d.external) !== null && _d$external2 !== void 0 && _d$external2.apple),
+        anda = async p => {
+          var _d$external;
+          return !!(d !== null && d !== void 0 && (_d$external = d.external) !== null && _d$external !== void 0 && _d$external[p]) && (await fetch(B + '/auth/v1/authorize?provider=' + p + '&redirect_to=' + encodeURIComponent(location.origin + location.pathname), {
+            redirect: 'manual'
+          })).type === 'opaqueredirect';
+        },
+        [n, a] = await Promise.all([anda('google'), anda('apple')]),
         m = n !== temG || a !== temA;
       temG = n;
       temA = a;
