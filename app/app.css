@@ -4743,6 +4743,16 @@ html[data-cor="noite"] .dp {
   }
 }
 
+.comgoogle .btn + .btn {
+  margin-top: 10px;
+}
+
+.comgoogle .maca {
+  color: #fff;
+  background: #000;
+  border-color: #000;
+}
+
 #nova {
   left: 12px;
   right: 12px;

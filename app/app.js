@@ -1049,7 +1049,7 @@
     };
   const escolheSou = () => `<div class="segm sou" role="group" aria-label="És atleta ou treinador?">${Object.entries(SOU).map(([k, [t, x]]) => `<button type="button" data-act="sou" data-v="${k}" aria-pressed="${NC.pede === k}">${t}<small>${x}</small></button>`).join('')}</div><p class="sub" id="soux" aria-live="polite">${SOUX[NC.pede] || ''}</p>`,
     BL = (t, h) => `<section class="cx bl"><h2>${t}</h2>${h}</section>`;
-  const GOOGLE = () => Nuvem.google.tem ? `<div class="comgoogle"><button type="button" class="btn" data-act="google"><svg class="goo" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button><p class="err" id="gerr" role="alert"></p><p class="ou"><span>ou com o teu email</span></p></div>` : '';
+  const GOOGLE = () => Nuvem.google.tem || Nuvem.google.apple ? `<div class="comgoogle">${Nuvem.google.tem ? `<button type="button" class="btn" data-act="google"><svg class="goo" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>` : ''}${Nuvem.google.apple ? `<button type="button" class="btn maca" data-act="google" data-v="apple"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.37 12.78c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.74-4.14zM13.79 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.27.68-3.01 1.55-.66.76-1.24 1.99-1.08 3.16 1.14.09 2.31-.58 3.03-1.44z"/></svg>Continuar com a Apple</button>` : ''}<p class="err" id="gerr" role="alert"></p><p class="ou"><span>ou com o teu email</span></p></div>` : '';
   const incompleta = () => {
     const m = Loja.naNuvem && eueu();
     return !!m && 'regras' in m && !m.regras && !m.telefone && !m.aceite;
@@ -1058,7 +1058,7 @@
     const m = eueu(),
       g = CT.l.find(c => c.id === CT.ativa);
     return `<div class="entrada cria"><header><img src="img/icone.png" width="56" height="56" alt=""><div><h1 tabindex="-1">Falta pouco</h1><p class="sub">Entraste com ${esc(m.email || (g === null || g === void 0 ? void 0 : g.email) || '')}</p></div></header>
- <form class="form" data-form="completa" novalidate>${BL('És atleta ou treinador?', escolheSou())}${BL('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(m.nome || U.nome || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`)}${BL('Telefone', TELEFONE(m.pais || 'AO', ''))}
+ <form class="form" data-form="completa" novalidate>${BL('És atleta ou treinador?', escolheSou())}${BL('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(m.nome || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`)}${BL('Telefone', TELEFONE(m.pais || 'AO', ''))}
  <div class="bl acb">${Regras.caixa()}</div><p class="err" id="kerr" role="alert"></p><button class="btn go">Acabar a conta</button><button type="button" class="btn" data-act="trocaconta">Sair</button></form>
  <p class="credito">O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.</p></div>`;
   }
@@ -1156,20 +1156,27 @@
       er = p.get('error');
     if (!Loja.fora || !code && !er) return;
     history.replaceState(null, '', location.pathname + location.hash);
+    const qm = Nuvem.google.nome;
     const mal = x => {
       if (!conta() && rota() !== 'conta') vai('conta');
       aviso(x);
     };
-    if (er) return mal(er === 'access_denied' ? 'Não entraste com o Google.' : 'O Google não deixou entrar agora. Tenta de novo.');
-    aviso('A entrar com o Google');
+    if (er) return mal(er === 'access_denied' ? `Não entraste com ${qm}.` : `Não foi possível entrar com ${qm}. Tenta de novo.`);
+    aviso(`A entrar com ${qm}`);
     try {
       const c = await Nuvem.google.volta(code);
       if (!(await instala(c, c.email, c.email.split('@')[0]))) return;
+      const m = eueu();
+      if (!c.nome && m !== null && m !== void 0 && m.nome) {
+        U.nome = conta().nome = m.nome;
+        grava();
+        guardaCT();
+      }
       if (rota() === 'inicio') render(true);else vai('inicio');
       if (incompleta()) return;
       aviso(`Olá, ${U.nome.split(' ')[0]}.`);
     } catch (x) {
-      if (!(x !== null && x !== void 0 && x.velho)) mal(x !== null && x !== void 0 && x.rede ? 'Não há ligação à internet. Tenta de novo.' : 'Não foi possível entrar com o Google. Tenta de novo.');
+      if (!(x !== null && x !== void 0 && x.velho)) mal(x !== null && x !== void 0 && x.rede ? 'Não há ligação à internet. Tenta de novo.' : `Não foi possível entrar com ${qm}. Tenta de novo.`);
     }
   }
   function vEntrada() {
@@ -1487,7 +1494,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=8985807d3b';
+    s.src = 'videos.js?v=660bd89c25';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -2201,14 +2208,14 @@
         aviso('O telefone não deixou guardar a cor.');
       }
     },
-    async google(_, b) {
+    async google(v, b) {
       b.disabled = true;
       try {
-        await Nuvem.google.vai();
+        await Nuvem.google.vai(v || 'google');
         setTimeout(() => b.disabled = false, 4000);
       } catch {
         b.disabled = false;
-        $('#gerr').textContent = 'Não foi possível abrir o Google. Tenta de novo.';
+        $('#gerr').textContent = `Não foi possível abrir ${v === 'apple' ? 'a Apple' : 'o Google'}. Tenta de novo.`;
       }
     },
     sou(v) {

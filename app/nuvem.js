@@ -256,40 +256,54 @@ const Nuvem = (() => {
   });
   const kG = 'turma-ass-google',
     kV = 'turma-ass-google-volta';
-  let temG = lê(kG, false);
+  let temG = lê(kG, false),
+    temA = lê(kG + '-apple', false);
   const google = {
     get tem() {
       return temG;
     },
+    get apple() {
+      return temA;
+    },
+    get nome() {
+      var _lê;
+      return ((_lê = lê(kV, null)) === null || _lê === void 0 ? void 0 : _lê.p) === 'apple' ? 'a Apple' : 'o Google';
+    },
     async ve() {
-      var _d$external;
+      var _d$external, _d$external2;
       const {
           d
         } = await pede('GET', '/auth/v1/settings', {
           sem: true
         }),
         n = !!(d !== null && d !== void 0 && (_d$external = d.external) !== null && _d$external !== void 0 && _d$external.google),
-        m = n !== temG;
+        a = !!(d !== null && d !== void 0 && (_d$external2 = d.external) !== null && _d$external2 !== void 0 && _d$external2.apple),
+        m = n !== temG || a !== temA;
       temG = n;
+      temA = a;
       põe(kG, n);
+      põe(kG + '-apple', a);
       return m;
     },
-    async vai() {
+    async vai(p = 'google') {
       const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
         v = b64(crypto.getRandomValues(new Uint8Array(48))),
         c = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
       if (!põe(kV, {
         v,
+        p,
         em: Date.now()
       })) throw {
         code: 'falhou'
       };
       location.href = B + '/auth/v1/authorize?' + new URLSearchParams({
-        provider: 'google',
+        provider: p,
         redirect_to: self.TURMA_VERSAO ? 'ao.turma.ass://entrada' : location.origin + location.pathname,
         code_challenge: c,
         code_challenge_method: 's256',
-        prompt: 'select_account'
+        ...(p === 'google' ? {
+          prompt: 'select_account'
+        } : {})
       });
     },
     volta: code => isola(async () => {

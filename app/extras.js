@@ -162,6 +162,58 @@ const Extras = (() => {
     document.addEventListener('touchend', larga);
     document.addEventListener('touchcancel', larga);
   }
+  const CG = 'turma-estatisticas',
+    aceitaG = () => {
+      try {
+        return localStorage.getItem(CG) === 'sim';
+      } catch {
+        return false;
+      }
+    },
+    temGA = () => /^G-[A-Z0-9]{4,}$/.test(Regras.GA) && /^http/.test(location.protocol) && Loja.fora;
+  let ga = null;
+  function conta1() {
+    if (!temGA() || !aceitaG()) {
+      if (ga) self['ga-disable-' + Regras.GA] = true;
+      return;
+    }
+    self['ga-disable-' + Regras.GA] = false;
+    if (!ga) {
+      self.dataLayer = self.dataLayer || [];
+      ga = function () {
+        self.dataLayer.push(arguments);
+      };
+      ga('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'granted'
+      });
+      ga('js', new Date());
+      ga('config', Regras.GA, {
+        send_page_view: false,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+      });
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + Regras.GA;
+      document.head.append(s);
+    }
+    const r = X.rota() || 'inicio',
+      p = /^(m|c|t|p|l)-/.test(r) && !/^[mc]-/.test(r) ? r.split('-')[0] : /^[a-z0-9-]{1,40}$/i.test(r) ? r : 'outra';
+    ga('event', 'page_view', {
+      page_title: p,
+      page_location: location.origin + location.pathname + '?p=' + p,
+      page_referrer: ''
+    });
+  }
+  function tiraGA() {
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(c => /^_ga/.test(c)).forEach(c => {
+      const h = location.hostname.split('.');
+      for (let i = -1; i < h.length - 1; i++) document.cookie = c + '=;path=/;max-age=0' + (i < 0 ? '' : ';domain=' + h.slice(i).join('.'));
+    });
+  }
   let instala = null;
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -283,6 +335,8 @@ const Extras = (() => {
       }
       refresca();
       rede();
+      conta1();
+      addEventListener('hashchange', () => setTimeout(conta1));
       addEventListener('online', rede);
       addEventListener('offline', rede);
       addEventListener('hashchange', () => setTimeout(pagina));
@@ -290,8 +344,16 @@ const Extras = (() => {
     },
     vibra,
     faixa: () => novaV ? `<a class="nota-l espera" href="${APK}">Há uma atualização da app. Toca para descarregar.</a>` : '',
-    definicoes: () => (pode() ? `<section class="sec"><h2>Vibração</h2><label class="aceito" style="margin-top:8px"><input type="checkbox" data-vibra ${quer() ? 'checked' : ''}><span>Vibrar ao tocar nos botões principais</span></label></section>` : '') + `<section class="sec"><h2>Ajuda</h2><div class="acoes">${instalar()}<button class="btn" data-act="problema">Contar um problema</button>${/ Loja\b/.test(navigator.userAgent) ? '<a class="btn" href="https://play.google.com/store/apps/details?id=ao.turma.ass">Avaliar a app</a>' : ''}</div></section>`,
+    definicoes: () => (pode() ? `<section class="sec"><h2>Vibração</h2><label class="aceito" style="margin-top:8px"><input type="checkbox" data-vibra ${quer() ? 'checked' : ''}><span>Vibrar ao tocar nos botões principais</span></label></section>` : '') + (temGA() ? `<section class="sec"><h2>Estatísticas</h2><label class="aceito" style="margin-top:8px"><input type="checkbox" data-conta1 ${aceitaG() ? 'checked' : ''}><span>Ajudar a melhorar a app, contando as páginas abertas. Sem o teu nome e sem anúncios.</span></label></section>` : '') + `<section class="sec"><h2>Ajuda</h2><div class="acoes">${instalar()}<button class="btn" data-act="problema">Contar um problema</button>${/ Loja\b/.test(navigator.userAgent) ? '<a class="btn" href="https://play.google.com/store/apps/details?id=ao.turma.ass">Avaliar a app</a>' : ''}</div></section>`,
     muda(t) {
+      if ('conta1' in t.dataset) {
+        try {
+          localStorage.setItem(CG, t.checked ? 'sim' : 'nao');
+        } catch {}
+        conta1();
+        if (!t.checked) tiraGA();
+        return;
+      }
       if (!('vibra' in t.dataset)) return;
       try {
         localStorage.setItem(CV, t.checked ? 'sim' : 'nao');
