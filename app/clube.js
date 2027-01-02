@@ -46,6 +46,7 @@ const Clube = (() => {
     const d = dados();
     if (!d) return 0;
     if (m.startsWith('reg-')) return taxa();
+    if (m === 'pro') return Pro.valor();
     if (m === 'inscricao') return +d.inscricao || 0;
     if (m.startsWith('aula-')) return +d.avulsa || 0;
     const p = plano(u);
@@ -60,6 +61,7 @@ const Clube = (() => {
   function nomeI(u, m) {
     var _registos$find;
     if (eMes(m)) return mai(nomeM(m));
+    if (m === 'pro') return 'Turma Pro, uma vez';
     if (m === 'inscricao') return 'Inscrição';
     if (m.startsWith('aula-')) return 'Aula de ' + +m.slice(13) + ' de ' + MESES[+m.slice(10, 12) - 1];
     return (((_registos$find = registos(u).find(a => a.id === m.slice(9))) === null || _registos$find === void 0 ? void 0 : _registos$find.nome) || 'Atleta que já saiu') + (m.slice(4, 8) === ano() ? '' : ', ' + m.slice(4, 8));
@@ -115,6 +117,7 @@ const Clube = (() => {
       linhas().forEach(x => {
         if (x.atleta === u && x.estado === 'recusado' && !l.includes(x.mes)) l.push(x.mes);
       });
+      if (V.pro && Pro.valor() && !linha(u, 'pro') && !l.includes('pro')) l.unshift('pro');
       if (v) for (let i = 1; i <= (V.n || 1); i++) {
         const m = soma(agora(), i);
         if (!linha(u, m)) l.push(m);
@@ -184,7 +187,7 @@ const Clube = (() => {
       T = tr ? membros('treinador').map(lT) : membros('atleta').map(a => lA(a, m)),
       l = T.filter(a => V.f === 'falta' ? a.falta : V.f === 'env' ? a.env : true),
       c = T.filter(a => !a.falta && !a.env).length,
-      rec = linhas().filter(x => x.estado === 'pago' && (tr ? x.mes.startsWith('reg-' + ano()) : x.mes === m || x.mes.startsWith('aula-' + m) || x.mes === 'inscricao' && String(x.em || '').startsWith(m))).reduce((a, x) => a + x.valor, 0),
+      rec = linhas().filter(x => x.estado === 'pago' && (tr ? x.mes.startsWith('reg-' + ano()) : x.mes === m || x.mes.startsWith('aula-' + m) || (x.mes === 'inscricao' || x.mes === 'pro') && String(x.em || '').startsWith(m))).reduce((a, x) => a + x.valor, 0),
       fi = (k, t, n) => `<button data-act="pf" data-v="${k}" aria-pressed="${V.f === k}">${t}${n ? ` (${n})` : ''}</button>`;
     return `${taxa() ? `<div class="fil" role="group" aria-label="Quem paga"><button data-act="pg" data-v="a" aria-pressed="${!tr}">Atletas</button><button data-act="pg" data-v="t" aria-pressed="${tr}">Treinadores</button></div>` : ''}
  <div class="mes">${tr ? `<h2>${ano()}</h2>` : `<button class="ico" data-act="pmes" data-v="-1" aria-label="Mês anterior">${X.ic('volta')}</button><h2>${mai(nomeM(m, 1))}</h2><button class="ico vira" data-act="pmes" data-v="1" aria-label="Mês seguinte"${m >= soma(agora(), 12) ? ' disabled' : ''}>${X.ic('volta')}</button>`}</div>
@@ -200,7 +203,7 @@ const Clube = (() => {
       tr = g === 't',
       m = V.mes || agora(),
       p = plano(u),
-      it = tr ? [...new Set([...registos(u).map(r => chave(r.id)), ...linhas().filter(x => x.atleta === u && x.mes.startsWith('reg-')).map(x => x.mes)])] : [...new Set([...(preco(u, m) || linha(u, m) ? [m] : []), ...(+d.inscricao ? ['inscricao'] : []), ...linhas().filter(x => x.atleta === u && (x.mes.startsWith('aula-' + m) || x.estado === 'enviado')).map(x => x.mes)])],
+      it = tr ? [...new Set([...registos(u).map(r => chave(r.id)), ...linhas().filter(x => x.atleta === u && x.mes.startsWith('reg-')).map(x => x.mes)])] : [...new Set([...(preco(u, m) || linha(u, m) ? [m] : []), ...(+d.inscricao ? ['inscricao'] : []), ...(Pro.valor() || linha(u, 'pro') ? ['pro'] : []), ...linhas().filter(x => x.atleta === u && (x.mes.startsWith('aula-' + m) || x.estado === 'enviado')).map(x => x.mes)])],
       ab = it.filter(i => !linha(u, i) || linha(u, i).estado === 'recusado'),
       rs = [...new Set(linhas().filter(x => x.atleta === u && x.estado === 'enviado').map(x => x.recibo))],
       hoje = new Date().toLocaleDateString('sv');
@@ -226,6 +229,7 @@ const Clube = (() => {
   function faixa() {
     const n = porVer(),
       nota = t => `<a class="nota-l espera" href="#mensalidades">${t}</a>`;
+    if (adm() && !dados()) return nota('Falta pores os valores e as contas das mensalidades. Toca para começar.');
     if (n) return nota(`${n === 1 ? 'Um comprovativo' : n + ' comprovativos'} por confirmar`);
     if (adm() || !tem() || !membro(Loja.uid)) return '';
     const u = Loja.uid;
@@ -513,7 +517,7 @@ const Clube = (() => {
   const cartao = (p, x) => `<a class="ptc" href="#marca-${X.esc(p.id)}"${x ? ' tabindex="-1" aria-hidden="true"' : ''}>${logo(p, '')}<b>${X.esc(p.nome)}</b></a>`;
   function patros() {
     const l = lista();
-    if (!l.length) return '';
+    if (!l.length || Pro.pago() && !Loja.dono) return '';
     const a = l.length > 3;
     return `<section class="sec pats"><div class="entre"><h2>Patrocinadores</h2>${a ? `<button class="liga" data-act="ptpara">${parado ? 'Andar' : 'Parar'}</button>` : ''}</div>${a ? `<div class="passa${parado ? ' para' : ''}"><div style="--t:${l.length * 5}s">${l.map(p => cartao(p)).join('')}${l.map(p => cartao(p, 1)).join('')}</div></div>` : `<div class="patr">${l.map(p => cartao(p)).join('')}</div>`}</section>`;
   }
@@ -858,6 +862,11 @@ const Clube = (() => {
   };
   return {
     A,
+    compra(m) {
+      V.pro = 1;
+      V.sel = new Set([m]);
+      X.vai('mensalidades');
+    },
     vReg,
     tranca,
     fechadoV,

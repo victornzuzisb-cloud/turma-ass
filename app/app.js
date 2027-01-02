@@ -442,6 +442,7 @@
     var _$;
     fecha();
     para();
+    if (!loja && Pro.fechada(m) && !NOSSOS.some(n => n[0] === id)) return vai('m-' + m.id);
     const k = m && !loja ? m.v.findIndex(v => v[1] === id) : -1;
     $('#cinema').innerHTML = `<div><div class="entre"><b>${esc(titulo)}</b><button class="ico" data-act="fecha" aria-label="Fechar">${ic('x')}</button></div>${k >= 0 && m.v.length > 1 ? `<div class="corre escolha" role="group" aria-label="Vídeos desta manobra">${m.v.map(([c, i], j) => `<button data-act="ctroca" data-v="${m.id}|${j}" aria-current="${j === k}">${foto(i, 0)}<small>${CANAL[c]}</small></button>`).join('')}</div>` : ''}${tela(id, titulo, loja)}${comandos}<p class="credito" id="ccred">${canal ? `Vídeo de ${esc(canal)}` : ''}</p><div class="pe-l">${k >= 0 ? bGuarda(m, k, '') : ''}${podeCheio() ? `<button data-act="cheio">${ic('cheio')}Ecrã inteiro</button>` : ''}</div>${m && expl ? `<div class="expl"><h2 class="gr">${esc(m.nome)}</h2><p style="margin-top:6px;font-size:18px">${esc(diz(m) || '')}</p>${explica(m)}<a class="btn cheio" data-act="fecha" href="#m-${m.id}">Abrir a página da manobra</a></div>` : ''}</div>`;
     $('#cinema').classList.toggle('com', !!m && expl);
@@ -464,7 +465,7 @@
     vai = h => {
       location.hash = h;
     };
-  const cartao = (m, selo) => `<a class="trq" href="#m-${m.id}">${foto(m.v[0][1], 1, U.ap[m.id] ? '<span class="selo">Já consigo</span>' : selo ? `<span class="selo">${selo}</span>` : '')}<span class="nome">${esc(m.nome)}</span>${diz(m) ? `<span class="diz">${esc(diz(m))}</span>` : ''}<span class="tags">${m.nv === null ? '' : `<span class="tag n${m.nv}">${NIVEIS[m.nv]}</span>`}${etiquetas(m).slice(0, 2).map(t => `<span class="tag">${t}</span>`).join('')}</span></a>`;
+  const cartao = (m, selo) => `<a class="trq" href="#m-${m.id}">${foto(m.v[0][1], !Pro.fechada(m), Pro.fechada(m) ? `<span class="selo spro">${Clube.cadeado}Pro</span>` : U.ap[m.id] ? '<span class="selo">Já consigo</span>' : selo ? `<span class="selo">${selo}</span>` : '')}<span class="nome">${esc(m.nome)}</span>${diz(m) ? `<span class="diz">${esc(diz(m))}</span>` : ''}<span class="tags">${m.nv === null ? '' : `<span class="tag n${m.nv}">${NIVEIS[m.nv]}</span>`}${etiquetas(m).slice(0, 2).map(t => `<span class="tag">${t}</span>`).join('')}</span></a>`;
   const cab = (t, dir = '') => `<div class="cab"><button class="ico" data-act="voltar" aria-label="Voltar">${ic('volta')}</button><b>${esc(t)}</b>${dir || `<a class="ico" href="#procurar" aria-label="Procurar" style="color:inherit">${ic('lupa')}</a>`}</div>`;
   const prova = () => PROVAS.find(p => p.k === U.prova) || PROVAS[1],
     SL = PROVAS[1];
@@ -676,7 +677,7 @@
   const CORES = [['claro', 'Claro', 'A principal'], ['escuro', 'Escuro', ''], ['noite', 'Noite', 'Com foto']],
     cor = () => document.documentElement.dataset.cor || 'claro';
   const vDefinicoes = () => cab('Definições') + `<div style="padding-top:20px"><h1 tabindex="-1">Definições</h1></div><section class="sec" style="margin-top:20px"><h2 id="tcor">Cor da app</h2><div class="cores" role="radiogroup" aria-labelledby="tcor">${CORES.map(([k, n, x]) => `<button role="radio" data-act="cor" data-v="${k}" aria-checked="${k === cor()}"><span class="am" data-cor="${k}" aria-hidden="true"><span class="a"></span><span class="m"><i></i><i></i></span><span class="f"></span></span><b>${n}</b><small>${x}</small></button>`).join('')}</div></section>${Extras.definicoes()}`;
-  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[...(Clube.tem() && !Loja.dono ? [['mensalidades', 'Mensalidades']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
+  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[...(Clube.tem() && !Loja.dono ? [['mensalidades', 'Mensalidades']] : []), ...(Pro.limita() ? [['pro', 'Turma Pro']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
   const diaDe = q => /^\d{4}-\d\d-\d\d$/.test(q) ? q : hoje(new Date(q)),
     quandoF = q => {
       const d = diaDe(q),
@@ -855,6 +856,7 @@
       m = seguintes(P)[0];
     return cab('Prova') + `<div class="painel dp"><h1 tabindex="-1">${P.t}</h1><div class="entre" style="margin-top:8px"><b>${NIVEIS[n]}</b><span>${f} de ${l.length} obrigatórias</span></div>${cones(l, m)}<nav class="topicos" aria-label="Desta prova">${[['lista', 'Lista obrigatória'], ['treino', 'Treino'], ['regras', P.rg || 'Regras do slalom clássico']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav></div>
  ${m ? proxima(m, l, n) : ''}
+ ${Pro.sugere(P)}
  <section class="sec"><h2>Todas as manobras</h2><p class="sub">${B.length}, todas com vídeo.</p><div class="grupos">${C.map(([f, t,, p]) => `<a href="#c-${f}">${foto((pega(p) || MN.find(m => m.fam === f)).v[0][1], 0)}<b>${t}</b><small>${MN.filter(m => m.fam === f).length} manobras</small></a>`).join('')}${P.mais ? [P.pre, P.mais].filter(Boolean).map(x => `<a href="#procurar" data-act="maisprova" data-v="${x === P.pre ? 'pre' : 'mais'}">${foto(x[4], 0)}<b>${x[0]}</b><small>${x[1]}</small></a>`).join('') : `<a href="#procurar" data-act="combos">${foto(COMBO, 0)}<b>Combos</b><small>Sequências em vídeo</small></a>`}</div></section>`;
   }
   let LV = {
@@ -1040,6 +1042,8 @@
     });
     return l;
   };
+  const TOPOE = (t, x) => `<header class="topoe"><div class="mk"><img src="img/icone.png" width="44" height="44" alt=""><b>Turma Skating ASS</b></div><h1 tabindex="-1">${t}</h1><p>${x}</p></header>`;
+  const CARTAO = (sou, nome, resto) => `<section class="cx bl"><div>${sou}</div><div class="idf"><div class="ffo"><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div><div class="fno"><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(nome)}"></div></div>${resto}</section>`;
   const SOU = {
       atleta: ['Atleta', 'Aprendo e treino'],
       treinador: ['Treinador', 'Dou aulas']
@@ -1048,8 +1052,7 @@
       atleta: 'O treinador aceita-te na turma.',
       treinador: 'O administrador confirma primeiro que és treinador.'
     };
-  const escolheSou = () => `<div class="segm sou" role="group" aria-label="És atleta ou treinador?">${Object.entries(SOU).map(([k, [t, x]]) => `<button type="button" data-act="sou" data-v="${k}" aria-pressed="${NC.pede === k}">${t}<small>${x}</small></button>`).join('')}</div><p class="sub" id="soux" aria-live="polite">${SOUX[NC.pede] || ''}</p>`,
-    BL = (t, h) => `<section class="cx bl"><h2>${t}</h2>${h}</section>`;
+  const escolheSou = () => `<div class="segm sou" role="group" aria-label="És atleta ou treinador?">${Object.entries(SOU).map(([k, [t, x]]) => `<button type="button" data-act="sou" data-v="${k}" aria-pressed="${NC.pede === k}">${ic(k === 'atleta' ? 'p' + PROVAS[0].k : 'apito')}<span>${t}<small>${x}</small></span></button>`).join('')}</div><p class="sub" id="soux" aria-live="polite">${SOUX[NC.pede] || ''}</p>`;
   const GOOGLE = () => Nuvem.google.tem || Nuvem.google.apple ? `<div class="comgoogle">${Nuvem.google.tem ? `<button type="button" class="btn" data-act="google"><svg class="goo" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>` : ''}${Nuvem.google.apple ? `<button type="button" class="btn maca" data-act="google" data-v="apple"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.37 12.78c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.02 2.28-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.74-4.14zM13.79 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.27.68-3.01 1.55-.66.76-1.24 1.99-1.08 3.16 1.14.09 2.31-.58 3.03-1.44z"/></svg>Continuar com a Apple</button>` : ''}<p class="err" id="gerr" role="alert"></p><p class="ou"><span>ou com o teu email</span></p></div>` : '';
   const incompleta = () => {
     const m = Loja.naNuvem && eueu();
@@ -1058,8 +1061,8 @@
   function vCompleta() {
     const m = eueu(),
       g = CT.l.find(c => c.id === CT.ativa);
-    return `<div class="entrada cria"><header><img src="img/icone.png" width="56" height="56" alt=""><div><h1 tabindex="-1">Falta pouco</h1><p class="sub">Entraste com ${esc(m.email || (g === null || g === void 0 ? void 0 : g.email) || '')}</p></div></header>
- <form class="form" data-form="completa" novalidate>${BL('És atleta ou treinador?', escolheSou())}${BL('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(m.nome || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`)}${BL('Telefone', TELEFONE(m.pais || 'AO', ''))}
+    return `<div class="entrada nova cria">${TOPOE('Falta pouco', `Entraste com ${esc(m.email || (g === null || g === void 0 ? void 0 : g.email) || '')}`)}
+ <form class="form" data-form="completa" novalidate>${CARTAO(escolheSou(), m.nome || '', TELEFONE(m.pais || 'AO', ''))}
  <div class="bl acb">${Regras.caixa()}</div><p class="err" id="kerr" role="alert"></p><button class="btn go">Acabar a conta</button><button type="button" class="btn" data-act="trocaconta">Sair</button></form>
  <p class="credito">O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.</p></div>`;
   }
@@ -1186,12 +1189,13 @@
     if (Nuvem.ligada && incompleta()) return vCompleta();
     const m = NC.m || (CT.l.some(c => c.nuvem) ? 'entra' : 'cria'),
       cria = m === 'cria',
-      l = CT.l,
-      bl = (t, h) => `<section class="cx bl"><h2>${t}</h2>${h}</section>`;
-    return `<div class="entrada${cria ? ' cria' : ''}"><header><img src="img/icone.png" width="56" height="56" alt=""><div><h1 tabindex="-1">${cria ? 'Criar conta' : 'Entrar'}</h1><p class="sub">${cria ? 'Já tens conta?' : 'Ainda não tens conta?'} <button type="button" class="liga" data-act="modoconta" data-v="${cria ? 'entra' : 'cria'}">${cria ? 'Entrar' : 'Criar conta'}</button></p></div></header>
- <form class="form" data-form="entrada" data-m="${m}" novalidate>${GOOGLE()}${cria ? bl('És atleta ou treinador?', `${escolheSou()}`) + bl('Quem és', `<div><label for="kn">Nome completo</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(NC.nome || ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || '')}"></div><div><span class="rot">Foto de meio corpo</span>${Treinador.fotoConta()}<p class="err" id="aterr" role="alert"></p></div>`) + bl('Contactos', CONTACTOS('AO', '', NC.email || '')) + bl('Para entrares na app', PASSE('kp', 'Palavra-passe', 'new-password') + '<p class="sub">Oito letras ou números, ou mais. Guarda-a bem.</p>') : bl('A tua conta', `<div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}`)}
+      l = CT.l;
+    const aba = (k, t) => m === k ? `<span aria-current="true">${t}</span>` : `<button type="button" data-act="modoconta" data-v="${k}">${t}</button>`;
+    return `<div class="entrada nova${cria ? ' cria' : ''}">${TOPOE(cria ? 'Criar conta' : 'Entrar', cria ? 'Treina, regista o teu progresso e acompanha a turma.' : 'Bem-vindo de volta à turma.')}<div id="novav">${Extras.novidade()}</div>
+ <div class="abas2">${aba('entra', 'Entrar')}${aba('cria', 'Criar conta')}</div>
+ <form class="form" data-form="entrada" data-m="${m}" novalidate>${GOOGLE()}${cria ? CARTAO(escolheSou(), ((_l$find = l.find(c => !c.nuvem)) === null || _l$find === void 0 ? void 0 : _l$find.nome) || NC.nome || '', CONTACTOS('AO', '', NC.email || '') + `<div>${PASSE('kp', 'Palavra-passe', 'new-password')}<p class="sub">Pelo menos oito letras ou números.</p></div>`) : `<section class="cx bl"><div><label for="ke">Email</label><input id="ke" type="email" inputmode="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(NC.email || '')}"></div>${PASSE('kp', 'Palavra-passe', 'current-password')}</section>`}
  ${cria ? `<div class="bl acb">${Regras.caixa()}</div>` : ''}<p class="err" id="kerr" role="alert"></p><button class="btn go">${cria ? 'Criar conta' : 'Entrar'}</button></form>
- <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? O administrador da turma pode dar-te uma nova.'}</p>
+ <p class="credito">${cria ? 'O nome e a foto aparecem a quem está na turma. O telefone e o email só o administrador os vê. Se tens menos de 18 anos, pede primeiro a quem é responsável por ti.' : 'Esqueceste a palavra-passe? O administrador da turma pode dar-te uma nova.'}</p>${Extras.versao()}
  ${l.length ? `<section class="sec" style="width:100%;text-align:left"><h2>Neste telefone</h2><ul class="contas">${l.map(c => `<li><button data-act="entra" data-v="${c.id}">${avatar(c.nome, '', c.nuvem ? lê('turma-ass-ret-' + c.id, '') : Social.foto(c.id))}<span><b>${esc(c.nome)}</b><small>${c.nuvem ? 'Conta da turma' : 'Só neste telefone'}</small></span>${ic('seta')}</button></li>`).join('')}</ul></section>` : ''}</div>`;
   }
   async function entrar(f) {
@@ -1420,6 +1424,7 @@
  ${dica(m)}<section class="sec"><h2 style="margin-bottom:12px">Como se faz</h2>${ant ? antesDe(ant) : ''}${x !== null && x !== void 0 && x.como ? `<div class="cx"><ol class="nums" style="margin:0">${x.como.map(p => `<li>${p}</li>`).join('')}</ol></div><div class="cx erros"><h3>${ic('aviso')}Erros comuns</h3><ul class="pontos" style="margin-top:6px">${x.erros.map(p => `<li>${p}</li>`).join('')}</ul></div><p class="credito">${d ? 'Desenho e texto' : 'Texto'} à espera da revisão do treinador.</p>` : `<div class="cx"><p>Os passos ainda não estão escritos. Vê o vídeo em câmara lenta e aponta ${ant === undefined ? 'nas tuas notas' : 'em baixo'} o que reparaste.</p></div>`}</section>`;
   }
   function vManobra(m, k = 0) {
+    if (Pro.fechada(m)) return Pro.ficha(m, diz(m), foto(m.v[0][1], 0));
     const x = m.tx,
       ok = U.ap[m.id],
       [c, id] = m.v[k],
@@ -1483,7 +1488,7 @@
  ${Social.bio() ? `<p class="ptxt" style="margin-bottom:14px">${esc(Social.bio())}</p>` : ''}${U.nome ? `<div class="acoes" style="margin:0 0 6px"><button class="btn go" data-act="nome">Editar perfil</button><a class="btn" href="#s-${esc(Loja.uid)}">As minhas partilhas</a></div>` : ''}
  ${Loja.espera ? Loja.naNuvem && ((_eueu3 = eueu()) === null || _eueu3 === void 0 ? void 0 : _eueu3.pede) === 'treinador' ? ESPERA.replace('que o treinador a aceite', 'que o administrador confirme que és treinador') : ESPERA : ''}${cartaoCriador()}
  ${Conquistas.faixa()}
- <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'País, telefone e email') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
+ <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Pro.menu(lk)}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'País, telefone e email') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
  <section class="sec cx"><div class="entre"><h2>As tuas semanas</h2><b>${seguidas()} seguida${lig(seguidas())}</b></div><div class="sems" role="img" aria-label="Dias patinados nas últimas oito semanas: ${s.join(', ')}">${s.map(n => `<i class="s${Math.min(n, 3)}"></i>`).join('')}</div><p class="sub">${U.dias.length} dia${lig(U.dias.length)} de patins registado${lig(U.dias.length)}. A última caixa é esta semana.</p>${U.dias.includes(hoje()) ? '<button class="link" data-act="patinei">Afinal hoje não patinei</button>' : '<button class="btn go cheio" style="margin-top:12px" data-act="patinei">Patinei hoje</button>'}</section>
  <p class="credito" style="margin-top:20px">${Loja.naNuvem ? 'O teu progresso e as notas ficam neste telefone e na tua conta. Os vídeos guardados ficam só no telefone.' : 'O teu progresso, as notas e os vídeos guardados ficam só neste telefone.'} Os vídeos pertencem aos canais do YouTube indicados em cada um.</p>${self.TURMA_VERSAO ? `<p class="credito">App do telefone, versão ${esc(self.TURMA_VERSAO)}</p>` : ''}`;
   }
@@ -1497,7 +1502,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=9038ab2d3c';
+    s.src = 'videos.js?v=d829861308';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1560,6 +1565,9 @@
       aba = 'perfil';
     } else if (r === 'regras-uso' || r === 'privacidade') {
       h = Regras.vista(r === 'regras-uso' ? 'uso' : 'priv');
+      aba = 'perfil';
+    } else if (r === 'pro') {
+      h = Pro.vista();
       aba = 'perfil';
     } else if (r === 'definicoes') {
       h = vDefinicoes();
@@ -1850,6 +1858,7 @@
     },
     favorito(v, b) {
       const t = U.fav.includes(v);
+      if (!t && !Pro.cabe('fav', U.fav.length)) return;
       U.fav = t ? U.fav.filter(x => x !== v) : [...U.fav, v];
       guarda();
       $('svg', b).style.fill = t ? 'none' : 'currentColor';
@@ -1880,6 +1889,7 @@
         id = m.v[k][1],
         j = U.clipes.findIndex(c => c.m === i && c.u && idYT(c.u) === id);
       if (j >= 0) return A.tiraclipe(U.clipes[j].id);
+      if (!Pro.cabe('clipe', U.clipes.length)) return;
       U.clipes.unshift({
         id: Date.now(),
         u: 'https://youtu.be/' + id,
@@ -1891,6 +1901,7 @@
       aviso('Vídeo guardado.', 'Ver guardados', () => vai('clipes'));
     },
     novoclipe(v) {
+      if (!Pro.cabe('clipe', U.clipes.length)) return;
       const m = POR[v];
       CL = null;
       folha(topoF('Guardar vídeo do telefone') + `<form class="form" data-form="clipe" data-m="${v || ''}" style="margin-top:12px"><label for="cfv" class="largar" id="cfl">${ic('clipe')}<b>Escolher ou filmar vídeo</b></label><input type="file" id="cfv" accept="video/*" class="so-leitor"><div><label for="ct">Que nome lhe dás?</label><input id="ct" value="${m ? esc(m.nome) : ''}" maxlength="80" placeholder="Opcional"></div><p class="err" id="cerr" role="alert"></p><p class="sub">Fica só neste telefone e só tu o vês.</p><button class="btn go">Guardar vídeo</button></form>`);
@@ -2418,7 +2429,7 @@
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'treinar' || b.dataset.act === 'ir') navs++;
-    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
+    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Pro.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
   });
   document.addEventListener('input', e => {
     const t = e.target;
@@ -2457,6 +2468,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target.dataset.form;
+    if (f === 'ppro') return Pro.guarda(e.target);
     if (Clube.envia(f, e.target)) return;
     if (f === 'entrada') return entrar(e.target);
     if (f === 'completa') return completar(e.target);
@@ -2647,6 +2659,29 @@
     prova,
     obrig: () => obrig(prova()),
     lista: n => lista(n, prova())
+  });
+  Pro.liga({
+    $,
+    esc,
+    ic,
+    num,
+    cab,
+    folha,
+    topoF,
+    fecha,
+    aviso,
+    manter,
+    rota,
+    vai,
+    MN,
+    PROVAS,
+    obrig,
+    U,
+    pega,
+    seguintes,
+    manobrasDe,
+    etiquetas,
+    foto
   });
   Clube.liga({
     $,

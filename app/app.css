@@ -5260,6 +5260,381 @@ label.btn:focus-within {
   height: 52px;
 }
 
+.nova {
+  text-align: left;
+  gap: 0;
+  padding-top: 0;
+  display: block;
+}
+
+.nova .topoe {
+  background: var(--red);
+  color: #fff;
+  border-radius: 0 0 24px 24px;
+  width: auto;
+  margin: 0 -16px;
+  padding: 20px 20px 58px;
+  display: block;
+}
+
+.topoe .mk {
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  display: flex;
+}
+
+.nova .topoe img {
+  border-radius: 12px;
+}
+
+.nova .topoe h1 {
+  color: #fff;
+  margin: 16px 0 2px;
+  font-size: 30px;
+}
+
+.topoe p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.nova .topoe {
+  width: auto;
+}
+
+.entrada.nova {
+  max-width: 420px;
+}
+
+.nova .abas2 {
+  width: 100%;
+}
+
+.abas2 {
+  background: var(--card);
+  border-radius: 14px;
+  gap: 4px;
+  margin: -36px 0 12px;
+  padding: 4px;
+  display: flex;
+  position: relative;
+  box-shadow: 0 2px 10px #1c1e2326;
+}
+
+.abas2 > * {
+  min-height: 44px;
+  color: var(--mute);
+  border-radius: 10px;
+  flex: 1;
+  place-items: center;
+  font-weight: 700;
+  display: grid;
+}
+
+.abas2 > span {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.nova .form {
+  margin-top: 0;
+}
+
+.nova .bl {
+  gap: 12px;
+  padding: 16px;
+}
+
+.nova label, .nova .rot {
+  font-size: 15px;
+}
+
+.nova .sou {
+  background: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0;
+  display: grid;
+}
+
+.nova .sou button {
+  text-align: left;
+  background: var(--campo);
+  min-height: 56px;
+  color: var(--ink);
+  border: 1px solid #858b96;
+  border-radius: 12px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  display: flex;
+}
+
+.nova .sou button svg {
+  width: 24px;
+  height: 24px;
+  color: var(--ativo);
+  flex: none;
+}
+
+.nova .sou button[aria-pressed="true"] {
+  border-color: var(--ativo);
+  box-shadow: inset 0 0 0 1px var(--ativo);
+}
+
+.nova .sou small {
+  color: var(--mute);
+  opacity: 1;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+#soux {
+  margin-top: 6px;
+}
+
+.idf {
+  gap: 12px;
+  display: grid;
+}
+
+.nova .afv:not(.tem-canvas) {
+  gap: 12px;
+}
+
+.nova .afv .retrato.vazio {
+  border-width: 1px;
+  border-radius: 12px;
+  width: 60px;
+}
+
+.nova .afv .retrato.vazio svg {
+  width: 28px;
+  height: 28px;
+}
+
+.nova .afv .aj .sub {
+  font-size: 14px;
+}
+
+.nova .passe {
+  position: relative;
+}
+
+.nova .passe input {
+  padding-right: 66px;
+}
+
+.nova .passe .btn {
+  min-height: 0;
+  color: var(--ativo);
+  box-shadow: none;
+  background: none;
+  padding: 0 14px;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 2px;
+}
+
+.nova .passe + .sub, .nova div > .sub {
+  font-size: 14px;
+}
+
+.nova .go {
+  width: 100%;
+}
+
+.nova .credito {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.vers {
+  color: var(--mute);
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+
+#novav .nota-l {
+  margin: -44px 0 48px;
+  position: relative;
+}
+
+.nova .sou button[aria-pressed="true"] {
+  background: var(--campo) !important;
+  color: var(--ink) !important;
+}
+
+.nova .sou button[aria-pressed="true"] small {
+  color: var(--mute);
+}
+
+.ptopo {
+  color: #fff;
+  background: linear-gradient(#14171c66, #14171c00 35%, #14171ce6 78%, #14171c), url("img/topo.jpg") 46% 30% / cover;
+  align-items: flex-end;
+  min-height: 270px;
+  margin: 0 -16px;
+  padding: 16px 20px;
+  display: flex;
+  position: relative;
+}
+
+.ptopo .ico {
+  color: #fff;
+  background: #14171cb3;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.ptopo h1 {
+  color: #fff;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.ptopo p {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+
+.ptopo .pg1 {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ptab {
+  border-collapse: collapse;
+  background: var(--card);
+  border-radius: 16px;
+  width: 100%;
+  margin: 14px 0;
+  font-size: 15px;
+}
+
+.ptab th, .ptab td {
+  text-align: center;
+  vertical-align: middle;
+  padding: 11px 6px;
+}
+
+.ptab tbody th {
+  text-align: left;
+  padding-left: 14px;
+  font-weight: 400;
+}
+
+.ptab tbody tr {
+  border-top: 1px solid var(--alto);
+}
+
+.ptab td:last-child, .ptab thead th:last-child {
+  color: var(--claro);
+  padding-right: 12px;
+  font-weight: 700;
+}
+
+.ptab svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  width: 22px;
+  height: 22px;
+}
+
+.ptab .nao {
+  color: var(--mute);
+}
+
+.pbt {
+  justify-items: center;
+  gap: 0;
+  line-height: 1.25;
+  display: grid;
+}
+
+.pbt small {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pct {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.pct .link + .link {
+  margin-left: 18px;
+}
+
+.pok {
+  background: var(--card);
+  text-align: center;
+  border-radius: 14px;
+  padding: 14px;
+  font-weight: 700;
+}
+
+.ppre {
+  gap: 10px;
+  display: grid;
+}
+
+.pfec {
+  border-radius: 16px;
+  margin-top: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.pfec .foto {
+  width: 100%;
+  display: block;
+}
+
+.pfec:after {
+  content: "";
+  background: #14171c99;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.pfec .cdd {
+  z-index: 1;
+  stroke: #fff;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.spro {
+  align-items: center;
+  gap: 4px;
+  display: inline-flex;
+  color: #fff !important;
+  background: #14171c !important;
+}
+
+.spro .cdd {
+  stroke: #fff;
+  width: 16px;
+  height: 16px;
+}
+
 #nova {
   left: 12px;
   right: 12px;
@@ -5326,4 +5701,4 @@ html.preso body {
   overflow: hidden;
 }
 
-.bl .afv:has(canvas){display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px}.bl .afv:has(canvas) .aj{display:contents}.bl .afv:has(canvas) .aj>.sub,.bl .afv:has(canvas) .acoes{grid-column:1/-1;margin-top:10px}
+.bl .afv:has(canvas){display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px}.bl .afv:has(canvas) .aj{display:contents}.bl .afv:has(canvas) .aj>.sub,.bl .afv:has(canvas) .acoes{grid-column:1/-1;margin-top:10px}.nova .afv:not(:has(canvas)){gap:12px}

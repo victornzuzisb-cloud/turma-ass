@@ -316,10 +316,12 @@ const Extras = (() => {
       const v = await r.json();
       if (Number(v.num) > self.TURMA_NUM && !novaV) {
         novaV = String(v.nome || '');
-        if (X.rota() === 'inicio') X.manter();
+        const c = document.querySelector('#novav');
+        if (c) c.innerHTML = nova();else if (X.rota() === 'inicio') X.manter();
       }
     } catch {}
   }
+  const nova = () => novaV ? `<a class="nota-l espera" href="${APK}">Há uma atualização da app. Toca para descarregar.</a>` : '';
   return {
     liga(x) {
       X = x;
@@ -343,7 +345,9 @@ const Extras = (() => {
       addEventListener('hashchange', () => setTimeout(entrega, 60));
     },
     vibra,
-    faixa: () => novaV ? `<a class="nota-l espera" href="${APK}">Há uma atualização da app. Toca para descarregar.</a>` : '',
+    faixa: nova,
+    novidade: nova,
+    versao: () => self.TURMA_VERSAO ? `<p class="vers">Versão ${self.TURMA_VERSAO}${self.TURMA_NUM ? `, atualização ${self.TURMA_NUM}` : ''}</p>` : '',
     definicoes: () => (pode() ? `<section class="sec"><h2>Vibração</h2><label class="aceito" style="margin-top:8px"><input type="checkbox" data-vibra ${quer() ? 'checked' : ''}><span>Vibrar ao tocar nos botões principais</span></label></section>` : '') + (temGA() ? `<section class="sec"><h2>Estatísticas</h2><label class="aceito" style="margin-top:8px"><input type="checkbox" data-conta1 ${aceitaG() ? 'checked' : ''}><span>Ajudar a melhorar a app, contando as páginas abertas. Sem o teu nome e sem anúncios.</span></label></section>` : '') + `<section class="sec"><h2>Ajuda</h2><div class="acoes">${instalar()}<button class="btn" data-act="problema">Contar um problema</button>${/ Loja\b/.test(navigator.userAgent) ? '<a class="btn" href="https://play.google.com/store/apps/details?id=ao.turma.ass">Avaliar a app</a>' : ''}</div></section>`,
     muda(t) {
       if ('conta1' in t.dataset) {
