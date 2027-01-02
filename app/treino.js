@@ -119,11 +119,11 @@ const Treino = (() => {
     const a = Loja.naNuvem && Nuvem.aval;
     if (!a) return '';
     const l = diasT();
-    return `<section class="sec"><div class="entre"><h2>Avaliações do treinador</h2>${l.length > 2 ? '<a class="link" href="#avaliacoes">Ver todos os dias</a>' : ''}</div><p class="sub">${a.de ? `Feitas por ${X.esc(a.de)}. ` : ''}Só o treinador as muda.</p>${l.slice(0, 2).map(diaV).join('') || '<p class="cx" style="margin-top:12px">Ainda não tens avaliações. Aparecem aqui depois do treino.</p>'}</section>`;
+    return `<section class="sec"><div class="entre"><h2>Avaliações do treinador</h2>${l.length > 2 || Aval.meu() ? `<a class="link" href="#avaliacoes">${Aval.meu() ? 'Ver tudo e as provas' : 'Ver todos os dias'}</a>` : ''}</div><p class="sub">${a.de ? `Feitas por ${X.esc(a.de)}. ` : ''}Só o treinador as muda.</p>${l.slice(0, 2).map(diaV).join('') || '<p class="cx" style="margin-top:12px">Ainda não tens avaliações. Aparecem aqui depois do treino.</p>'}</section>`;
   }
   const vAval = () => {
     const l = diasT();
-    return X.cab('Avaliações') + `<div style="padding-top:20px"><h1 tabindex="-1">Avaliações do treinador</h1><p class="sub">Dia a dia, do mais recente para o mais antigo.</p></div>${l.slice(0, 120).map(diaV).join('') || '<p class="cx" style="margin-top:12px">Ainda não tens avaliações.</p>'}`;
+    return X.cab('Avaliações') + `<div style="padding-top:20px"><h1 tabindex="-1">Avaliações do treinador</h1><p class="sub">Dia a dia, do mais recente para o mais antigo.</p></div>${Aval.meu()}${l.length ? '<h2 style="margin-top:26px">Manobras, dia a dia</h2>' : ''}${l.slice(0, 120).map(diaV).join('') || (Aval.meu() ? '' : '<p class="cx" style="margin-top:12px">Ainda não tens avaliações.</p>')}`;
   };
   const vale = m => {
     const o = OFICIAL[m.nome];
@@ -170,13 +170,20 @@ const Treino = (() => {
       var _X$U$qt;
       return ((_X$U$qt = X.U.qt) === null || _X$U$qt === void 0 ? void 0 : _X$U$qt[m]) || ALVO;
     },
-    nova = (m, a) => ({
+    nova = (m, a, p) => ({
       m,
       n: 0,
       alvo: a || quer(m),
       q: null,
-      lado: 0
-    });
+      lado: {
+        E: 1,
+        D: 2
+      }[p] || 0
+    }),
+    PE = {
+      D: 'pé direito',
+      E: 'pé esquerdo'
+    };
   const int = (v, a, b, d) => Number.isInteger(+v) && +v >= a && +v <= b ? +v : d,
     exs = l => (Array.isArray(l) ? l : []).filter(e => X.POR[e === null || e === void 0 ? void 0 : e.m]).slice(0, 40).map(e => ({
       m: e.m,
@@ -218,10 +225,13 @@ const Treino = (() => {
     return l.length ? {
       q: p.q,
       l,
+      pe: PE[p.pe] ? p.pe : '',
       feito: hist().some(t => t.pl === p.q)
     } : null;
   }
   function começa(l, o = {}) {
+    var _o$pe, _mandado;
+    if (!o.at) (_o$pe = o.pe) !== null && _o$pe !== void 0 ? _o$pe : o.pe = (_mandado = mandado()) === null || _mandado === void 0 ? void 0 : _mandado.pe;
     X.U.treino = {
       ini: Date.now(),
       ult: Date.now(),
@@ -229,11 +239,17 @@ const Treino = (() => {
       ...(o.at ? {
         g: Object.fromEntries(o.at.map(a => [a.id, {
           nome: a.nome,
-          l: l.map(([m, n]) => nova(m, n))
+          ...(a.lat ? {
+            pe: a.lat
+          } : {}),
+          l: l.map(([m, n]) => nova(m, n, a.lat))
         }])),
         v: o.at[0].id
       } : {
-        l: l.map(([m, n]) => nova(m, n))
+        l: l.map(([m, n]) => nova(m, n, o.pe)),
+        ...(o.pe ? {
+          pe: o.pe
+        } : {})
       }),
       ...(o.pl ? {
         pl: o.pl
@@ -260,7 +276,7 @@ const Treino = (() => {
     return `<article class="cx ex" data-i="${i}"><div class="entre"><h3>${X.esc(m.nome)}</h3><span class="mexe"><button class="ico" data-act="tvideo" data-v="${m.id}" aria-label="Ver o vídeo de ${X.esc(m.nome)}">${X.ic('clipe')}</button>${fx ? '' : `<button class="ico" data-act="ttira" data-v="${i}" aria-label="Tirar ${X.esc(m.nome)}">${X.ic('x')}</button>`}</span></div>
  <div class="conta"><button class="btn" data-act="tmais" data-v="${i}|-1" aria-label="Menos uma passagem"${e.n ? '' : ' disabled'}>−1</button><p aria-live="polite" class="${ok ? 'cumpriu' : ''}"><b>${e.n}</b> de ${e.alvo}</p><button class="btn go" data-act="tmais" data-v="${i}|1" aria-label="Mais uma passagem">+1</button><button class="btn go" data-act="tmais" data-v="${i}|5" aria-label="Mais cinco passagens">+5</button></div>
  ${e.n ? `<div class="segm" role="group" aria-label="Como saiu">${QUAL.map((t, k) => `<button data-act="tqual" data-v="${i}|${k}" aria-pressed="${e.q === k}">${t}</button>`).join('')}</div>` : ''}
- <div class="opcoes"><label>Lado<select data-tl="${i}">${LADOS.map((t, k) => `<option value="${k}"${k === e.lado ? ' selected' : ''}>${t}</option>`).join('')}</select></label>${fx ? `<p class="sub">O treinador pediu ${passagens(e.alvo)}.</p>` : `<label>Objetivo<select data-ta="${i}">${op.map(k => `<option value="${k}"${k === e.alvo ? ' selected' : ''}>${k} passagens</option>`).join('')}</select></label>`}</div></article>`;
+ <div class="opcoes"><label>Pé<select data-tl="${i}">${LADOS.map((t, k) => `<option value="${k}"${k === e.lado ? ' selected' : ''}>${t}</option>`).join('')}</select></label>${fx ? `<p class="sub">O treinador pediu ${passagens(e.alvo)}.</p>` : `<label>Objetivo<select data-ta="${i}">${op.map(k => `<option value="${k}"${k === e.alvo ? ' selected' : ''}>${k} passagens</option>`).join('')}</select></label>`}</div></article>`;
   };
   const comCones = t => !t.l.length || t.l.some(e => {
     var _X$POR$e$m;
@@ -273,13 +289,13 @@ const Treino = (() => {
   };
   const feitosV = () => `${cumpre(doT())} de ${doT().length} objetivos`;
   function aDecorrer() {
-    var _t$g$t$v2;
+    var _t$g$t$v2, _t$g$t$v3;
     const t = T(),
       l = doT();
-    return `<div class="placar"><div class="entre"><div><h1 tabindex="-1">${t.g ? 'Treino com atletas' : 'Treino a decorrer'}</h1><p><span id="relogio">${mmss(dura(t))}</span>, <span id="feitos">${feitosV()}</span></p></div><button class="btn claro" data-act="tfim">Terminar</button></div>${comCones({
+    return `<div class="placar"><div class="entre"><div><h1 tabindex="-1">${t.g ? 'Treino com atletas' : 'Treino a decorrer'}</h1><p><span id="relogio">${mmss(dura(t))}</span>, <span id="feitos">${feitosV()}</span></p>${PE[t.g ? (_t$g$t$v2 = t.g[t.v]) === null || _t$g$t$v2 === void 0 ? void 0 : _t$g$t$v2.pe : t.pe] ? `<p>${t.g ? X.esc(t.g[t.v].nome.split(' ')[0]) + ' treina' : 'Treinas'} com o ${PE[t.g ? t.g[t.v].pe : t.pe]}</p>` : ''}</div><button class="btn claro" data-act="tfim">Terminar</button></div>${comCones({
       l
     }) ? `<div class="entre" style="margin-top:12px"><b>Cones na linha</b><span class="passos2"><button class="ico" data-act="tcones" data-v="-1" aria-label="Menos um cone">−</button><b id="ncones">${t.cones}</b><button class="ico" data-act="tcones" data-v="1" aria-label="Mais um cone">+</button></span></div>` : ''}</div>
- <div id="tabas">${abas()}</div>${t.g ? `<h2 class="tqm">${X.esc(((_t$g$t$v2 = t.g[t.v]) === null || _t$g$t$v2 === void 0 ? void 0 : _t$g$t$v2.nome) || '')}</h2>` : ''}<div id="exs">${l.map(cartaoT).join('') || '<div class="cx"><h2>Escolhe o que vais treinar</h2><p class="sub">Junta uma manobra para começares a contar.</p></div>'}</div>${t.pl ? '' : `<button class="largar cheio" style="margin-top:14px" data-act="tescolhe">${X.ic('mais')}<b>Juntar manobra</b></button>`}<button class="link" data-act="tcancela" style="margin-top:8px">Cancelar este treino</button>`;
+ <div id="tabas">${abas()}</div>${t.g ? `<h2 class="tqm">${X.esc(((_t$g$t$v3 = t.g[t.v]) === null || _t$g$t$v3 === void 0 ? void 0 : _t$g$t$v3.nome) || '')}</h2>` : ''}<div id="exs">${l.map(cartaoT).join('') || '<div class="cx"><h2>Escolhe o que vais treinar</h2><p class="sub">Junta uma manobra para começares a contar.</p></div>'}</div>${t.pl ? '' : `<button class="largar cheio" style="margin-top:14px" data-act="tescolhe">${X.ic('mais')}<b>Juntar manobra</b></button>`}<button class="link" data-act="tcancela" style="margin-top:8px">Cancelar este treino</button>`;
   }
   function resumo(t) {
     const sobe = t.l.filter(e => e.q === 2 && e.n >= 10 && etapa(e.m) < 3 && !trava(e.m)),
@@ -364,7 +380,7 @@ const Treino = (() => {
       meu = r.at[0].a,
       linha = (e, a) => {
         const k = (a === null || a === void 0 ? void 0 : a.a) && e.q === 2 && e.n >= 10 && (a.a.et[e.m] || 0) < 3;
-        return `<li><div class="entre"><a href="#m-${e.m}">${X.esc(X.POR[e.m].nome)}</a><span><b>${e.n}</b> de ${e.alvo}</span></div><div class="barrap"><i class="${e.n >= e.alvo ? '' : 'meio'}" style="width:${Math.min(100, e.n / e.alvo * 100)}%"></i></div><small>${e.n ? `${e.q === null ? 'Sem nota de qualidade' : QUAL[e.q]}, ${e.lado ? 'lado ' + LADOS[e.lado].toLowerCase() : 'os dois lados'}` : 'Não treinou'}</small>${k ? `<button class="btn" data-act="rsobe" data-v="${X.esc(a.a.id)}|${e.m}">Passar a Consistente</button>` : ''}</li>`;
+        return `<li><div class="entre"><a href="#m-${e.m}">${X.esc(X.POR[e.m].nome)}</a><span><b>${e.n}</b> de ${e.alvo}</span></div><div class="barrap"><i class="${e.n >= e.alvo ? '' : 'meio'}" style="width:${Math.min(100, e.n / e.alvo * 100)}%"></i></div><small>${e.n ? `${e.q === null ? 'Sem nota de qualidade' : QUAL[e.q]}, ${e.lado ? 'pé ' + LADOS[e.lado].toLowerCase() : 'os dois pés'}` : 'Não treinou'}</small>${k ? `<button class="btn" data-act="rsobe" data-v="${X.esc(a.a.id)}|${e.m}">Passar a Consistente</button>` : ''}</li>`;
       };
     return cab + `<div style="padding-top:20px"><h1 tabindex="-1">Relatório do treino</h1><p class="sub">${diaR(r.q)}, às ${new Date(r.q).toLocaleTimeString('pt-PT', {
       hour: '2-digit',
@@ -374,7 +390,7 @@ const Treino = (() => {
       const q = contaR({
         at: [a]
       });
-      return `<section class="cx relA"><div class="entre"><h2>${a.a ? `<a href="#t-a-${X.esc(a.a.id)}">${X.esc(a.nome)}</a>` : X.esc(a.nome)}</h2><b class="rp">${q.p}%</b></div><p class="sub">${q.f} de ${q.t} objetivos cumpridos, ${passagens(q.n)}.</p><ul>${a.l.map(e => linha(e, a)).join('')}</ul>${a.a ? `<form class="form rnota" data-form="rnota" data-a="${X.esc(a.a.id)}" data-t="${X.esc(r.id.slice(1))}"><label for="rn-${X.esc(a.a.id)}">Nota para ${X.esc(a.nome.split(' ')[0])}</label><textarea id="rn-${X.esc(a.a.id)}" rows="2" maxlength="400" placeholder="O que correu bem e o que falta">${X.esc(a.nota)}</textarea><button class="btn">Guardar nota</button></form>` : a.nota ? `<div class="rnt"><b>Nota do treinador</b><p class="ptxt">${X.esc(a.nota)}</p></div>` : ''}</section>`;
+      return `<section class="cx relA"><div class="entre"><h2>${a.a ? `<a href="#t-a-${X.esc(a.a.id)}">${X.esc(a.nome)}</a>` : X.esc(a.nome)}</h2><b class="rp">${q.p}%</b></div><p class="sub">${q.f} de ${q.t} objetivos cumpridos, ${passagens(q.n)}.</p><ul>${a.l.map(e => linha(e, a)).join('')}</ul>${a.a ? `<div class="acoes"><button class="btn" data-act="avaliar1" data-v="${X.esc(a.a.id)}">Avaliar este treino por critérios</button></div><form class="form rnota" data-form="rnota" data-a="${X.esc(a.a.id)}" data-t="${X.esc(r.id.slice(1))}"><label for="rn-${X.esc(a.a.id)}">Nota para ${X.esc(a.nome.split(' ')[0])}</label><textarea id="rn-${X.esc(a.a.id)}" rows="2" maxlength="400" placeholder="O que correu bem e o que falta">${X.esc(a.nota)}</textarea><button class="btn">Guardar nota</button></form>` : a.nota ? `<div class="rnt"><b>Nota do treinador</b><p class="ptxt">${X.esc(a.nota)}</p></div>` : ''}</section>`;
     }).join('')}
  <div class="acoes" style="margin-top:16px"><button class="btn go" data-act="rpartilha" data-v="${r.id}">Partilhar</button>${r.de ? '' : `<button class="btn" data-act="rrepete" data-v="${r.id}">Repetir</button><button class="btn" data-act="rapaga" data-v="${r.id}">Apagar</button>`}</div>${meu ? '<p class="credito">Cada atleta com a conta ligada vê a sua parte deste relatório em Treino.</p>' : ''}`;
   }
@@ -400,13 +416,13 @@ const Treino = (() => {
   const listaQ = () => {
       const q = X.norm(S.q.trim()),
         l = fichas().filter(a => !q || X.norm(a.nome).includes(q));
-      return l.map(a => `<label><input type="checkbox" data-tw="${X.esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''}>${Treinador.cara(a)}<span>${X.esc(a.nome)}<small>${X.NIVEIS[a.nv]}</small></span></label>`).join('') || '<p class="sub">Ninguém com esse nome.</p>';
+      return l.map(a => `<label><input type="checkbox" data-tw="${X.esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''}>${Treinador.cara(a)}<span>${X.esc(a.nome)}<small>${X.NIVEIS[a.nv]}${a.lat ? ', ' + PE[a.lat] : ''}</small></span></label>`).join('') || '<p class="sub">Ninguém com esse nome.</p>';
     },
     rotuloQ = () => S.sel.size ? `Treinar com ${S.sel.size} atleta${s(S.sel.size)}` : 'Nenhum atleta';
   function pedidoV() {
     const p = mandado();
     if (!p) return '';
-    return `<section class="cx tpd"><div class="entre"><h2>Pedido pelo treinador</h2>${p.feito ? '<span class="tag e1">Feito</span>' : ''}</div><p class="sub">${diaR(p.q)}. As quantidades são dele.</p><ul>${p.l.map(([m, n]) => `<li><a href="#m-${m}">${X.esc(X.POR[m].nome)}</a><span>${passagens(n)}</span></li>`).join('')}</ul><button class="btn ${p.feito ? '' : 'go'} cheio" data-act="tpedido">${p.feito ? 'Fazer outra vez' : 'Começar este treino'}</button></section>`;
+    return `<section class="cx tpd"><div class="entre"><h2>Pedido pelo treinador</h2>${p.feito ? '<span class="tag e1">Feito</span>' : ''}</div><p class="sub">${diaR(p.q)}. As quantidades são dele.${p.pe ? ` Treina com o ${PE[p.pe]}.` : ''}</p><ul>${p.l.map(([m, n]) => `<li><a href="#m-${m}">${X.esc(X.POR[m].nome)}</a><span>${passagens(n)}</span></li>`).join('')}</ul><button class="btn ${p.feito ? '' : 'go'} cheio" data-act="tpedido">${p.feito ? 'Fazer outra vez' : 'Começar este treino'}</button></section>`;
   }
   function enviadosV() {
     if (!comA()) return '';
@@ -660,7 +676,7 @@ const Treino = (() => {
       if (t) {
         if (t.pl) return X.aviso('O treino do treinador não muda.', 'Ver treino', () => X.vai('treino'));
         if (doT().some(e => e.m === v)) return X.aviso(`${n} já está no treino.`, 'Ver treino', () => X.vai('treino'));
-        (t.g ? Object.values(t.g).map(a => a.l) : [t.l]).forEach(l => l.push(nova(v)));
+        (t.g ? Object.values(t.g) : [t]).forEach(a => a.l.push(nova(v, 0, a.pe)));
         toca();
       } else {
         const p = X.U.plano || [];
@@ -786,7 +802,8 @@ const Treino = (() => {
     tpedido() {
       const p = mandado();
       if (p) começa(p.l, {
-        pl: p.q
+        pl: p.q,
+        pe: p.pe
       });
     },
     async tenvia(v, b) {
@@ -804,7 +821,12 @@ const Treino = (() => {
       try {
         await Promise.all(sim.map(a => Treinador.guardaFicha({
           ...a,
-          pl
+          pl: {
+            ...pl,
+            ...(a.lat ? {
+              pe: a.lat
+            } : {})
+          }
         })));
         X.manter();
         const f = l.length - sim.length;
@@ -882,7 +904,7 @@ const Treino = (() => {
       if (!l.length) return;
       if (T()) {
         const t = T();
-        (t.g ? Object.values(t.g).map(a => a.l) : [t.l]).forEach(x => x.push(...l.map(m => nova(m))));
+        (t.g ? Object.values(t.g) : [t]).forEach(a => a.l.push(...l.map(m => nova(m, 0, a.pe))));
         toca();
       } else {
         X.U.plano = [...plano(), ...l];

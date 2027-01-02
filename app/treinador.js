@@ -52,15 +52,38 @@ const Treinador = (() => {
   };
   const opts = (l, v) => l.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join(''),
     nvs = NIVEIS.map((x, i) => [i, x]);
-  const atletas = () => Object.entries(Loja.atletas).map(([id, a]) => ({
-    ...a,
-    id,
-    nome: String(a.nome || ''),
-    nv: [0, 1, 2].includes(a.nv) ? a.nv : 0,
-    et: a.et || {},
-    hist: a.hist || [],
-    obs: a.obs || []
-  })).sort((a, b) => a.nome.localeCompare(b.nome));
+  const provasOk = l => {
+      const r = PROVAS.map(p => p.k).filter(k => Array.isArray(l) && l.includes(k));
+      return r.length ? r : ['slalom'];
+    },
+    LAT = {
+      D: ['Direito', 'Treina com o pé direito'],
+      E: ['Esquerdo', 'Treina com o pé esquerdo']
+    };
+  const provaA = a => {
+      const k = S.fi === a.id && a.pv.includes(S.pp) ? S.pp : a.pv.includes('slalom') ? 'slalom' : a.pv[0];
+      return PROVAS.find(p => p.k === k);
+    },
+    listaA = (a, n) => X.lista(n, provaA(a)),
+    obrigA = a => X.obrig(provaA(a)),
+    nomesP = a => a.pv.map(k => PROVAS.find(p => p.k === k).n).join(', ');
+  const atletas = () => Object.entries(Loja.atletas).map(([id, a]) => {
+    var _a$info;
+    return {
+      ...a,
+      id,
+      nome: String(a.nome || ''),
+      nv: [0, 1, 2].includes(a.nv) ? a.nv : 0,
+      et: a.et || {},
+      hist: a.hist || [],
+      obs: a.obs || [],
+      pv: provasOk(a.pv),
+      lat: ['D', 'E'].includes(a.lat) ? a.lat : {
+        Direito: 'D',
+        Esquerdo: 'E'
+      }[(_a$info = a.info) === null || _a$info === void 0 ? void 0 : _a$info.pe] || ''
+    };
+  }).sort((a, b) => a.nome.localeCompare(b.nome));
   const um = id => atletas().find(a => a.id === id),
     limpa = ({
       id,
@@ -68,7 +91,7 @@ const Treinador = (() => {
     }) => a;
   const passa = e => e >= 3;
   const feitas = (a, n) => {
-    const l = X.lista(n);
+    const l = listaA(a, n);
     return [l.filter(m => passa(a.et[m.id])).length, l.length];
   };
   async function guardaA(a) {
@@ -87,7 +110,7 @@ const Treinador = (() => {
     }].slice(-400)
   });
   function analisa(a) {
-    const L = [0, 1, 2].map(n => X.lista(n)),
+    const L = [0, 1, 2].map(n => listaA(a, n)),
       n = L.findIndex(l => l.some(m => !passa(a.et[m.id]))),
       nv = n < 0 ? 2 : n,
       prox = L.flat().find(m => !passa(a.et[m.id])),
@@ -255,8 +278,8 @@ const Treinador = (() => {
     const f = aulasL().filter(s => s.dia >= hojeS());
     return `<section class="aut"><div class="entre"><h2>Aulas</h2><a class="link" href="#t-aulas">Ver todas</a></div>${f.length ? f.slice(0, 2).map(s => `<a class="au" href="#t-aulas">${X.ic('agenda')}<span><b>${X.esc(s.t)}</b><small>${dataL(s.dia)}, ${X.esc(s.h)}. ${NIVEIS[s.nv]}</small></span>${X.ic('seta')}</a>`).join('') : '<p class="sub">Nenhuma aula marcada.</p>'}<button class="btn cheio" data-act="marcaaula">${X.ic('mais')}Marcar aula</button></section>`;
   }
-  const SUBM = [['t-resultados', 'rel', 'Resultados', 'Treinos da semana'], ['t-presencas', 'agenda', 'Presenças', 'Quem veio às aulas'], ['t-ligacoes', 'link', 'Ligações', 'Contas na app']];
-  const menusA = () => `<nav class="tres" aria-label="Atletas">${SUBM.map(([h, i, t, x]) => `<a href="#${h}">${X.ic(i)}<b>${t}</b><small>${x}</small></a>`).join('')}</nav>`;
+  const SUBM = [['t-provas', 'meta', 'Provas', 'Avaliar e classificar'], ['t-resultados', 'rel', 'Resultados', 'Treinos da semana'], ['t-presencas', 'agenda', 'Presenças', 'Quem veio às aulas'], ['t-ligacoes', 'link', 'Ligações', 'Contas na app']];
+  const menusA = () => `<nav class="tres qua" aria-label="Atletas">${SUBM.map(([h, i, t, x]) => `<a href="#${h}">${X.ic(i)}<b>${t}</b><small>${x}</small></a>`).join('')}</nav>`;
   const semA = () => '<div class="cx" style="margin-top:14px"><h2>Ainda não tens atletas</h2><p style="margin:6px 0 14px">Regista o primeiro para veres esta página cheia.</p><button class="btn go" data-act="atleta" data-v="">Registar atleta</button></div>';
   const topoS = (t, x) => `<div style="padding-top:20px"><h1 tabindex="-1">${t}</h1><p class="sub">${x}</p></div>`;
   const linhaA = (a, x, d = '') => `<a class="atl" href="#t-a-${a.id}">${cara(a)}<span><b>${X.esc(a.nome)}</b><span class="sub" style="display:block">${x}</span>${d}</span>${X.ic('seta')}</a>`,
@@ -341,7 +364,7 @@ const Treinador = (() => {
     return l.map(a => {
       if (Clube.tranca(a.id)) return `<a class="atl" href="#t-a-${a.id}">${cara(a)}<span><b>${X.esc(a.nome)}</b><span class="sub trs">${Clube.cadeado}Perfil trancado</span></span>${Clube.est(a.id)}</a>`;
       const [f, t] = feitas(a, a.nv);
-      return `<a class="atl" href="#t-a-${a.id}">${cara(a)}<span><b>${X.esc(a.nome)}</b><span class="sub" style="display:block">${NIVEIS[a.nv]}, ${f} de ${t} aprovadas${Social.estado(a) === 'espera' ? '. À espera que confirme' : ''}</span><span class="barrap" style="display:block"><i style="width:${t ? f / t * 100 : 0}%"></i></span></span>${X.ic('seta')}</a>`;
+      return `<a class="atl" href="#t-a-${a.id}">${cara(a)}<span><b>${X.esc(a.nome)}</b><span class="sub" style="display:block">${a.pv.length > 1 ? nomesP(a) + '. ' : a.pv[0] === 'slalom' ? '' : nomesP(a) + ', '}${NIVEIS[a.nv]}, ${f} de ${t} aprovadas${Social.estado(a) === 'espera' ? '. À espera que confirme' : ''}</span><span class="barrap" style="display:block"><i style="width:${t ? f / t * 100 : 0}%"></i></span></span>${X.ic('seta')}</a>`;
     }).join('') || '<p class="sub">Ninguém com este nome ou nível.</p>';
   }
   const donoDe = (n, eu) => {
@@ -361,7 +384,7 @@ const Treinador = (() => {
     if (e === 'espera') return cx('À espera que confirme', `${esc(a.nome)} vê o pedido quando entrar na conta. Depois os resultados aparecem aqui.`, `<button class="btn" data-act="desliga" data-v="${a.id}">Cancelar pedido</button>`);
     if (e === 'nao') return cx('Não aceitou', `${esc(a.nome)} preferiu não partilhar os resultados.`, `<button class="btn" data-act="pedeconta" data-v="${a.id}">Pedir de novo</button>`);
     const d = Social.dados(a),
-      di2 = X.obrig().filter(m => passa(d.et[m.id]) && !passa(a.et[m.id]));
+      di2 = obrigA(a).filter(m => passa(d.et[m.id]) && !passa(a.et[m.id]));
     return di2.length ? `<section class="sec"><h2>Diz que já consegue</h2><p class="sub">Confirma depois de veres.</p>${di2.slice(0, 12).map(m => `<div class="item"><b>${esc(m.nome)}</b><button class="btn" data-act="confirmam" data-v="${a.id}|${m.id}">Confirmar</button></div>`).join('')}</section>` : '';
   }
   function resultados(a) {
@@ -370,7 +393,7 @@ const Treinador = (() => {
     const mes = new Date(Date.now() - 30 * 864e5).toISOString(),
       tr = d.treinos.filter(t => t.q >= mes),
       di = d.dias.filter(x => x >= mes.slice(0, 10)).length,
-      l = X.obrig(),
+      l = obrigA(a),
       ap = l.filter(m => passa(d.et[m.id])).length;
     return `<section class="sec"><h2>Resultados do atleta</h2><p class="sub">O que registou na própria conta. Última atualização ${ha(dias(d.em))}.</p><div class="cartoes"><div class="dado"><b>${ap}</b><span>de ${l.length} obrigatórias</span></div><div class="dado"><b>${tr.length}</b><span>treino${X.lig(tr.length)} em 30 dias</span></div><div class="dado"><b>${tr.reduce((s, t) => s + t.n, 0)}</b><span>passagens em 30 dias</span></div><div class="dado"><b>${di}</b><span>dia${X.lig(di)} de patins em 30 dias</span></div></div>${diasA(d)}</section>`;
   }
@@ -447,7 +470,7 @@ const Treinador = (() => {
     }
   }
   function ficha(id) {
-    var _a$info;
+    var _a$info2;
     const a = um(id),
       {
         esc
@@ -457,13 +480,19 @@ const Treinador = (() => {
     if (S.fi !== id) {
       S.fi = id;
       S.ft = 'resumo';
+      S.pp = '';
+      S.an = null;
     }
     const z = analisa(a),
       ft = S.ft || 'resumo',
       pv = z.v.filter(e => !Loja.corDe(e)).length,
-      ob = (_a$info = a.info) === null || _a$info === void 0 ? void 0 : _a$info.ob;
-    return `<div class="quem">${a.foto ? `<span class="retrato" data-fat="${a.id}"></span>` : cara(a, 'g')}<div><h1 tabindex="-1">${esc(a.nome)}</h1><p class="sub">${NIVEIS[a.nv]}${idade(a) ? `, faz ${idade(a)} anos este ano` : ''}${a.local ? ', ' + esc(a.local) : ''}</p>${ob ? `<p class="fob"><b>Objetivo:</b> ${esc(ob)}</p>` : ''}</div></div>
+      ob = (_a$info2 = a.info) === null || _a$info2 === void 0 ? void 0 : _a$info2.ob;
+    return `<div class="quem">${a.foto ? `<span class="retrato" data-fat="${a.id}"></span>` : cara(a, 'g')}<div><h1 tabindex="-1">${esc(a.nome)}</h1><p class="sub">${NIVEIS[a.nv]}${idade(a) ? `, faz ${idade(a)} anos este ano` : ''}${a.local ? ', ' + esc(a.local) : ''}</p><p class="sub">${nomesP(a)}${a.lat ? `. ${LAT[a.lat][1]}` : ''}</p>${ob ? `<p class="fob"><b>Objetivo:</b> ${esc(ob)}</p>` : ''}</div></div>
  <nav class="ftm" aria-label="Página do atleta">${FTM.map(([k, i, t]) => `<button data-act="ftm" data-v="${k}"${k === ft ? ' aria-current="true"' : ''}>${X.ic(i)}<span>${t}</span>${k === 'avaliar' && pv ? `<i aria-label="${pv} vídeo${X.lig(pv)} por corrigir">${pv}</i>` : ''}</button>`).join('')}</nav>
+ ${a.pv.length > 1 && ft !== 'aulas' && ft !== 'ficha' ? `<div class="fil pgp" role="group" aria-label="Prova">${a.pv.map(k => {
+      const p = PROVAS.find(p => p.k === k);
+      return `<button data-act="fprova" data-v="${k}" aria-pressed="${p === provaA(a)}">${p.n}</button>`;
+    }).join('')}</div>` : ''}
  ${({
       resumo: resumoF,
       avaliar: avaliarF,
@@ -498,7 +527,7 @@ const Treinador = (() => {
     var _X$POR$h$m;
     const mes = new Date(Date.now() - 30 * 864e5).toISOString(),
       t = feitosA(a).filter(t => t.q >= mes).length,
-      l = X.obrig(),
+      l = obrigA(a),
       ap = l.filter(m => passa(a.et[m.id])).length,
       au = aulasDe(a),
       pr = au.filter(s => s.pres.includes(a.id)).length,
@@ -514,11 +543,11 @@ const Treinador = (() => {
         esc
       } = X,
       n = (_S$an2 = S.an) !== null && _S$an2 !== void 0 ? _S$an2 : a.nv;
-    return `${z.v.length ? `<section class="sec"><h2>Vídeos enviados</h2>${z.v.slice(0, 20).map(e => {
+    return `${Aval.cartao(a)}${z.v.length ? `<section class="sec"><h2>Vídeos enviados</h2>${z.v.slice(0, 20).map(e => {
       const c = Loja.corDe(e);
       return `<div class="item"><div><b>${esc(e.m)}</b><div class="sub">${ha(dias(e.q))}${c ? ', ' + ETAPAS[c.et] : ''}</div></div>${c ? '<span class="sub">Corrigido</span>' : `<button class="btn go" data-act="abrir" data-v="${esc(e.id)}">Corrigir</button>`}</div>`;
     }).join('')}</section>` : ''}
- <section class="sec" id="avalia"><h2 tabindex="-1">Avaliar manobras</h2><p class="sub">Vê o vídeo e escolhe a etapa. Consistente e Dominado contam como aprovada.</p><div class="segm" role="group" aria-label="Nível">${NIVEIS.map((t, i) => `<button data-act="anivel" data-v="${i}" aria-pressed="${i === n}">${t}</button>`).join('')}</div><div class="fichas" role="group" aria-label="Mostrar">${[['', 'Todas'], ['falta', 'Por aprender'], ['ok', 'Aprovadas']].map(([k, t]) => `<button class="ficha" data-act="afil" data-v="${k}" aria-pressed="${(S.af || '') === k}">${t}</button>`).join('')}</div><p class="sub" id="avn" style="margin-top:8px">${contagem(a, n)}</p><div class="avs">${X.lista(n).map((m, i) => [m, i]).filter(([m]) => !S.af || passa(a.et[m.id]) === (S.af === 'ok')).map(([m, i]) => cartaoA(a, m, i, z)).join('') || '<p class="sub" style="margin-top:10px">Nenhuma manobra aqui.</p>'}</div></section>`;
+ <section class="sec" id="avalia"><h2 tabindex="-1">Avaliar manobras</h2><p class="sub">Vê o vídeo e escolhe a etapa. Consistente e Dominado contam como aprovada.</p><div class="segm" role="group" aria-label="Nível">${NIVEIS.map((t, i) => `<button data-act="anivel" data-v="${i}" aria-pressed="${i === n}">${t}</button>`).join('')}</div><div class="fichas" role="group" aria-label="Mostrar">${[['', 'Todas'], ['falta', 'Por aprender'], ['ok', 'Aprovadas']].map(([k, t]) => `<button class="ficha" data-act="afil" data-v="${k}" aria-pressed="${(S.af || '') === k}">${t}</button>`).join('')}</div><p class="sub" id="avn" style="margin-top:8px">${contagem(a, n)}</p><div class="avs">${listaA(a, n).map((m, i) => [m, i]).filter(([m]) => !S.af || passa(a.et[m.id]) === (S.af === 'ok')).map(([m, i]) => cartaoA(a, m, i, z)).join('') || '<p class="sub" style="margin-top:10px">Nenhuma manobra aqui.</p>'}</div></section>`;
   }
   const contagem = (a, n) => {
     const [f, t] = feitas(a, n);
@@ -589,13 +618,13 @@ const Treinador = (() => {
       c = a.conta && Loja.naNuvem && Nuvem.membros.find(m => m.id === a.conta) || {},
       e = Social.estado(a),
       f = a.info || {},
-      L = [['Nível', NIVEIS[a.nv]], ['Idade', idade(a) ? `${idade(a)} anos este ano, nasceu em ${a.ano}` : ''], ['Escalão', c.escalao], ['Clube ou escola', c.clube], ['Onde treina', a.local], ['Província', c.provincia], ['Telefone', c.telefone], ['Email', c.email && !/\.invalid$/.test(c.email) ? c.email : ''], ['Contigo desde', a.desde ? new Date(a.desde + 'T12:00').toLocaleDateString('pt-PT', {
+      L = [['Nível', NIVEIS[a.nv]], ['Idade', idade(a) ? `${idade(a)} anos este ano, nasceu em ${a.ano}` : ''], ['Escalão', c.escalao], ['Clube ou escola', c.clube], ['Prova', nomesP(a)], ['Lateralidade', a.lat ? LAT[a.lat].join('. ') : 'Por escolher'], ['Onde treina', a.local], ['Província', c.provincia], ['Telefone', c.telefone], ['Email', c.email && !/\.invalid$/.test(c.email) ? c.email : ''], ['Contigo desde', a.desde ? new Date(a.desde + 'T12:00').toLocaleDateString('pt-PT', {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       }) : ''], ['Conta na app', ((_ESTL$e = ESTL[e]) === null || _ESTL$e === void 0 ? void 0 : _ESTL$e[0]) || '']].filter(x => x[1]);
     return `<section class="sec"><h2>Dados</h2><dl class="cx fdl">${L.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="acoes"><button class="btn" style="flex:1" data-act="atleta" data-v="${a.id}">Editar</button><button class="btn" style="flex:1" data-act="removeatleta" data-v="${a.id}">Remover</button></div></section>
- <section class="sec"><h2>Plano do atleta</h2><p class="sub">Só tu o vês. O objetivo aparece no topo desta página.</p><form class="form cx" data-form="finfo" data-id="${a.id}" style="margin-top:12px"><div><label for="fob">Objetivo</label><input id="fob" maxlength="120" autocomplete="off" value="${esc(f.ob || '')}" placeholder="Fazer a linha inteira em Snake"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="fpe">Pé mais forte</label><select id="fpe">${opts([['', 'Por ver'], ['Direito', 'Direito'], ['Esquerdo', 'Esquerdo'], ['Os dois', 'Os dois']], f.pe || '')}</select></div><div><label for="fpt">Patins e rodas</label><input id="fpt" maxlength="60" autocomplete="off" value="${esc(f.pt || '')}"></div></div><div><label for="ftb">O que trabalhar a seguir</label><textarea id="ftb" rows="2" maxlength="400">${esc(f.tb || '')}</textarea></div><button class="btn go">Guardar plano</button></form></section>
+ <section class="sec"><h2>Plano do atleta</h2><p class="sub">Só tu o vês. O objetivo aparece no topo desta página.</p><form class="form cx" data-form="finfo" data-id="${a.id}" style="margin-top:12px"><div><label for="fob">Objetivo</label><input id="fob" maxlength="120" autocomplete="off" value="${esc(f.ob || '')}" placeholder="Fazer a linha inteira em Snake"></div><div><label for="fpt">Patins e rodas</label><input id="fpt" maxlength="60" autocomplete="off" value="${esc(f.pt || '')}"></div><div><label for="ftb">O que trabalhar a seguir</label><textarea id="ftb" rows="2" maxlength="400">${esc(f.tb || '')}</textarea></div><button class="btn go">Guardar plano</button></form></section>
  <section class="sec"><h2>Observações</h2><p class="sub">Só o treinador as vê.</p><form data-form="obs" data-id="${a.id}" class="form" style="margin-top:10px"><textarea id="ob" rows="2" maxlength="500" aria-label="Nova observação" placeholder="O que reparaste no treino?"></textarea><button class="btn">Juntar observação</button></form><ul>${a.obs.map((o, i) => `<li class="item"><div>${esc(o.x)}<div class="sub">${ha(dias(o.q))}</div></div><button class="ico" data-act="tiraobs" data-v="${a.id}|${i}" aria-label="Apagar observação">${X.ic('x')}</button></li>`).join('')}</ul></section>`;
   }
   let E = {
@@ -793,7 +822,7 @@ const Treinador = (() => {
     const a = quem(q);
     return `<button data-act="sel" data-v="${q.id}" aria-current="${q.id === S.sel}"><b>${X.esc(nome(a))}</b><small>${ha(q.ha)}</small><small>${X.esc(a.truque)}</small></button>`;
   }).join('');
-  const faltam = a => [0, 1, 2].filter(n => n <= a.nv).flatMap(n => X.lista(n)).concat([0, 1, 2].filter(n => n > a.nv).flatMap(n => X.lista(n)).filter(m => a.et[m.id] > 0)).filter(m => !passa(a.et[m.id])).map(m => [m, a.et[m.id] || 0]).sort((p, q) => q[1] - p[1]);
+  const faltam = a => [0, 1, 2].filter(n => n <= a.nv).flatMap(n => listaA(a, n)).concat([0, 1, 2].filter(n => n > a.nv).flatMap(n => listaA(a, n)).filter(m => a.et[m.id] > 0)).filter(m => !passa(a.et[m.id])).map(m => [m, a.et[m.id] || 0]).sort((p, q) => q[1] - p[1]);
   const familia = m => {
     var _X$CATS$find;
     return ((_X$CATS$find = X.CATS.find(c => c[0] === m.fam)) === null || _X$CATS$find === void 0 ? void 0 : _X$CATS$find[1]) || '';
@@ -1136,11 +1165,13 @@ const Treinador = (() => {
       R = {
         v,
         conta: a.conta || '',
-        nao: false
+        nao: false,
+        pv: v ? a.pv : ['slalom'],
+        lat: a.lat || ''
       };
       if (C.u) URL.revokeObjectURL(C.u);
       C = {};
-      X.folha(X.topoF(v ? 'Editar atleta' : 'Registar atleta') + `<form class="form" data-form="atleta" data-id="${esc(v)}" style="margin-top:12px"><div id="afv" class="afv"></div><input type="file" id="afoto" accept="image/*" class="so-leitor" aria-label="Fotografia do atleta">${v ? '' : Clube.nota()}<div><label for="an">Nome e apelido</label><input id="an" maxlength="60" autocomplete="off" value="${esc(a.nome || '')}"></div><div id="acs" aria-live="polite">${contaV()}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="av">Nível</label><select id="av">${opts(nvs, (_a$nv = a.nv) !== null && _a$nv !== void 0 ? _a$nv : 0)}</select></div><div><label for="ay">Ano de nascimento</label><input id="ay" inputmode="numeric" maxlength="4" placeholder="Opcional" value="${esc(a.ano || '')}"></div></div><div><label for="al">Onde treina</label><input id="al" maxlength="60" placeholder="Opcional" autocomplete="off" value="${esc(a.local || '')}"></div><p class="sub">A foto e a ficha só aparecem ao treinador. Se tiver menos de 18 anos, pede primeiro autorização a quem é responsável.</p><p class="err" id="aterr" role="alert"></p><button class="btn go">${v ? 'Guardar' : 'Registar atleta'}</button></form>`);
+      X.folha(X.topoF(v ? 'Editar atleta' : 'Registar atleta') + `<form class="form" data-form="atleta" data-id="${esc(v)}" style="margin-top:12px"><div id="afv" class="afv"></div><input type="file" id="afoto" accept="image/*" class="so-leitor" aria-label="Fotografia do atleta">${v ? '' : Clube.nota()}<div><label for="an">Nome e apelido</label><input id="an" maxlength="60" autocomplete="off" value="${esc(a.nome || '')}"></div><div id="acs" aria-live="polite">${contaV()}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="av">Nível</label><select id="av">${opts(nvs, (_a$nv = a.nv) !== null && _a$nv !== void 0 ? _a$nv : 0)}</select></div><div><label for="ay">Ano de nascimento</label><input id="ay" inputmode="numeric" maxlength="4" placeholder="Opcional" value="${esc(a.ano || '')}"></div></div><fieldset><legend>Prova</legend><p class="sub">Podes escolher mais do que uma.</p><div class="apv">${PROVAS.map(p => `<button type="button" data-act="apv" data-v="${p.k}" aria-pressed="${R.pv.includes(p.k)}">${X.ic('p' + p.k)}<span>${p.n}</span></button>`).join('')}</div></fieldset><fieldset><legend>Lateralidade</legend><div class="apv dois">${Object.entries(LAT).map(([k, [t, x]]) => `<button type="button" data-act="alat" data-v="${k}" aria-pressed="${R.lat === k}"><span>${t}<small>${x}</small></span></button>`).join('')}</div></fieldset><div><label for="al">Onde treina</label><input id="al" maxlength="60" placeholder="Opcional" autocomplete="off" value="${esc(a.local || '')}"></div><p class="sub">A foto e a ficha só aparecem ao treinador. Se tiver menos de 18 anos, pede primeiro autorização a quem é responsável.</p><p class="err" id="aterr" role="alert"></p><button class="btn go">${v ? 'Guardar' : 'Registar atleta'}</button></form>`);
       pintaF();
       if (!v) X.$('#an').focus();
     },
@@ -1194,9 +1225,12 @@ const Treinador = (() => {
     },
     vaimanobra(v) {
       const [i, m] = v.split('|');
-      S.an = [0, 1, 2].find(n => X.lista(n).some(x => x.id === m));
-      S.af = '';
+      const at = um(i),
+        pr = [provaA(at).k, ...at.pv, ...PROVAS.map(p => p.k)].find(k => [0, 1, 2].some(n => X.lista(n, PROVAS.find(p => p.k === k)).some(x => x.id === m)));
       S.fi = i;
+      S.pp = pr;
+      S.an = [0, 1, 2].find(n => X.lista(n, PROVAS.find(p => p.k === pr)).some(x => x.id === m));
+      S.af = '';
       S.ft = 'avaliar';
       if (X.rota() === 't-a-' + i) X.manter();else X.vai('t-a-' + i);
       let k = 0;
@@ -1228,6 +1262,27 @@ const Treinador = (() => {
         preventScroll: true
       });
     },
+    fprova(v) {
+      var _X$$10;
+      S.pp = v;
+      S.ag = null;
+      X.manter();
+      (_X$$10 = X.$(`[data-act=fprova][data-v="${v}"]`)) === null || _X$$10 === void 0 || _X$$10.focus({
+        preventScroll: true
+      });
+    },
+    apv(v, b) {
+      const l = new Set(R.pv);
+      l.has(v) ? l.delete(v) : l.add(v);
+      R.pv = [...l];
+      b.setAttribute('aria-pressed', l.has(v));
+      X.$('#aterr').textContent = '';
+    },
+    alat(v) {
+      R.lat = v;
+      X.$$('[data-act=alat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+      X.$('#aterr').textContent = '';
+    },
     ftreina(v) {
       const a = um(v);
       Treino.prepara(a, analisa(a).deve.map(m => m.id));
@@ -1242,10 +1297,10 @@ const Treinador = (() => {
       } = s;
       d.pres = s.pres.includes(i) ? s.pres.filter(x => x !== i) : [...s.pres, i];
       try {
-        var _X$$10;
+        var _X$$11;
         await Loja.poe('aulas', id, d);
         X.manter();
-        (_X$$10 = X.$(`[data-act=fpres][data-v="${v}"]`)) === null || _X$$10 === void 0 || _X$$10.focus({
+        (_X$$11 = X.$(`[data-act=fpres][data-v="${v}"]`)) === null || _X$$11 === void 0 || _X$$11.focus({
           preventScroll: true
         });
       } catch {
@@ -1253,10 +1308,10 @@ const Treinador = (() => {
       }
     },
     afil(v) {
-      var _X$$11;
+      var _X$$12;
       S.af = v;
       X.manter();
-      (_X$$11 = X.$(`[data-act=afil][data-v="${v}"]`)) === null || _X$$11 === void 0 || _X$$11.focus({
+      (_X$$12 = X.$(`[data-act=afil][data-v="${v}"]`)) === null || _X$$12 === void 0 || _X$$12.focus({
         preventScroll: true
       });
     },
@@ -1373,10 +1428,10 @@ const Treinador = (() => {
       }
     },
     anivel(v) {
-      var _X$$12;
+      var _X$$13;
       S.an = +v;
       X.manter();
-      (_X$$12 = X.$(`[data-act=anivel][data-v="${v}"]`)) === null || _X$$12 === void 0 || _X$$12.focus({
+      (_X$$13 = X.$(`[data-act=anivel][data-v="${v}"]`)) === null || _X$$13 === void 0 || _X$$13.focus({
         preventScroll: true
       });
     },
@@ -1470,7 +1525,7 @@ const Treinador = (() => {
         Object.assign(E, d.E);
       }
     },
-    vista: v => X.cab('Treinador', ' ') + (v.startsWith('a-') ? ficha(v.slice(2)) : ({
+    vista: v => X.cab('Treinador', ' ') + (Aval.eMinha(v) ? Aval.vista(v) : v.startsWith('a-') ? ficha(v.slice(2)) : ({
       turma,
       aulas,
       resultados: resultadosV,
@@ -1635,7 +1690,6 @@ const Treinador = (() => {
           ...a,
           info: {
             ob: g('#fob'),
-            pe: g('#fpe'),
             pt: g('#fpt'),
             tb: g('#ftb')
           }
@@ -1671,7 +1725,7 @@ const Treinador = (() => {
           fm = $('#an').form,
           id = fm.dataset.id,
           ag = new Date().getFullYear(),
-          er = !n ? 'Falta o nome do atleta.' : y && !(/^\d{4}$/.test(y) && +y > 1920 && +y <= ag) ? 'O ano de nascimento tem quatro números, como 2012.' : !id && atletas().some(a => X.norm(a.nome) === X.norm(n)) ? 'Já tens um atleta com este nome. Junta outro apelido.' : '';
+          er = !n ? 'Falta o nome do atleta.' : y && !(/^\d{4}$/.test(y) && +y > 1920 && +y <= ag) ? 'O ano de nascimento tem quatro números, como 2012.' : !id && atletas().some(a => X.norm(a.nome) === X.norm(n)) ? 'Já tens um atleta com este nome. Junta outro apelido.' : !R.pv.length ? 'Escolhe pelo menos uma prova.' : !R.lat && !id ? 'Escolhe a lateralidade: direito ou esquerdo.' : '';
         if (er) {
           $('#aterr').textContent = er;
           return;
@@ -1686,6 +1740,8 @@ const Treinador = (() => {
           }),
           nome: n,
           nv: +$('#av').value,
+          pv: provasOk(R.pv),
+          lat: R.lat,
           ano: y ? +y : null,
           local: $('#al').value.trim()
         };

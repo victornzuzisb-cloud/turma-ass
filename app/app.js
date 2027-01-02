@@ -1594,7 +1594,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=9d68c62e97';
+    s.src = 'videos.js?v=e6be34170c';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1697,6 +1697,9 @@
     } else if (r === 'treinador') {
       h = Social.vTreinador();
       aba = 'turma';
+    } else if (r.startsWith('av-')) {
+      h = Aval.vMeu(r.slice(3));
+      aba = 'perfil';
     } else if (r === 'avaliacoes') {
       h = Treino.vAval();
       aba = 'perfil';
@@ -2566,7 +2569,7 @@
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'treinar' || b.dataset.act === 'ir') navs++;
-    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Avisos.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Pro.A[b.dataset.act] || Escola.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
+    (_ref2 = A[b.dataset.act] || Treino.A[b.dataset.act] || Avisos.A[b.dataset.act] || Aval.A[b.dataset.act] || Social.A[b.dataset.act] || Treinador.A[b.dataset.act] || Desenho.A[b.dataset.act] || Regras.A[b.dataset.act] || Clube.A[b.dataset.act] || Pro.A[b.dataset.act] || Escola.A[b.dataset.act] || Extras.A[b.dataset.act] || Conquistas.A[b.dataset.act]) === null || _ref2 === void 0 || _ref2(b.dataset.v, b);
   });
   const DIN = t => t.inputMode === 'numeric' && t.id !== 'pdia' && (t.id === 'ppv' || t.closest('[data-form=pdados],[data-form=ppro]'));
   document.addEventListener('input', e => {
@@ -2621,7 +2624,7 @@
     e.preventDefault();
     const f = e.target.dataset.form;
     if (f === 'ppro') return Pro.guarda(e.target);
-    if (Clube.envia(f, e.target) || Escola.envia(f, e.target)) return;
+    if (Aval.envia(f, e.target) || Clube.envia(f, e.target) || Escola.envia(f, e.target)) return;
     if (f === 'entrada') return entrar(e.target);
     if (f === 'completa') return completar(e.target);
     if (f === 'npasse') return mudarPasse(e.target);
@@ -2870,6 +2873,21 @@
     novoAtleta: () => Treinador.A.atleta(''),
     fotos: retratos
   });
+  Aval.liga({
+    $,
+    esc,
+    ic,
+    cab,
+    folha,
+    topoF,
+    fecha,
+    aviso,
+    manter,
+    rota,
+    vai,
+    U,
+    NIVEIS
+  });
   Avisos.liga({
     $,
     esc,
@@ -3069,7 +3087,7 @@
     var _$10, _document$activeEleme7, _document$activeEleme8, _Loja$social$Loja$uid2;
     const r = rota();
     Avisos.manda();
-    const livre = !(r === 't-aulas' && (_$10 = $('#st')) !== null && _$10 !== void 0 && _$10.value) && !$('dialog[open]') && !((_document$activeEleme7 = document.activeElement) !== null && _document$activeEleme7 !== void 0 && (_document$activeEleme8 = _document$activeEleme7.matches) !== null && _document$activeEleme8 !== void 0 && _document$activeEleme8.call(_document$activeEleme7, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
+    const livre = r !== 't-avalia' && !(r === 't-aulas' && (_$10 = $('#st')) !== null && _$10 !== void 0 && _$10.value) && !$('dialog[open]') && !((_document$activeEleme7 = document.activeElement) !== null && _document$activeEleme7 !== void 0 && (_document$activeEleme8 = _document$activeEleme7.matches) !== null && _document$activeEleme8 !== void 0 && _document$activeEleme8.call(_document$activeEleme7, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo();
     if (livre && (q === 'tudo' ? r.startsWith('k-') || ['meu-clube', 'locais', 'perfil', 'inicio', 'historico', 'lista', 'turma', 'membros', 'mensalidades', 'registo', 'denuncias', 'bloqueados', 'enviar', 'social', ...(Loja.fora ? [] : ['conta'])].includes(r) || r.startsWith('t-') : q === 'locais' ? r === 'locais' || r.startsWith('l-') : q === 'plano' ? ['lista', 'inicio'].includes(r) || /^([mc]-|prova)/.test(r) : ['atletas', 'aulas'].includes(q) ? r === 'inicio' || r === 'treino' || r.startsWith('rel-') || r.startsWith('t-') && r !== 't-corrigir' : q === 'avisos' ? ['inicio', 'avisos'].includes(r) : q === 'agenda' ? ['meu-clube', 'aulas', 'turma', 't-aulas', 'inicio', 'perfil'].includes(r) : ['convites', 'partilha'].includes(q) ? ['t-ligacoes', 't-resultados', 'treinador'].includes(r) : ['fila', 'meus', 'social'].includes(q) && r === 'videos-turma' || ['fila', 'meus'].includes(q) && r === 'inicio')) manter();
     if (!['locais', 'plano', 'atletas', 'aulas'].includes(q)) Treinador.novidade(q);
     if (['social', 'convites', 'partilha'].includes(q)) Social.novidade();
