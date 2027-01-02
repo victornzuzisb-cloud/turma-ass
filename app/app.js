@@ -444,7 +444,7 @@
     para();
     if (!loja && Pro.fechada(m) && !NOSSOS.some(n => n[0] === id)) return vai('m-' + m.id);
     const k = m && !loja ? m.v.findIndex(v => v[1] === id) : -1;
-    $('#cinema').innerHTML = `<div><div class="entre"><b>${esc(titulo)}</b><button class="ico" data-act="fecha" aria-label="Fechar">${ic('x')}</button></div>${k >= 0 && m.v.length > 1 ? `<div class="corre escolha" role="group" aria-label="Vídeos desta manobra">${m.v.map(([c, i], j) => `<button data-act="ctroca" data-v="${m.id}|${j}" aria-current="${j === k}">${foto(i, 0)}<small>${CANAL[c]}</small></button>`).join('')}</div>` : ''}${tela(id, titulo, loja)}${comandos}<p class="credito" id="ccred">${canal ? `Vídeo de ${esc(canal)}` : ''}</p><div class="pe-l">${k >= 0 ? bGuarda(m, k, '') : ''}${podeCheio() ? `<button data-act="cheio">${ic('cheio')}Ecrã inteiro</button>` : ''}</div>${m && expl ? `<div class="expl"><h2 class="gr">${esc(m.nome)}</h2><p style="margin-top:6px;font-size:18px">${esc(diz(m) || '')}</p>${explica(m)}<a class="btn cheio" data-act="fecha" href="#m-${m.id}">Abrir a página da manobra</a></div>` : ''}</div>`;
+    $('#cinema').innerHTML = `<div><div class="entre"><b>${esc(titulo)}</b><button class="ico" data-act="fecha" aria-label="Fechar">${ic('x')}</button></div>${k >= 0 && m.v.length > 1 ? `<div class="corre escolha" role="group" aria-label="Vídeos desta manobra">${m.v.map(([c, i], j) => `<button data-act="ctroca" data-v="${m.id}|${j}" aria-current="${j === k}">${foto(i, 0)}<small>${esc(nomeV(m, j))}</small></button>`).join('')}</div>` : ''}${tela(id, titulo, loja)}${comandos}<div class="pe-l">${k >= 0 ? bGuarda(m, k, '') : ''}${podeCheio() ? `<button data-act="cheio">${ic('cheio')}Ecrã inteiro</button>` : ''}</div>${m && expl ? `<div class="expl"><h2 class="gr">${esc(m.nome)}</h2><p style="margin-top:6px;font-size:18px">${esc(diz(m) || '')}</p>${explica(m)}<a class="btn cheio" data-act="fecha" href="#m-${m.id}">Abrir a página da manobra</a></div>` : ''}</div>`;
     $('#cinema').classList.toggle('com', !!m && expl);
     $('#cinema').showModal();
     $('#cinema').scrollTop = 0;
@@ -461,6 +461,7 @@
     return [...d.content.childNodes];
   };
   $('#cinema').addEventListener('close', () => $('#cinema').innerHTML = '');
+  const nomeV = (m, j) => m.nome + (j ? ', vídeo ' + (j + 1) : '');
   const rota = () => location.hash.slice(1) || 'inicio',
     vai = h => {
       location.hash = h;
@@ -544,6 +545,15 @@
     },
     redesASS = () => `<div class="rede-i"><h2>Segue a Angola Slalom Series</h2><ul>${REDES_ASS.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener" aria-label="${n === 'YouTube' ? 'Subscrever no' : 'Seguir no'} ${n}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${LOGO[n]}</svg></a></li>`).join('')}</ul></div>`;
   const limpo = t => t.replace(/[\u{1F000}-\u{1FAFF}\u2300-\u27BF\uFE0F]/gu, ' ').replace(/#\w+/g, '').replace(/^["\s]+|["\s.]+$/g, '').replace(/\s+/g, ' ');
+  let reC;
+  const semCanal = t => {
+    reC !== null && reC !== void 0 ? reC : reC = new RegExp('(?:(?<![\\p{L}\\d])(?:(?:by|de|from|and|vs|with|com|et|e|y) |[&+@] ?)?|(?<=tuto))(?:' + [...new Set([...CANAIS.filter(c => !NOSSOS_CANAIS.some(n => n[0] === c)), ...Object.entries(CANAL).filter(([k]) => !/^[123]$/.test(k)).map(x => x[1]), 'World Slalom Skaters Association'])].filter(c => !/^(powerslide|skatie|rollerblade|slalom skating)$/i.test(c)).sort((a, b) => b.length - a.length).map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\d])', 'giu');
+    const a = limpo(t) || t,
+      c = a.replace(reC, ' ');
+    if (c === a) return a;
+    const b = c.replace(/^\s*\d+_\s/, '').replace(/([([])\s+/g, '$1').replace(/([,，])\s*(?=[,，])/g, '').replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/(\s[-|:,–—/]+)+(?=\s[-|:,–—/]|$)/g, '').replace(/^[\s\-|:,–—/]+|[\s\-|:,–—/]+$/g, '');
+    return /\p{L}{2}|\d/u.test(b) ? b : 'Vídeo de patinagem';
+  };
   const nosso = ([i, t, c]) => `<button class="trq" style="text-align:left" data-act="vernosso" data-v="${i}">${foto(i)}<span class="nome" style="font-size:19px">${esc(limpo(t))}</span><span class="diz">${NOSSOS_CANAIS[c][0]}</span></button>`;
   const vNossos = () => cab('Os nossos canais') + `<div style="padding-top:20px"><h1 tabindex="-1">Feito em Angola</h1><p class="sub">Vídeos do Victor Slalom, da Angola Slalom Series e do Inline Slalom.</p></div><section class="sec">${redesASS()}</section>${NOSSOS_CANAIS.map(([n, d, h], c) => `<section class="sec"><div class="entre"><div><h2>${n}</h2><p class="sub">${d}</p></div><a class="btn" href="https://www.youtube.com/${h}" target="_blank" rel="noopener">Subscrever</a></div><div class="g-cartao" style="margin-top:12px">${NOSSOS.filter(v => v[2] === c).map(nosso).join('')}</div></section>`).join('')}`;
   const cartaoCriador = () => `<a class="cri-c" href="#criador"><img src="${CRIADOR.foto}" alt="" width="124" height="132"><span><b>${CRIADOR.nome}</b><small>${CRIADOR.papel}</small><span class="vai">A minha história${ic('seta')}</span></span></a>`;
@@ -677,7 +687,7 @@
   const CORES = [['claro', 'Claro', 'A principal'], ['escuro', 'Escuro', ''], ['noite', 'Noite', 'Com foto']],
     cor = () => document.documentElement.dataset.cor || 'claro';
   const vDefinicoes = () => cab('Definições') + `<div style="padding-top:20px"><h1 tabindex="-1">Definições</h1></div><section class="sec" style="margin-top:20px"><h2 id="tcor">Cor da app</h2><div class="cores" role="radiogroup" aria-labelledby="tcor">${CORES.map(([k, n, x]) => `<button role="radio" data-act="cor" data-v="${k}" aria-checked="${k === cor()}"><span class="am" data-cor="${k}" aria-hidden="true"><span class="a"></span><span class="m"><i></i><i></i></span><span class="f"></span></span><b>${n}</b><small>${x}</small></button>`).join('')}</div></section>${Extras.definicoes()}`;
-  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[...(Clube.tem() && !Loja.dono ? [['mensalidades', 'Mensalidades']] : []), ...(Pro.limita() ? [['pro', 'Turma Pro']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
+  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[...(Clube.tem() && !Loja.dono ? [['mensalidades', Clube.nomeP()]] : []), ...(Pro.limita() ? [['pro', 'Turma Pro']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
   const diaDe = q => /^\d{4}-\d\d-\d\d$/.test(q) ? q : hoje(new Date(q)),
     quandoF = q => {
       const d = diaDe(q),
@@ -830,7 +840,7 @@
       hi = historico(),
       pt = treinadas();
     return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a><a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
- <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${Clube.tem() ? '<a class="btn vidro" href="#mensalidades">Mensalidades</a>' : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
+ <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${Clube.tem() ? '<a class="btn vidro" href="#mensalidades">${Clube.nomeP()}</a>' : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
  ${escolheProva()}
  ${Clube.patros()}
  ${Social.faixa()}
@@ -1444,7 +1454,7 @@
       return g.length ? `<section class="sec" style="margin-top:20px"><h2 style="margin-bottom:12px">${n === null ? SEMNIVEL : NIVEIS[n]}</h2><div class="g-${U.vista}">${g.map(m => cartao(m)).join('')}</div></section>` : '';
     }).join('') : `<div class="cx"><h3>Nada com estes filtros</h3><p>Tira um dos filtros.</p><button class="btn" style="margin-top:12px" data-act="limpa">Limpar filtros</button></div>`}${l.length > F.n ? `<button class="btn cheio" style="margin-top:18px" data-act="maism">Mostrar mais ${Math.min(60, l.length - F.n)}</button>` : ''}`;
   }
-  const antesDe = a => `<div class="cx antes"><p>${U.ap[a.id] ? `Já tens${provaDe(a).f ? ':' : ' o'} <a href="#m-${a.id}">${esc(a.nome)}</a>. Estás no ponto certo para esta.` : `Aprende primeiro${provaDe(a).f ? ':' : ' o'} <a href="#m-${a.id}">${esc(a.nome)}</a>. Vai ajudar-te aqui.`}</p>${tela(a.v[0][1], a.nome)}${comandos}<p class="credito">${esc(a.nome)}, vídeo de ${CANAL[a.v[0][0]]}</p></div>`;
+  const antesDe = a => `<div class="cx antes"><p>${U.ap[a.id] ? `Já tens${provaDe(a).f ? ':' : ' o'} <a href="#m-${a.id}">${esc(a.nome)}</a>. Estás no ponto certo para esta.` : `Aprende primeiro${provaDe(a).f ? ':' : ' o'} <a href="#m-${a.id}">${esc(a.nome)}</a>. Vai ajudar-te aqui.`}</p>${tela(a.v[0][1], a.nome)}${comandos}<p class="credito">${esc(a.nome)}</p></div>`;
   const dica = m => {
     const t = DICAS[m.nome.toLowerCase()] || DICA_GRUPO[m.fam];
     return t ? `<section class="sec dica">${ic('dica')}<div><h2>Dica</h2><p>${t}</p></div></section>` : '';
@@ -1471,11 +1481,11 @@
     for (const o of [...(n < 0 ? [] : [ob[n - 1], ob[n + 1], ob[n + 2]]), ...manobrasDe(pr).filter(o => o.fam === m.fam && o.nv === m.nv)]) if (rel.length < 6 && o && o !== m && !rel.includes(o)) rel.push(o);
     const grupo = TODAS.find(c => c[0] === m.fam);
     return `<div class="ficha-m">${cab(m.nome, `<button class="ico" data-act="favorito" data-v="${m.id}" aria-label="${U.fav.includes(m.id) ? 'Tirar da lista' : 'Guardar na lista'}">${ic('estrela').replace('class="i"', `class="i" style="${U.fav.includes(m.id) ? 'fill:currentColor' : ''}"`)}</button>`)}
- ${tela(id, m.nome)}<p class="credito" id="cred">Vídeo de ${CANAL[c]}</p>
+ ${tela(id, m.nome)}
  <div class="entre" style="margin-top:14px;align-items:start"><h1 tabindex="-1">${esc(m.nome)}</h1>${ok ? '<span class="tag feito" style="font-weight:700">Já consigo</span>' : ''}</div>
  <p style="margin-top:6px;font-size:18px">${esc(diz(m) || 'Ainda sem descrição. Vê o vídeo.')}</p>${Loja.dono ? `<button class="link" data-act="descreve" data-v="${m.id}">Editar a descrição</button>` : ''}<div class="fichas" style="margin-block:12px 4px;flex-wrap:wrap">${m.nv === null ? '' : `<span class="ficha n${m.nv}">${NIVEIS[m.nv]}</span>`}${bGuarda(m, k, 'ficha')}<button class="ficha" data-act="novoclipe" data-v="${m.id}">${ic('mais')}Vídeo do telefone</button><button class="ficha" data-act="partilha">${ic('link')}Copiar link</button></div>
  ${Treino.daManobra(m)}
- ${m.v.length > 1 ? `<section class="sec"><h2 style="margin-bottom:10px">A mesma manobra, outros vídeos</h2><div class="corre" id="outros">${m.v.map(([c, i], j) => `<button class="outro" data-act="troca" data-v="${j}" aria-current="${j === k}">${foto(i, 0)}<small>${CANAL[c]}</small></button>`).join('')}</div></section>` : ''}
+ ${m.v.length > 1 ? `<section class="sec"><h2 style="margin-bottom:10px">A mesma manobra, outros vídeos</h2><div class="corre" id="outros">${m.v.map(([c, i], j) => `<button class="outro" data-act="troca" data-v="${j}" aria-current="${j === k}">${foto(i, 0)}<small>${esc(nomeV(m, j))}</small></button>`).join('')}</div></section>` : ''}
  ${explica(m, ant)}
  <section class="sec"><h2><label for="nota">As tuas notas</label></h2><p class="sub">Ficam só neste telefone.</p><textarea id="nota" data-m="${m.id}" rows="3" placeholder="O que correu bem? O que falta?">${esc(U.notas[m.id] || '')}</textarea></section>
  ${dep ? `<section class="sec"><h2 style="margin-bottom:12px">A seguir na lista</h2><a class="seguinte" href="#m-${dep.id}">${foto(dep.v[0][1])}<span><b class="nome">${esc(dep.nome)}</b><span class="sub">${esc(diz(dep))}</span></span></a></section>` : ''}
@@ -1534,7 +1544,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=11e2e28ad5';
+    s.src = 'videos.js?v=9d40a8fa44';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -1557,7 +1567,7 @@
     let h = ms.length ? `<section class="sec" style="margin-top:18px"><h2 style="margin-bottom:12px">Manobras</h2><div class="corre">${ms.map(m => cartao(m)).join('')}</div></section>` : '';
     if (!temCol()) return h + '<p class="sub" style="margin-top:20px" id="carr">A abrir a coleção de vídeos.</p>';
     const l = VIDEOS.filter(v => (V.t === '' || v[3] == V.t) && (V.c === '' || v[2] == V.c) && q.every(x => v.b.includes(x)));
-    return h + `<section class="sec" style="margin-top:22px"><h2>Vídeos</h2><p class="sub" role="status">${num(l.length)} vídeo${lig(l.length)}</p>${l.length ? `<ul class="vl">${l.slice(0, V.n).map(([i, t, c]) => `<li><button data-act="vervideo" data-v="${i}">${foto(i, 0)}<span><b>${esc(limpo(t) || t)}</b><small>${esc(CANAIS[c])}</small></span></button></li>`).join('')}</ul>${l.length > V.n ? `<button class="btn cheio" style="margin-top:16px" data-act="maisv">Mostrar mais</button>` : ''}` : '<p>Não encontrámos nada com esse nome. Experimenta em inglês, como “back snake”.</p>'}</section>`;
+    return h + `<section class="sec" style="margin-top:22px"><h2>Vídeos</h2><p class="sub" role="status">${num(l.length)} vídeo${lig(l.length)}</p>${l.length ? `<ul class="vl">${l.slice(0, V.n).map(([i, t, c]) => `<li><button data-act="vervideo" data-v="${i}">${foto(i, 0)}<span><b>${esc(semCanal(t))}</b></span></button></li>`).join('')}</ul>${l.length > V.n ? `<button class="btn cheio" style="margin-top:16px" data-act="maisv">Mostrar mais</button>` : ''}` : '<p>Não encontrámos nada com esse nome. Experimenta em inglês, como “back snake”.</p>'}</section>`;
   }
   function vProcurar() {
     return cab('Procurar', ' ') + `<div style="padding-top:16px"><input id="vq" type="search" aria-label="Procurar" placeholder="Manobra, atleta ou prova" value="${esc(V.q)}" autocomplete="off"></div><div class="fichas"><button class="ficha" data-act="vt" data-v="" aria-pressed="${V.t === ''}">Tudo</button>${TIPOS.map((t, i) => `<button class="ficha" data-act="vt" data-v="${i}" aria-pressed="${V.t === String(i)}">${t}</button>`).join('')}</div><div id="res">${resultados()}</div>`;
@@ -1751,7 +1761,6 @@
     if (!q || rota() !== 'm-' + m.id) return;
     q.dataset.yt = m.v[k][1];
     q.innerHTML = capa(q.dataset.yt, m.nome, '');
-    $('#cred').textContent = 'Vídeo de ' + CANAL[m.v[k][0]];
     $$('#outros button').forEach((b, i) => b.setAttribute('aria-current', i === k));
     $('#app [data-act=guardav]').dataset.v = m.id + '|' + k;
     marcaG();
@@ -1793,7 +1802,6 @@
         k = +j,
         q = $('#cinema .tela');
       q.dataset.yt = m.v[k][1];
-      $('#ccred').textContent = 'Vídeo de ' + CANAL[m.v[k][0]];
       $$('#cinema .escolha button').forEach((b, n) => b.setAttribute('aria-current', n === k));
       const g = $('#cinema [data-act=guardav]');
       g.dataset.v = i + '|' + k;
@@ -1867,7 +1875,7 @@
     },
     vervideo(v) {
       const x = VIDEOS.find(x => x[0] === v);
-      cinema(v, x[1], CANAIS[x[2]]);
+      cinema(v, semCanal(x[1]), '');
     },
     verclipe(v) {
       const c = U.clipes.find(c => c.id == v);

@@ -102,7 +102,7 @@ const Clube = (() => {
     const d = dados(),
       tr = eTr(),
       u = Loja.uid;
-    if (!d || tr && !taxa()) return '<p class="sub" style="margin-top:10px">Ainda não há nada para pagar.</p>';
+    if (!d || tr && !taxa()) return '<div class="cx" style="margin-top:12px"><h2>Ainda não há nada para pagar</h2><p class="sub" style="margin-top:4px">Quando o administrador da turma puser os valores e as contas, aparecem aqui. Depois pagas e envias o comprovativo neste ecrã.</p></div>';
     const p = plano(u),
       pl = (d.planos || []).find(x => x.id === p.plano),
       av = p.plano === 'avulsa',
@@ -181,7 +181,7 @@ const Clube = (() => {
   }
   function gestao() {
     const d = dados();
-    if (!d) return '<p class="sub" style="margin-top:8px">Diz quanto custa e para onde se paga. Veem estes dados quem aceitaste na turma e os treinadores que estão a entrar.</p><button class="btn go" style="margin-top:14px" data-act="pdados">Pôr os valores e os dados</button>';
+    if (!d) return '<p class="sub" style="margin-top:8px">Os atletas só conseguem pagar depois de preencheres isto. Diz quanto custa e para onde se paga. Veem estes dados quem aceitaste na turma e os treinadores que estão a entrar.</p><button class="btn go" style="margin-top:14px" data-act="pdados">Pôr os valores e os dados</button>';
     const m = V.mes || (V.mes = agora()),
       tr = V.g === 't' && taxa() > 0,
       T = tr ? membros('treinador').map(lT) : membros('atleta').map(a => lA(a, m)),
@@ -223,13 +223,14 @@ const Clube = (() => {
     if (adm()) Nuvem.buscaRegistados().then(m => {
       if (m && X.rota() === 'mensalidades' && !X.$('dialog[open]')) X.manter();
     }).catch(() => {});
-    return X.cab('Mensalidades') + `<div style="padding-top:20px"><h1 tabindex="-1">Mensalidades</h1></div>${adm() ? gestao() : eAt() || eTr() ? minhas() : '<p class="sub" style="margin-top:10px">Só para quem já está na turma.</p>'}`;
+    return X.cab(nomeP()) + `<div style="padding-top:20px"><h1 tabindex="-1">${nomeP()}</h1></div>${adm() ? gestao() : eAt() || eTr() ? minhas() : '<p class="sub" style="margin-top:10px">Só para quem já está na turma.</p>'}`;
   };
-  const tem = () => adm() || !!dados() && (eAt() || eTr() && taxa() > 0);
+  const tem = () => adm() || eAt() || !!dados() && eTr() && taxa() > 0,
+    nomeP = () => adm() ? 'Mensalidades' : 'Pagamentos';
   function faixa() {
     const n = porVer(),
       nota = t => `<a class="nota-l espera" href="#mensalidades">${t}</a>`;
-    if (adm() && !dados()) return nota('Falta pores os valores e as contas das mensalidades. Toca para começar.');
+    if (adm() && !dados()) return nota('Os atletas ainda não podem pagar. Toca para pores os valores e as tuas contas.');
     if (n) return nota(`${n === 1 ? 'Um comprovativo' : n + ' comprovativos'} por confirmar`);
     if (adm() || !tem() || !membro(Loja.uid)) return '';
     const u = Loja.uid;
@@ -885,8 +886,9 @@ const Clube = (() => {
     patros,
     porVer,
     tem,
+    nomeP,
     nota: () => eTr() && taxa() ? `<p class="sub">Cada atleta registado paga ${kz(taxa())} por ano. O perfil abre quando o pagamento for validado.</p>` : '',
-    menu: lk => (cand() && taxa() ? lk('registo', 'certo', 'Os teus atletas') : '') + (tem() ? lk('mensalidades', 'certo', `Mensalidades${porVer() ? ` (${porVer()} por confirmar)` : ''}`) : '') + (adm() ? lk('patrocinios', 'estrela', 'Patrocinadores') : ''),
+    menu: lk => (cand() && taxa() ? lk('registo', 'certo', 'Os teus atletas') : '') + (tem() ? lk('mensalidades', 'certo', `${nomeP()}${porVer() ? ` (${porVer()} por confirmar)` : ''}`) : '') + (adm() ? lk('patrocinios', 'estrela', 'Patrocinadores') : ''),
     envia(f, e) {
       if (!Object.hasOwn(F, f)) return false;
       F[f](e);
