@@ -687,7 +687,15 @@
   const CORES = [['claro', 'Claro', 'A principal'], ['escuro', 'Escuro', ''], ['noite', 'Noite', 'Com foto']],
     cor = () => document.documentElement.dataset.cor || 'claro';
   const vDefinicoes = () => cab('Definições') + `<div style="padding-top:20px"><h1 tabindex="-1">Definições</h1></div><section class="sec" style="margin-top:20px"><h2 id="tcor">Cor da app</h2><div class="cores" role="radiogroup" aria-labelledby="tcor">${CORES.map(([k, n, x]) => `<button role="radio" data-act="cor" data-v="${k}" aria-checked="${k === cor()}"><span class="am" data-cor="${k}" aria-hidden="true"><span class="a"></span><span class="m"><i></i><i></i></span><span class="f"></span></span><b>${n}</b><small>${x}</small></button>`).join('')}</div></section>${Extras.definicoes()}`;
-  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${[...(Clube.tem() && !Loja.dono ? [['mensalidades', Clube.nomeP()]] : []), ...(Pro.limita() ? [['pro', 'Turma Pro']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
+  const projeto = () => {
+    var _eueu, _conta3;
+    return (Loja.naNuvem ? ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.clube) || Nuvem.projeto : (_conta3 = conta()) === null || _conta3 === void 0 ? void 0 : _conta3.clube) || '';
+  };
+  const bProjeto = () => {
+    const p = projeto();
+    return p ? `<a class="btn vidro projeto" href="#turma">${esc(p)}</a>` : Loja.naNuvem && Loja.dono && eueu() && 'clube' in eueu() ? '<button class="btn vidro projeto" data-act="meusdados">Pôr o clube ou projeto</button>' : '';
+  };
+  const atalhos = () => `<nav class="topicos" aria-label="Atalhos">${Loja.dono ? '' : bProjeto()}${[...(Clube.tem() && !Loja.dono ? [['mensalidades', Clube.nomeP()]] : []), ...(Pro.limita() ? [['pro', 'Turma Pro']] : []), ['t-turma', 'Área de treinador'], ['treino', 'Treino'], ['lista', 'Lista obrigatória'], ['procurar', 'Todos os vídeos'], ['regras', prova().rg || 'Regras do slalom clássico'], ['sobre', 'Sobre a app']].map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</nav>`;
   const diaDe = q => /^\d{4}-\d\d-\d\d$/.test(q) ? q : hoje(new Date(q)),
     quandoF = q => {
       const d = diaDe(q),
@@ -833,14 +841,14 @@
   }
   const blocoI = (t, l, vazio, mais = '') => `<section class="aut ini"><div class="entre"><h2>${t}</h2>${mais}</div>${l || `<p class="sub">${vazio}</p>`}</section>`;
   function vInicio() {
-    var _eueu;
+    var _eueu2;
     const tr = Loja.dono,
       at = Object.keys(Loja.atletas).length,
       pc = tr ? Loja.porCorrigir().length : 0,
       hi = historico(),
       pt = treinadas();
     return `<header class="topo"><a href="#inicio" class="marca"><img src="img/icone.png" width="40" height="40" alt=""><b>Turma Skating ASS</b></a><a class="ico" href="#procurar" aria-label="Procurar">${ic('lupa')}</a><a class="ico" href="#perfil" aria-label="${U.nome ? 'Perfil de ' + esc(U.nome) : 'Entrar ou criar conta'}">${avatar(U.nome, '', minhaFoto())}</a></header>
- <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${Clube.tem() ? '<a class="btn vidro" href="#mensalidades">${Clube.nomeP()}</a>' : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu = eueu()) === null || _eueu === void 0 ? void 0 : _eueu.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
+ <div class="painel"><h1 tabindex="-1">${saud()}${U.nome ? ', ' + esc(U.nome.split(' ')[0]) : ''}</h1>${tr ? `<p>${at ? `${at} atleta${lig(at)} na turma. ${pc ? `${pc} vídeo${lig(pc)} à espera de correção.` : 'Nenhum vídeo por corrigir.'}` : 'Começa por registar os teus atletas.'}</p><div class="menus"><div class="par">${at ? '' : '<a class="btn claro" href="#turma">Registar atletas</a>'}<a class="btn vidro" href="#t-turma">Aulas</a>${bProjeto()}${Clube.tem() ? `<a class="btn vidro" href="#mensalidades">${Clube.nomeP()}</a>` : ''}${pc ? '<a class="btn vidro" href="#t-corrigir">Corrigir vídeos</a>' : ''}</div>` : conta() || Loja.modo !== 'local' ? '' : '<div class="acoes"><a class="btn claro" href="#conta">Criar conta</a></div>'}${atalhos()}</div>${tr ? '</div>' : ''}${Loja.espera ? Loja.naNuvem && ((_eueu2 = eueu()) === null || _eueu2 === void 0 ? void 0 : _eueu2.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${faltaC() ? '<button class="nota-l espera" data-act="meusdados">Faltam dados na tua conta. Toca para completar.</button>' : ''}${Loja.naNuvem && Loja.admin && esperam() ? `<a class="nota-l espera" href="#membros">${esperam() === 1 ? 'Uma pessoa está' : esperam() + ' pessoas estão'} à espera de entrar na turma</a>` : ''}${Regras.novas() ? `<a class="nota-l espera" href="#denuncias">${Regras.novas() === 1 ? 'Tens uma denúncia' : `Tens ${Regras.novas()} denúncias`} por ver</a>` : ''}${Clube.faixa()}${Extras.faixa()}
  ${escolheProva()}
  ${Clube.patros()}
  ${Social.faixa()}
@@ -969,7 +977,7 @@
     if (!NC.novo && CT.l.length && !nuvem) return `<div class="entrada"><img src="img/icone.png" width="84" height="84" alt=""><h1 tabindex="-1">Quem está a usar?</h1><ul class="contas">${CT.l.map(c => `<li><button data-act="entra" data-v="${c.id}">${avatar(c.nome, '', Social.foto(c.id))}<span><b>${esc(c.nome)}</b><small>${c.tipo === 'treinador' ? 'Treinador' : 'Atleta'}${c.clube ? ', ' + esc(c.clube) : ''}</small></span>${ic('seta')}</button></li>`).join('')}</ul><button class="btn cheio" data-act="novaconta">${ic('mais')}Criar outra conta</button></div>`;
     return `<div class="entrada"><img src="img/icone.png" width="84" height="84" alt=""><h1 tabindex="-1">Criar conta</h1><p class="sub">Para a app saber em que manobra vais.</p>
  <form class="form" data-form="conta" style="width:100%;text-align:left;margin-top:8px"><div><label for="kn">Nome e apelido</label><input id="kn" maxlength="50" autocomplete="name" value="${esc(CT.l.length ? '' : U.nome)}"></div>
- ${nuvem ? '' : `<fieldset><legend>Sou</legend><div class="segm"><button type="button" data-act="tipo" data-v="atleta" aria-pressed="${NC.tipo === 'atleta'}">Atleta</button><button type="button" data-act="tipo" data-v="treinador" aria-pressed="${NC.tipo === 'treinador'}">Treinador</button></div></fieldset><div><label for="kc">Clube ou turma (opcional)</label><input id="kc" maxlength="50" autocomplete="organization"></div>`}
+ ${nuvem ? '' : `<fieldset><legend>Sou</legend><div class="segm"><button type="button" data-act="tipo" data-v="atleta" aria-pressed="${NC.tipo === 'atleta'}">Atleta</button><button type="button" data-act="tipo" data-v="treinador" aria-pressed="${NC.tipo === 'treinador'}">Treinador</button></div></fieldset><div><label for="kc">Clube ou projeto (opcional)</label><input id="kc" maxlength="50" autocomplete="organization"></div>`}
  <p class="err" id="kerr" role="alert"></p><button class="btn go">Criar conta</button>${CT.l.length ? '<button type="button" class="btn" data-act="cancelaconta">Voltar às contas</button>' : '<a class="btn" href="#inicio">Ver a app sem conta</a>'}</form>
  <p class="credito">${nuvem ? 'O teu nome aparece ao treinador quando envias um vídeo.' : 'A conta fica guardada só neste telefone e não tem palavra-passe. Podes criar várias, uma por pessoa.'}</p></div>`;
   }
@@ -1023,7 +1031,7 @@
     };
   const LISTAo = (i, t, l, v) => `<label for="${i}">${t}</label><select id="${i}"><option value="">Escolhe</option>${[...l, ...(v && !l.includes(v) ? [v] : [])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
   const PROV = (c, v = '') => c === 'AO' ? LISTAo('kprov', 'Província', PROVINCIAS, v) : `<label for="kprov">Província ou região (opcional)</label><input id="kprov" maxlength="60" autocomplete="address-level1" value="${esc(v)}">`;
-  const DATURMA = (c, m = {}, at = true) => `<div id="kprovb">${PROV(c, m.provincia)}</div><div><label for="kclube">Clube ou grupo (opcional)</label><input id="kclube" maxlength="60" autocomplete="organization" value="${esc(m.clube || '')}"></div><div id="kescb"${at ? '' : ' hidden'}>${LISTAo('kesc', 'Escalão', ESCALOES, m.escalao)}</div>`;
+  const DATURMA = (c, m = {}, at = true) => `<div id="kprovb">${PROV(c, m.provincia)}</div><div><label for="kclube">Clube ou projeto (opcional)</label><input id="kclube" maxlength="60" autocomplete="organization" value="${esc(m.clube || '')}"><p class="sub">Aparece no Início. O do treinador também aparece aos seus atletas.</p></div><div id="kescb"${at ? '' : ' hidden'}>${LISTAo('kesc', 'Escalão', ESCALOES, m.escalao)}</div>`;
   function lêTurma(at) {
     const p = $('#kprov').value.trim(),
       e = at ? $('#kesc').value : '';
@@ -1062,13 +1070,13 @@
     };
   }
   const fontes = () => {
-    var _conta4, _u$treinos, _u$fav, _u$clipes;
+    var _conta5, _u$treinos, _u$fav, _u$clipes;
     const l = CT.l.filter(c => {
-        var _conta3;
-        return !c.nuvem && !(((_conta3 = conta()) === null || _conta3 === void 0 ? void 0 : _conta3.trouxe) || []).includes(c.id);
+        var _conta4;
+        return !c.nuvem && !(((_conta4 = conta()) === null || _conta4 === void 0 ? void 0 : _conta4.trouxe) || []).includes(c.id);
       }),
       u = lê(CH, {});
-    if (!CT.l.some(c => c.id === 'eu') && !(((_conta4 = conta()) === null || _conta4 === void 0 ? void 0 : _conta4.trouxe) || []).includes('eu') && (Object.keys(u.ap || {}).length || (_u$treinos = u.treinos) !== null && _u$treinos !== void 0 && _u$treinos.length || (_u$fav = u.fav) !== null && _u$fav !== void 0 && _u$fav.length || (_u$clipes = u.clipes) !== null && _u$clipes !== void 0 && _u$clipes.length)) l.push({
+    if (!CT.l.some(c => c.id === 'eu') && !(((_conta5 = conta()) === null || _conta5 === void 0 ? void 0 : _conta5.trouxe) || []).includes('eu') && (Object.keys(u.ap || {}).length || (_u$treinos = u.treinos) !== null && _u$treinos !== void 0 && _u$treinos.length || (_u$fav = u.fav) !== null && _u$fav !== void 0 && _u$fav.length || (_u$clipes = u.clipes) !== null && _u$clipes !== void 0 && _u$clipes.length)) l.push({
       id: 'eu',
       nome: u.nome || 'Sem conta',
       tipo: 'atleta'
@@ -1371,9 +1379,9 @@
       return m && (!m.telefone || /\.invalid$/.test(m.email) || !m.admin && 'provincia' in m && (m.pais === 'AO' && !m.provincia || m.tipo !== 'treinador' && !m.escalao));
     };
   async function guardaDados(f) {
-    var _eueu2, _eueu3;
+    var _eueu3, _eueu4;
     const k = lêContactos(),
-      kt = k.erro ? {} : lêTurma(((_eueu2 = eueu()) === null || _eueu2 === void 0 ? void 0 : _eueu2.tipo) !== 'treinador');
+      kt = k.erro ? {} : lêTurma(((_eueu3 = eueu()) === null || _eueu3 === void 0 ? void 0 : _eueu3.tipo) !== 'treinador');
     Object.assign(k, kt);
     const b = $('.go', f),
       er = $('#kderr');
@@ -1383,7 +1391,7 @@
     }
     b.disabled = true;
     er.textContent = '';
-    const novo = k.email !== ((_eueu3 = eueu()) === null || _eueu3 === void 0 ? void 0 : _eueu3.email),
+    const novo = k.email !== ((_eueu4 = eueu()) === null || _eueu4 === void 0 ? void 0 : _eueu4.email),
       p = $('#kdp').value;
     if (novo && !p) {
       $('#kdpc').hidden = false;
@@ -1519,16 +1527,16 @@
  ${ap.length ? `<section class="sec"><h2 style="margin-bottom:12px">Já consegues</h2><div class="g-lista">${ap.map(m => cartao(m)).join('')}</div></section>` : ''}`;
   }
   function vPerfil() {
-    var _eueu4;
+    var _eueu5;
     const s = semanas(),
       c = conta(),
       loc = Loja.modo === 'local',
       op = (a, i, t) => `<button class="op" data-act="${a}">${ic(i)}<span>${t}</span>${ic('seta')}</button>`,
       lk = (h, i, t) => `<a class="op" href="#${h}">${ic(i)}<span>${t}</span>${ic('seta')}</a>`;
-    return `<div class="quem">${avatar(U.nome, 'gg', minhaFoto())}<div><h1 tabindex="-1">${U.nome ? esc(U.nome) : 'Sem conta'}</h1><p class="sub">${Loja.dono ? 'Treinador' : U.nome ? 'Atleta' : 'Cria uma conta para teres o teu nome aqui.'}${c !== null && c !== void 0 && c.clube ? ', ' + esc(c.clube) : ''}</p></div></div>
+    return `<div class="quem">${avatar(U.nome, 'gg', minhaFoto())}<div><h1 tabindex="-1">${U.nome ? esc(U.nome) : 'Sem conta'}</h1><p class="sub">${Loja.dono ? 'Treinador' : U.nome ? 'Atleta' : 'Cria uma conta para teres o teu nome aqui.'}${projeto() ? ', ' + esc(projeto()) : ''}</p></div></div>
  ${U.nome ? '' : '<a class="btn go cheio" href="#conta" style="margin-bottom:12px">Criar conta</a>'}
  ${Social.bio() ? `<p class="ptxt" style="margin-bottom:14px">${esc(Social.bio())}</p>` : ''}${U.nome ? `<div class="acoes" style="margin:0 0 6px"><button class="btn go" data-act="nome">Editar perfil</button><a class="btn" href="#s-${esc(Loja.uid)}">As minhas partilhas</a></div>` : ''}
- ${Loja.espera ? Loja.naNuvem && ((_eueu4 = eueu()) === null || _eueu4 === void 0 ? void 0 : _eueu4.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${cartaoCriador()}
+ ${Loja.espera ? Loja.naNuvem && ((_eueu5 = eueu()) === null || _eueu5 === void 0 ? void 0 : _eueu5.pede) === 'treinador' ? ESPERAT : ESPERA : ''}${cartaoCriador()}
  ${Conquistas.faixa()}
  <div class="menu cx" style="margin-top:14px">${lk('definicoes', 'cor', 'Definições')}${Loja.dono ? op('treinar', 'apito', 'Área do treinador') : ''}${lk('clipes', 'clipe', `Vídeos guardados (${U.clipes.length})`)}${op('convida', 'link', 'Convidar para a turma')}${lk('nossos', 'estrela', 'Os nossos canais')}${Pro.menu(lk)}${Clube.menu(lk)}${lk('copia', 'link', 'Cópia de segurança')}${Loja.naNuvem && Loja.admin ? lk('membros', 'turma', `Contas da turma${esperam() ? ` (${esperam()} à espera)` : ''}`) + lk('denuncias', 'aviso', `Denúncias${Regras.novas() ? ` (${Regras.novas()} por ver)` : ''}`) : ''}${Loja.naNuvem && Object.keys(Nuvem.bloqueados).length ? lk('bloqueados', 'x', 'Pessoas bloqueadas') : ''}${Loja.naNuvem && eueu() ? op('meusdados', 'eu', 'Os teus dados') : ''}${Loja.naNuvem && fontes().length ? op('trazer', 'baixo', 'Trazer o que está neste telefone') : ''}${lk('regras-uso', 'certo', 'Regras e privacidade')}${lk('sobre', 'casa', 'Sobre a app')}${c ? op('trocaconta', 'sair', 'Trocar de conta') + op('apagaconta', 'lixo', 'Apagar esta conta') : ''}</div>
  <section class="sec cx"><div class="entre"><h2>As tuas semanas</h2><b>${seguidas()} seguida${lig(seguidas())}</b></div><div class="sems" role="img" aria-label="Dias patinados nas últimas oito semanas: ${s.join(', ')}">${s.map(n => `<i class="s${Math.min(n, 3)}"></i>`).join('')}</div><p class="sub">${U.dias.length} dia${lig(U.dias.length)} de patins registado${lig(U.dias.length)}. A última caixa é esta semana.</p>${U.dias.includes(hoje()) ? '<button class="link" data-act="patinei">Afinal hoje não patinei</button>' : '<button class="btn go cheio" style="margin-top:12px" data-act="patinei">Patinei hoje</button>'}</section>
@@ -1544,7 +1552,7 @@
     pedido;
   const colecao = () => pedido !== null && pedido !== void 0 ? pedido : pedido = new Promise((ok, er) => {
     const s = document.createElement('script');
-    s.src = 'videos.js?v=9d40a8fa44';
+    s.src = 'videos.js?v=530a5a8502';
     s.onload = () => {
       const n = CANAIS.push(...NOSSOS_CANAIS.map(c => c[0])) - 3;
       VIDEOS.unshift(...NOSSOS.map(([i, t, c, k]) => [i, t, n + c, k]));
@@ -2307,7 +2315,7 @@
     },
     meusdados() {
       const m = eueu();
-      folha(topoF('Os teus dados') + `<form class="form" data-form="meusdados" novalidate style="margin-top:12px">${CONTACTOS(m.pais || 'AO', m.telefone, /\.invalid$/.test(m.email) ? '' : m.email)}${DATURMA(m.pais || 'AO', m, m.tipo !== 'treinador')}<p class="sub">Só tu e o administrador da turma os veem. O email é o que usas para entrar.</p><div id="kdpc" hidden>${PASSE('kdp', 'Palavra-passe', 'current-password')}</div><p class="err" id="kderr" role="alert"></p><button class="btn go">Guardar</button></form>`);
+      folha(topoF('Os teus dados') + `<form class="form" data-form="meusdados" novalidate style="margin-top:12px">${CONTACTOS(m.pais || 'AO', m.telefone, /\.invalid$/.test(m.email) ? '' : m.email)}${DATURMA(m.pais || 'AO', m, m.tipo !== 'treinador')}<p class="sub">O resto só tu e o administrador da turma veem. O email é o que usas para entrar.</p><div id="kdpc" hidden>${PASSE('kdp', 'Palavra-passe', 'current-password')}</div><p class="err" id="kderr" role="alert"></p><button class="btn go">Guardar</button></form>`);
     },
     vepasse(v, b) {
       const i = $('#' + v),
@@ -2377,8 +2385,8 @@
       });else falta = Loja.temLocal(v);
       if (CT.ativa !== id) return;
       if (!n.mal && !falta) {
-        var _conta5, _conta5$trouxe;
-        ((_conta5$trouxe = (_conta5 = conta()).trouxe) !== null && _conta5$trouxe !== void 0 ? _conta5$trouxe : _conta5.trouxe = []).push(v);
+        var _conta6, _conta6$trouxe;
+        ((_conta6$trouxe = (_conta6 = conta()).trouxe) !== null && _conta6$trouxe !== void 0 ? _conta6$trouxe : _conta6.trouxe = []).push(v);
         guardaCT();
       }
       fecha();
@@ -2418,10 +2426,10 @@
       aviso(`Olá, ${U.nome}.`);
     },
     async trocaconta() {
-      var _conta6;
+      var _conta7;
       NC.nome = '';
       NC.email = '';
-      if ((_conta6 = conta()) !== null && _conta6 !== void 0 && _conta6.nuvem) {
+      if ((_conta7 = conta()) !== null && _conta7 !== void 0 && _conta7.nuvem) {
         NC.email = conta().email || conta().nome;
         await Nuvem.sai(CT.ativa);
       }
@@ -2433,8 +2441,8 @@
       if (rota() === 'conta') render(true);else vai('conta');
     },
     apagaconta() {
-      var _conta7;
-      folha(topoF('Apagar esta conta?') + `<p style="margin:10px 0 16px">${Loja.naNuvem ? `Apaga da turma e deste telefone a conta de ${esc(U.nome)}, com o progresso, as fotos, os vídeos e as publicações.` : `Apaga deste telefone o progresso, as notas e os vídeos de ${esc(U.nome)}.`} Não dá para recuperar.${((_conta7 = conta()) === null || _conta7 === void 0 ? void 0 : _conta7.tipo) === 'treinador' ? Loja.naNuvem ? ' Os atletas que registaste também saem.' : ' Os atletas registados ficam.' : ''}</p><p class="err" id="aerr" role="alert"></p><div style="display:flex;gap:10px"><button class="btn" style="flex:1" data-act="fecha">Ficar</button><button class="btn go" style="flex:1" data-act="apagacontasim">Apagar</button></div>`);
+      var _conta8;
+      folha(topoF('Apagar esta conta?') + `<p style="margin:10px 0 16px">${Loja.naNuvem ? `Apaga da turma e deste telefone a conta de ${esc(U.nome)}, com o progresso, as fotos, os vídeos e as publicações.` : `Apaga deste telefone o progresso, as notas e os vídeos de ${esc(U.nome)}.`} Não dá para recuperar.${((_conta8 = conta()) === null || _conta8 === void 0 ? void 0 : _conta8.tipo) === 'treinador' ? Loja.naNuvem ? ' Os atletas que registaste também saem.' : ' Os atletas registados ficam.' : ''}</p><p class="err" id="aerr" role="alert"></p><div style="display:flex;gap:10px"><button class="btn" style="flex:1" data-act="fecha">Ficar</button><button class="btn go" style="flex:1" data-act="apagacontasim">Apagar</button></div>`);
     },
     async apagacontasim(_, b) {
       b.disabled = true;
@@ -2883,11 +2891,11 @@
       if (!$('dialog[open]') && !((_document$activeEleme = document.activeElement) !== null && _document$activeEleme !== void 0 && (_document$activeEleme2 = _document$activeEleme.matches) !== null && _document$activeEleme2 !== void 0 && _document$activeEleme2.call(_document$activeEleme, 'input,textarea,select')) && !$('[data-form=completa]') && !vivo()) manter();
     });
     Nuvem.quandoSai(() => {
-      var _conta8, _conta9;
+      var _conta9, _conta0;
       NC = {
         ...NC,
         m: 'entra',
-        email: ((_conta8 = conta()) === null || _conta8 === void 0 ? void 0 : _conta8.email) || ((_conta9 = conta()) === null || _conta9 === void 0 ? void 0 : _conta9.nome) || ''
+        email: ((_conta9 = conta()) === null || _conta9 === void 0 ? void 0 : _conta9.email) || ((_conta0 = conta()) === null || _conta0 === void 0 ? void 0 : _conta0.nome) || ''
       };
       CT.ativa = '';
       guardaCT();

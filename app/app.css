@@ -5653,6 +5653,17 @@ label.btn:focus-within {
   display: none;
 }
 
+.painel .projeto.projeto {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  min-width: 0;
+  max-width: 100%;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  line-height: 1.25;
+}
+
 #nova {
   left: 12px;
   right: 12px;

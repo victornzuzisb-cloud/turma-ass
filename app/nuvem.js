@@ -426,7 +426,8 @@ const Nuvem = (() => {
     }
   }
   const avisaS = ts => subs.forEach(s => ts.includes(s.t) && s.f());
-  let aVer = null;
+  let aVer = null,
+    projEm = 0;
   function vê(força) {
     if (!id || !ses) return Promise.resolve();
     const v = vez;
@@ -446,6 +447,23 @@ const Nuvem = (() => {
         if (v !== vez) return;
         guardaC();
         avisaS([...muda, ...(muda.some(t => ['convites', 'partilha'].includes(t)) ? ['convites', 'partilha', 'turma'] : [])]);
+      }
+      if (eu.aceite && (força || Date.now() - projEm > 6e5 || muda.some(t => ['convites', 'partilha'].includes(t)))) {
+        try {
+          const {
+            d
+          } = await rest('POST', 'rpc/projeto', {
+            corpo: {}
+          });
+          if (v !== vez) return;
+          projEm = Date.now();
+          const p = typeof d === 'string' ? d : '';
+          if (p !== (T.projeto || '')) {
+            T.projeto = p;
+            guardaC();
+            avisaS(['estado']);
+          }
+        } catch {}
       }
       if (antes !== eu.aceite + eu.tipo || força || eu.admin && muda.includes('membros') || ['mensalidades', 'planos', 'clube'].some(t => muda.includes(t))) avisaS(['estado']);
       if (mal) throw mal;
@@ -874,6 +892,7 @@ const Nuvem = (() => {
   };
   function para() {
     vez++;
+    projEm = 0;
     clearInterval(relogio);
     clearTimeout(tp);
     id = '';
@@ -1257,6 +1276,9 @@ const Nuvem = (() => {
     guardaC();
   }
   return {
+    get projeto() {
+      return T.projeto || '';
+    },
     entra,
     regista,
     google,
